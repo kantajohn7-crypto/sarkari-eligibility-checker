@@ -64,7 +64,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 @media print{body{background:#fff}.topbar,header,nav,.trust,#openings,.opening,#checker,.ad,#shareCard,#applyGuide,footer{display:none!important}main{max-width:none;padding:0}.dashboard{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{break-inside:avoid}}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filters button{width:auto;margin:0;padding:9px 16px;background:#fff;color:var(--brand);border:1px solid var(--line);font-size:.9rem}.filters button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
 .govSection{margin:22px 0 8px}.sectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:14px;padding:16px 18px;margin:18px 0 6px;color:#fff;box-shadow:0 6px 18px rgba(11,37,48,.16)}.sectionHead h3{margin:0;font-size:1.45rem;line-height:1.2;color:#fff}.sectionHead p{margin:4px 0 0;color:rgba(255,255,255,.88);font-size:.9rem}.centralHead{background:linear-gradient(135deg,#0b2530,#0f4c5c 62%,#0e7c66)}.stateHead{background:linear-gradient(135deg,#6b3410,#9a4b08 62%,#c98a1b)}.sectionCount{flex:0 0 auto;background:#fff;color:#0f4c5c;border-radius:99px;padding:7px 13px;font-weight:800;font-size:.9rem}.stateHead .sectionCount{color:#8a4b08}.resultGroupHead{margin-top:26px}@media(max-width:560px){.sectionHead{align-items:flex-start;flex-direction:column}.sectionHead h3{font-size:1.25rem}}
-.gov{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.76rem;font-weight:800;letter-spacing:.02em;margin:0 0 8px}.gov.central{background:#e3edf7;color:#0f4c5c;border:1px solid #b9d2e8}.gov.state{background:#fdf0e3;color:#8a4b08;border:1px solid #f0d2ae}
+.stateGroup{margin:20px 0 6px}.stateGroupHead{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff7ed;border:1px solid #f0d2ae;border-radius:12px;padding:12px 16px;margin:16px 0 4px}.stateGroupHead h4{margin:0;font-size:1.18rem;color:#7c3f06}.stateGroupHead span{background:#8a4b08;color:#fff;border-radius:99px;padding:4px 11px;font-weight:800;font-size:.84rem}.stateFilterWrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}.stateFilterWrap label{margin:0}.stateFilterWrap select{width:auto;min-width:210px;padding:9px 12px}.gov{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.76rem;font-weight:800;letter-spacing:.02em;margin:0 0 8px}.gov.central{background:#e3edf7;color:#0f4c5c;border:1px solid #b9d2e8}.gov.state{background:#fdf0e3;color:#8a4b08;border:1px solid #f0d2ae}
 .details{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:8px 0;font-size:.92rem}.details div{padding:3px 0}.details b{color:#243447}@media(max-width:560px){.details{grid-template-columns:1fr}}
 .heroBtns{margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.heroBtns a{padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700}.heroBtns .primary{background:#fff;color:var(--brand)}.heroBtns .secondary{border:1px solid rgba(255,255,255,.6);color:#fff}
 
@@ -79,11 +79,11 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 <h1>Which government job are you eligible for?</h1>
 <p>Age, height, chest, running and typing. One profile, a clear answer, and exactly where you fall short.</p>
 <div class="heroBtns"><a class="primary" href="#central-openings">View Central Government Openings</a><a class="secondary" href="#checker">Check Eligibility</a></div>
-<div class="chips"><span>13 exams checked</span><span id="openingsCount">11 current openings</span><span id="centralChip">9 Central Government openings</span><span>2 State Government openings</span><span>Updated 22 Dec 2026</span></div>
+<div class="chips"><span>13 exams checked</span><span id="openingsCount">18 current openings</span><span id="centralChip">9 Central Government openings</span><span id="stateChip">9 State Government openings</span><span>Updated 22 Dec 2026</span></div>
 </header>
 <main>
 <nav>
-<a href="#central-openings">Central Government Openings</a><a href="#state-openings">State Government Openings</a><a href="#checker">Eligibility Checker</a><a href="#guide-age">Age Cut-off</a><a href="#guide-height">Height Guide</a><a href="#guide-run">Running Plan</a><a href="#guide-typing">Typing Layout</a><a href="#guide-checklist">Form Checklist</a>
+<a href="#central-openings">Central Government Openings</a><a href="#state-openings">State-wise Openings</a><a href="#checker">Eligibility Checker</a><a href="#guide-age">Age Cut-off</a><a href="#guide-height">Height Guide</a><a href="#guide-run">Running Plan</a><a href="#guide-typing">Typing Layout</a><a href="#guide-checklist">Form Checklist</a>
 </nav>
 <div class="trust"><span><b>Please note:</b> this is not a government website.</span><span>Apply only through the official website.</span><span>No job is guaranteed.</span></div>
 
@@ -94,6 +94,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 <button type="button" data-filter="central">Central Government</button>
 <button type="button" data-filter="state">State Government</button>
 </div>
+<div class="stateFilterWrap"><label for="stateFilter">State-wise openings:</label><select id="stateFilter"><option value="all">All States with openings</option><option value="UP">Uttar Pradesh</option><option value="BR">Bihar</option><option value="UK">Uttarakhand</option><option value="WB">West Bengal</option><option value="TN">Tamil Nadu</option></select><span class="small">Only states with a verified current opening on 22 Dec 2026 are shown. For other states, check the official state commission website.</span></div>
 <p class="small" id="filterCount" aria-live="polite"></p>
 
 <section class="govSection" id="central-openings" data-gov-section="central" aria-labelledby="centralOpeningsTitle">
@@ -156,20 +157,66 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 </section>
 
 <section class="govSection" id="state-openings" data-gov-section="state" aria-labelledby="stateOpeningsTitle">
-<div class="sectionHead stateHead"><div><h3 id="stateOpeningsTitle">State Government Openings</h3><p>State Government openings are listed separately below the Central Government openings.</p></div><span class="sectionCount" id="stateCount">2 openings</span></div>
+<div class="sectionHead stateHead"><div><h3 id="stateOpeningsTitle">State-wise Current Openings</h3><p>State Government openings are separate from Central Government openings and grouped state by state. Use the state selector above.</p></div><span class="sectionCount" id="stateCount">9 openings</span></div>
 
-<div class="card opening" data-gov="state" data-expires="2027-01-04T23:59:59+05:30"><span class="gov state">State Government</span><h3>UP Police Sub-Inspector 2026</h3>
+<div class="stateGroup" data-state-group="UP"><div class="stateGroupHead"><h4>Uttar Pradesh</h4><span data-state-count="UP">2 openings</span></div>
+<div class="card opening" data-gov="state" data-state="UP" data-expires="2027-01-04T23:59:59+05:30"><span class="gov state">State Government · Uttar Pradesh</span><h3>UP Police Sub-Inspector 2026</h3>
 <p><b>1,668 vacancies.</b> Education: Graduate. Age: 21-28 years as on 1 July 2026 (5 years relaxation for UP SC/ST/OBC candidates).</p>
 <p class="small"><b>Physical / Typing:</b> Physical: check official notification for physical standards and running. Typing: check official notification.</p>
 <span class="lastdate">Last date: 4 Jan 2027</span><br>
 <div class="applyRow"><a class="apply" href="https://uppbpb.gov.in/Home/DirectRecruitment?drId=6" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="upsi">How to Apply A-Z</button></div></div>
 
-<div class="card opening" data-gov="state" data-expires="2027-01-10T23:59:59+05:30"><span class="gov state">State Government</span><h3>UP Police Constable 2026</h3>
+<div class="card opening" data-gov="state" data-state="UP" data-expires="2027-01-10T23:59:59+05:30"><span class="gov state">State Government · Uttar Pradesh</span><h3>UP Police Constable 2026</h3>
 <p><b>2,954 vacancies</b> (Civil Police 2,060; Special Security Force 894, Male only). Education: 12th pass. Age: as on 1 July 2026, Male 18-22 and Female 18-25 (5 years relaxation for UP SC/ST/OBC candidates).</p>
 <p class="small"><b>Physical / Typing:</b> Physical: height/chest as per standards on this page; running Male 4.8 km in 25 minutes, Female 2.4 km in 14 minutes. Typing: not required.</p>
 <span class="lastdate">Last date: 10 Jan 2027</span><br>
 <div class="applyRow"><a class="apply" href="https://uppbpb.gov.in/Home/DirectRecruitment?drId=6" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="upconstable">How to Apply A-Z</button></div></div>
 
+
+</div>
+<div class="stateGroup" data-state-group="BR"><div class="stateGroupHead"><h4>Bihar</h4><span data-state-count="BR">2 openings</span></div>
+<div class="card opening" data-gov="state" data-state="BR" data-expires="2026-12-31T23:59:59+05:30"><span class="gov state">State Government · Bihar</span><h3>BPSC Assistant Education Development Officer 2026</h3>
+<p><b>935 vacancies.</b> Education: Graduate in any subject. Age: minimum 21 on 1 Aug 2026; maximum on 1 Aug 2025 is 37 for unreserved men, 40 for unreserved women and BC/EBC, 42 for SC/ST.</p>
+<p class="small"><b>Physical / Typing:</b> No physical/typing test stated; written examination as per notification. Fee payment closes 30 Dec 2026.</p>
+<span class="lastdate">Last date: 31 Dec 2026</span><br>
+<div class="applyRow"><a class="apply" href="https://bpsconline.bihar.gov.in" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="bpscaedo">How to Apply A-Z</button></div></div>
+<div class="card opening" data-gov="state" data-state="BR" data-expires="2027-01-12T23:59:59+05:30"><span class="gov state">State Government · Bihar</span><h3>BPSC Agriculture Assistant Director and Assistant Controller 2026</h3>
+<p><b>147 vacancies.</b> Education: Graduate in the prescribed subject for the post (Agricultural Engineering, Statistics/Mathematics, Science with Physics/Engineering/Technology, Chemistry or Plant Protection). Age: minimum 21 on 1 Aug 2026; maximum 37 for unreserved men, 40 for unreserved women and BC/EBC, 42 for SC/ST.</p>
+<p class="small"><b>Physical / Typing:</b> No physical/typing test stated; examination as per notification. Fee payment closes 11 Jan 2027.</p>
+<span class="lastdate">Last date: 12 Jan 2027</span><br>
+<div class="applyRow"><a class="apply" href="https://bpsconline.bihar.gov.in" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="bpscagri">How to Apply A-Z</button></div></div>
+</div>
+<div class="stateGroup" data-state-group="UK"><div class="stateGroupHead"><h4>Uttarakhand</h4><span data-state-count="UK">2 openings</span></div>
+<div class="card opening" data-gov="state" data-state="UK" data-expires="2026-12-30T23:59:59+05:30"><span class="gov state">State Government · Uttarakhand</span><h3>UKSSSC Uniformed Constable and Other Posts 2026</h3>
+<p><b>1,694 vacancies.</b> Education: 12th pass. Age: 18-25 years on 1 July 2026 for Police Constable, PAC/IRB, Fireman, Forest Guard and Special Tiger Guard; other posts up to 30 or 35 years as per advertisement.</p>
+<p class="small"><b>Physical / Typing:</b> Police height Male 165 cm, Female 152 cm (relaxation for ST/hill area); chest Male 78.8 cm unexpanded. Physical test as per advertisement; typing not required.</p>
+<span class="lastdate">Last date: 30 Dec 2026</span><br>
+<div class="applyRow"><a class="apply" href="https://sssc.uk.gov.in" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="ukconstable">How to Apply A-Z</button></div></div>
+<div class="card opening" data-gov="state" data-state="UK" data-expires="2027-01-10T23:59:59+05:30"><span class="gov state">State Government · Uttarakhand</span><h3>UKSSSC Graduate Level Group C Posts 2026</h3>
+<p><b>293 vacancies</b> (Patwari, Lekhpal, Gram Panchayat Development Officer, Supervisor, Assistant Review Officer and other posts). Education: Graduate; some posts also need typing, computer certificate or prescribed subject. Age: 21-42 years on 1 July 2026; Patwari 21-28, Lekhpal 21-35.</p>
+<p class="small"><b>Physical / Typing:</b> Physical test for Patwari/Lekhpal and typing/computer requirement for specified posts: check official notification. Uttarakhand domicile, employment registration or schooling condition applies.</p>
+<span class="lastdate">Last date: 10 Jan 2027</span><br>
+<div class="applyRow"><a class="apply" href="https://sssc.uk.gov.in" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="ukgraduate">How to Apply A-Z</button></div></div>
+</div>
+<div class="stateGroup" data-state-group="WB"><div class="stateGroupHead"><h4>West Bengal</h4><span data-state-count="WB">2 openings</span></div>
+<div class="card opening" data-gov="state" data-state="WB" data-expires="2026-12-27T15:00:00+05:30"><span class="gov state">State Government · West Bengal</span><h3>WBPSC Livestock Development Assistant 2026</h3>
+<p><b>270 vacancies.</b> Education: Madhyamik (10th) or equivalent plus one-year Prani Sampad Bikash Prashikshan certificate course recognised by the Board of Veterinary Education, West Bengal. Age: 18-45 years on 1 Jan 2024; West Bengal SC/ST 5 years and OBC (NCL) 3 years relaxation.</p>
+<p class="small"><b>Physical / Typing:</b> Physically fit, capable of hard work and cycling; spoken/written Bengali or Nepali as per notification. Typing not required.</p>
+<span class="lastdate">Last date: 27 Dec 2026, 3:00 PM</span><br>
+<div class="applyRow"><a class="apply" href="https://psc.wb.gov.in" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="wblda">How to Apply A-Z</button></div></div>
+<div class="card opening" data-gov="state" data-state="WB" data-expires="2026-12-29T15:00:00+05:30"><span class="gov state">State Government · West Bengal</span><h3>WBPSC Veterinary Officer and Related Posts 2026</h3>
+<p><b>237 vacancies.</b> Education: B.V.Sc &amp; A.H. or B.V.Sc degree and registration with the West Bengal Veterinary Council. Age: check official notification.</p>
+<p class="small"><b>Physical / Typing:</b> Selection process as per notification; typing not required.</p>
+<span class="lastdate">Last date: 29 Dec 2026, 3:00 PM</span><br>
+<div class="applyRow"><a class="apply" href="https://psc.wb.gov.in" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="wbvet">How to Apply A-Z</button></div></div>
+</div>
+<div class="stateGroup" data-state-group="TN"><div class="stateGroupHead"><h4>Tamil Nadu</h4><span data-state-count="TN">1 opening</span></div>
+<div class="card opening" data-gov="state" data-state="TN" data-expires="2027-01-06T23:59:59+05:30"><span class="gov state">State Government · Tamil Nadu</span><h3>TNPSC Combined Technical Services Examination 2026</h3>
+<p><b>1,166 vacancies</b> (tentative). Education: prescribed degree for the post, mainly Engineering degree, B.Sc., postgraduate or CA/CMA final for specified posts; adequate knowledge of Tamil required. Age: minimum 21 on 1 July 2026; below 35 for Others, category concessions as per notification.</p>
+<p class="small"><b>Physical / Typing:</b> Written examination, certificate verification and counselling as per notification; typing not required.</p>
+<span class="lastdate">Last date: 6 Jan 2027, 11:59 PM</span><br>
+<div class="applyRow"><a class="apply" href="https://tnpscexams.in" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="tncts">How to Apply A-Z</button></div></div>
+</div>
 </section>
 
 <p class="small">The new SSC GD 2027 notification had not appeared on the official website as of 22 Dec 2026, so it is not listed here. Do not apply against rumoured vacancies.</p>
@@ -195,7 +242,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 </div>
 <div class="row">
 <div><label for="state">State (Domicile)</label>
-<select id="state"><option value="UP">Uttar Pradesh</option><option value="JH">Jharkhand</option><option value="BR">Bihar</option><option value="MP">Madhya Pradesh</option><option value="RJ">Rajasthan</option><option value="DL">Delhi</option><option value="OTHER">Other State</option></select></div>
+<select id="state"><option value="UP">Uttar Pradesh</option><option value="JH">Jharkhand</option><option value="BR">Bihar</option><option value="MP">Madhya Pradesh</option><option value="RJ">Rajasthan</option><option value="DL">Delhi</option><option value="UK">Uttarakhand</option><option value="WB">West Bengal</option><option value="TN">Tamil Nadu</option><option value="OTHER">Other State</option></select></div>
 <div><label for="typingWpm">Typing Speed (words per minute)</label><input type="number" id="typingWpm" inputmode="numeric" placeholder="e.g. 22"></div>
 </div>
 <label for="typingLayout">Typing Layout</label>
@@ -423,7 +470,7 @@ var OPENINGS=[
     else r.push("Age is within the 21-25 range on 1 July 2027.");
     r.push("Check official notification: 12th subjects, branch eligibility and physical/medical standards are not collected in this form.");near=true;
     return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
- {id:"upsi",gov:"state",name:"UP Police Sub-Inspector 2026",vacancy:"1,668 vacancies",edu:15,eduText:"Graduate",
+ {id:"upsi",gov:"state",state:"UP",stateName:"Uttar Pradesh",name:"UP Police Sub-Inspector 2026",vacancy:"1,668 vacancies",edu:15,eduText:"Graduate",
   ageText:"21-28 years as on 1 July 2026 (5 years relaxation for UP SC/ST/OBC candidates)",lastDate:"4 Jan 2027",expires:"2027-01-04T23:59:59+05:30",
   link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",linkText:"Apply on the official website",physicalText:"Physical standards and running: check official notification",
   check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
@@ -434,7 +481,7 @@ var OPENINGS=[
     else r.push("Age is within the limit on 1 July 2026"+(relax?" with UP category relaxation":"")+".");
     r.push("Check official notification: physical standards for Sub-Inspector are not verified on this page.");near=true;
     return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
- {id:"upconstable",gov:"state",name:"UP Police Constable 2026",vacancy:"2,954 vacancies (Civil Police 2,060; Special Security Force 894, Male only)",edu:12,eduText:"12th pass",
+ {id:"upconstable",gov:"state",state:"UP",stateName:"Uttar Pradesh",name:"UP Police Constable 2026",vacancy:"2,954 vacancies (Civil Police 2,060; Special Security Force 894, Male only)",edu:12,eduText:"12th pass",
   ageText:"As on 1 July 2026, Male 18-22 and Female 18-25 (5 years relaxation for UP SC/ST/OBC candidates)",lastDate:"10 Jan 2027",expires:"2027-01-10T23:59:59+05:30",
   link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",linkText:"Apply on the official website",physicalText:"Height/chest and running as shown in your result; typing not required",
   check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
@@ -506,6 +553,90 @@ var OPENINGS=[
     else r.push("Age is within 18-25 on 1 Jan 2027.");
     r.push("Check official notification: recognised sports achievement on or after 1 Apr 2024 is compulsory and is not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}}
+,
+ {id:"bpscaedo",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC Assistant Education Development Officer 2026",vacancy:"935 vacancies",edu:15,eduText:"Graduate in any subject",
+  ageText:"Minimum 21 on 1 Aug 2026; maximum on 1 Aug 2025: 37 unreserved men, 40 unreserved women and BC/EBC, 42 SC/ST",lastDate:"31 Dec 2026 (fee by 30 Dec 2026)",expires:"2026-12-31T23:59:59+05:30",
+  link:"https://bpsconline.bihar.gov.in",linkText:"Apply on the official BPSC website",physicalText:"Written examination as per notification; no physical/typing test stated",
+  check:function(p,age){var r=[],hard=false,near=false;var aMin=ageYears(p.dob,new Date("2026-08-01T00:00:00"));var aMax=ageYears(p.dob,new Date("2025-08-01T00:00:00"));
+    var max=p.category==="SC"||p.category==="ST"?42:(p.category==="OBC"||p.gender==="F")?40:37;
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(aMin<21){r.push("Age gap: "+aMin.toFixed(1)+" years on 1 Aug 2026; at least 21 is required.");near=true;}
+    else if(aMax>max){r.push("Age is "+aMax.toFixed(1)+" years on 1 Aug 2025, above the "+max+"-year limit for your category/gender. Check official notification for PwBD or Bihar Government employee relaxation.");hard=true;}
+    else r.push("Age is within the stated limit for your category/gender.");
+    r.push("Check official notification: Bihar reservation/domicile certificate rules and certificate issue date are not collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"bpscagri",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC Agriculture Assistant Director and Assistant Controller 2026",vacancy:"147 vacancies",edu:15,eduText:"Graduate in the prescribed subject for the post",
+  ageText:"Minimum 21 on 1 Aug 2026; maximum 37 unreserved men, 40 unreserved women and BC/EBC, 42 SC/ST",lastDate:"12 Jan 2027 (fee by 11 Jan 2027)",expires:"2027-01-12T23:59:59+05:30",
+  link:"https://bpsconline.bihar.gov.in",linkText:"Apply on the official BPSC website",physicalText:"Examination as per notification; no physical/typing test stated",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2026-08-01T00:00:00"));
+    var max=p.category==="SC"||p.category==="ST"?42:(p.category==="OBC"||p.gender==="F")?40:37;
+    if(p.education<15){r.push("Education gap: Graduate in the prescribed subject is required.");hard=true;}
+    else r.push("Check official notification: your degree subject must match the post; subject is not collected in this form.");
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 Aug 2026; at least 21 is required.");near=true;}
+    else if(a>max){r.push("Age is "+a.toFixed(1)+" years on 1 Aug 2026, above the "+max+"-year limit for your category/gender. Check official notification for earlier qualifying date or relaxation.");hard=true;}
+    else r.push("Age is within the stated limit for your category/gender.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"ukconstable",gov:"state",state:"UK",stateName:"Uttarakhand",name:"UKSSSC Uniformed Constable and Other Posts 2026",vacancy:"1,694 vacancies",edu:12,eduText:"12th pass",
+  ageText:"18-25 years on 1 July 2026 for Police Constable, PAC/IRB, Fireman, Forest Guard and Special Tiger Guard; other posts up to 30 or 35 years",lastDate:"30 Dec 2026",expires:"2026-12-30T23:59:59+05:30",
+  link:"https://sssc.uk.gov.in",linkText:"Apply on the official UKSSSC website",physicalText:"Police height Male 165 cm, Female 152 cm (ST/hill relaxation); chest Male 78.8 cm unexpanded; physical test as per advertisement",
+  check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    if(p.education<12){r.push("Education gap: 12th pass is required.");hard=true;}
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 18 is required.");near=true;}
+    else if(a>35){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above even the 35-year post limit. Check official notification for category relaxation.");hard=true;}
+    else if(a>25)r.push("Age is "+a.toFixed(1)+" years on 1 July 2026; Police/Fireman/Forest posts close at 25, only specified other posts may fit. Check official notification.");
+    else r.push("Age is within 18-25 on 1 July 2026 for the main constable posts.");
+    var hReq=(p.category==="ST"?{M:157.5,F:147}:{M:165,F:152})[p.gender];
+    if(!p.height){r.push("Enter your height; police posts require at least "+hReq+" cm for your category/gender, hill-area relaxation may apply.");near=true;}
+    else if(p.height<hReq){r.push("Height gap: "+(hReq-p.height).toFixed(1)+" cm short for police posts ("+hReq+" cm is required; hill-area relaxation may apply).");near=true;}
+    else r.push("Height is sufficient for police posts ("+p.height+" cm; "+hReq+" cm is required).");
+    if(p.gender==="M"){var cReq=p.category==="ST"?76.5:78.8;
+      if(!p.chest){r.push("Enter your chest measurement; police posts require at least "+cReq+" cm unexpanded.");near=true;}
+      else if(p.chest<cReq){r.push("Chest gap: "+(cReq-p.chest).toFixed(1)+" cm short ("+cReq+" cm is required).");near=true;}
+      else r.push("Chest is sufficient ("+p.chest+" cm; "+cReq+" cm is required).");}
+    r.push("Check official notification: Uttarakhand domicile/employment registration/schooling condition and post-wise physical standards are not fully collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"ukgraduate",gov:"state",state:"UK",stateName:"Uttarakhand",name:"UKSSSC Graduate Level Group C Posts 2026",vacancy:"293 vacancies",edu:15,eduText:"Graduate; some posts also need typing, computer certificate or prescribed subject",
+  ageText:"21-42 years on 1 July 2026; Patwari 21-28, Lekhpal 21-35",lastDate:"10 Jan 2027",expires:"2027-01-10T23:59:59+05:30",
+  link:"https://sssc.uk.gov.in",linkText:"Apply on the official UKSSSC website",physicalText:"Physical test for Patwari/Lekhpal; typing/computer requirement for specified posts",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    var relax=(p.state==="UK"&&(p.category==="SC"||p.category==="ST"))?5:0;
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 21 is required.");near=true;}
+    else if(a>42+relax){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above the 42-year limit for your category/state.");hard=true;}
+    else if(a>28)r.push("Age is "+a.toFixed(1)+" years on 1 July 2026; Patwari closes at 28 and Lekhpal at 35, other posts go to 42. Check post-wise age in the official notification.");
+    else r.push("Age is within 21-42 on 1 July 2026.");
+    r.push("Check official notification: Uttarakhand domicile/employment registration/schooling condition, subject, typing and computer certificate differ by post.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"wblda",gov:"state",state:"WB",stateName:"West Bengal",name:"WBPSC Livestock Development Assistant 2026",vacancy:"270 vacancies",edu:10,eduText:"Madhyamik (10th) plus one-year Prani Sampad Bikash Prashikshan certificate recognised by the Board of Veterinary Education, West Bengal",
+  ageText:"18-45 years on 1 Jan 2024; West Bengal SC/ST 5 years, OBC (NCL) 3 years relaxation",lastDate:"27 Dec 2026, 3:00 PM",expires:"2026-12-27T15:00:00+05:30",
+  link:"https://psc.wb.gov.in",linkText:"Apply on the official WBPSC website",physicalText:"Physically fit, capable of hard work and cycling; Bengali or Nepali knowledge as per notification",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2024-01-01T00:00:00"));
+    var relax=p.state==="WB"?(p.category==="SC"||p.category==="ST"?5:p.category==="OBC"?3:0):0;
+    if(p.education<10){r.push("Education gap: Madhyamik (10th) plus the prescribed one-year certificate is required.");hard=true;}
+    else r.push("Check official notification: the one-year Prani Sampad Bikash Prashikshan certificate is compulsory and is not collected in this form.");
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2024; at least 18 is required.");near=true;}
+    else if(a>45+relax){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2024, above the limit for your category/state.");hard=true;}
+    else r.push("Age is within the limit on 1 Jan 2024 for your category/state.");
+    r.push("Check official notification: Bengali/Nepali knowledge, cycling and West Bengal certificate rules.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"wbvet",gov:"state",state:"WB",stateName:"West Bengal",name:"WBPSC Veterinary Officer and Related Posts 2026",vacancy:"237 vacancies",edu:15,eduText:"B.V.Sc & A.H. or B.V.Sc degree and registration with the West Bengal Veterinary Council",
+  ageText:"Check official notification",lastDate:"29 Dec 2026, 3:00 PM",expires:"2026-12-29T15:00:00+05:30",
+  link:"https://psc.wb.gov.in",linkText:"Apply on the official WBPSC website",physicalText:"Selection process as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<15){r.push("Education gap: B.V.Sc & A.H. or B.V.Sc degree is required.");hard=true;}
+    else r.push("Check official notification: veterinary degree, West Bengal Veterinary Council registration and age limit are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"tncts",gov:"state",state:"TN",stateName:"Tamil Nadu",name:"TNPSC Combined Technical Services Examination 2026",vacancy:"1,166 vacancies (tentative)",edu:15,eduText:"Prescribed degree for the post; adequate knowledge of Tamil required",
+  ageText:"Minimum 21 on 1 July 2026; below 35 for Others, category concessions as per notification",lastDate:"6 Jan 2027, 11:59 PM",expires:"2027-01-06T23:59:59+05:30",
+  link:"https://tnpscexams.in",linkText:"Apply on the official TNPSC examination portal",physicalText:"Written examination, certificate verification and counselling as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: prescribed degree for the post is required.");hard=true;}
+    else r.push("Check official notification: degree branch/subject and Tamil knowledge must match the post; they are not collected in this form.");
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 21 is required.");near=true;}
+    else if(a>=60){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026; candidates must not have completed 60 years.");hard=true;}
+    else if(a>=35&&p.category==="GEN"){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026; Others category must be below 35. Check official notification for concessions.");hard=true;}
+    else r.push("Age appears within the stated rule for your category; check post-wise age in the official notification.");
+    return{status:hard?"no":"near",reasons:r};}}
 
 ];
 
@@ -533,12 +664,19 @@ var APPLY_STAGES={
  groupd:"Computer-based test, physical efficiency test, document verification and medical examination as per CEN.",
  alp:"Computer-based tests, aptitude test, document verification and medical examination as per CEN.",
  gds:"Merit list based on Class 10 marks as per notification, document verification and medical fitness where applicable.",
- upsi2:"Written examination, document verification, physical standard test, physical efficiency test and medical examination as per notification."
+ upsi2:"Written examination, document verification, physical standard test, physical efficiency test and medical examination as per notification.",
+ bpscaedo:"Written examination and document verification as per notification; interview only if stated in the notification.",
+ bpscagri:"Written examination, document verification and medical examination as per notification; interview only if stated for the post.",
+ ukconstable:"Written examination, physical measurement/efficiency test, document verification and medical examination as per advertisement.",
+ ukgraduate:"Written examination, physical test for Patwari/Lekhpal where applicable, typing/computer test where applicable, document verification and medical examination as per advertisement.",
+ wblda:"Written examination, interview/document verification and medical fitness as per notification.",
+ wbvet:"Selection process, document verification and medical examination as per notification.",
+ tncts:"Written examination, certificate verification and counselling as per notification."
 };
 function escHtml(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function applyGuideData(id){
  var o=OPENINGS.filter(function(x){return x.id===id;})[0];
- if(o)return{id:o.id,name:o.name,gov:o.gov,post:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,link:o.link,current:true};
+ if(o)return{id:o.id,name:o.name,gov:o.gov,stateName:o.stateName||"",post:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,link:o.link,current:true};
  var e=EXAMS.filter(function(x){return x.id===id;})[0];
  if(e)return{id:e.id,name:e.name,gov:e.gov,post:e.post,vacancy:e.vacancyText,eduText:e.eduText,ageText:e.ageText,physicalText:e.physicalText,lastDate:"As per latest official notification",link:e.link,current:false};
  return null;
@@ -565,7 +703,7 @@ function applyGuideHtml(id){
   ["Document verification, medical and joining","After result, carry original documents with photocopies as instructed. Category, domicile, education and other certificates must be valid and in the prescribed format. Final selection is only by the official authority; no agent can guarantee a job."]
  ];
  var docs=["Class 10 certificate/marksheet for name and date of birth","Class 12 / Graduation / Diploma / ITI marksheet and certificate as applicable","Recent passport-size photograph","Signature on white paper","Aadhaar card or other government photo ID asked in the notification","Category certificate (OBC/SC/ST/EWS) in prescribed format, if claiming relaxation","Domicile certificate, if required for the post/state","PwBD/ex-serviceman/sports certificate, only if applicable","Active mobile number and email ID","Bank/UPI/card for official online fee payment, if fee applies"];
- var html='<div class="guideHero"><p class="eyebrow">How to Apply A-Z</p><h2 id="applyGuideTitle">'+escHtml(g.name)+'</h2><p>'+(g.gov==="central"?"Central Government":"State Government")+' &middot; Last date: <b>'+escHtml(g.lastDate)+'</b></p><div class="applyRow"><a class="apply" href="'+escHtml(g.link)+'" rel="noopener" target="_blank">Direct Apply - Official Website</a></div>'+(g.current?'':'<p class="small" style="color:#d7e8e3">If applications are not open yet, use the official website to check the latest notification and apply only when the official link is active.</p>')+'</div>';
+ var html='<div class="guideHero"><p class="eyebrow">How to Apply A-Z</p><h2 id="applyGuideTitle">'+escHtml(g.name)+'</h2><p>'+(g.gov==="central"?"Central Government":"State Government"+(g.stateName?" · "+escHtml(g.stateName):""))+' &middot; Last date: <b>'+escHtml(g.lastDate)+'</b></p><div class="applyRow"><a class="apply" href="'+escHtml(g.link)+'" rel="noopener" target="_blank">Direct Apply - Official Website</a></div>'+(g.current?'':'<p class="small" style="color:#d7e8e3">If applications are not open yet, use the official website to check the latest notification and apply only when the official link is active.</p>')+'</div>';
  html+='<div class="card"><h3>Job Details</h3><div class="details"><div><b>Post:</b> '+escHtml(g.post)+'</div><div><b>Vacancy:</b> '+escHtml(g.vacancy)+'</div><div><b>Qualification:</b> '+escHtml(g.eduText)+'</div><div><b>Age:</b> '+escHtml(g.ageText)+'</div><div><b>Physical / Typing:</b> '+escHtml(g.physicalText)+'</div><div><b>Last date:</b> '+escHtml(g.lastDate)+'</div></div></div>';
  html+='<div class="card"><h3>Full A-Z Apply Process</h3><ol class="steps">'+steps.map(function(st){return '<li><b>'+escHtml(st[0])+'</b>'+escHtml(st[1])+'</li>';}).join("")+'</ol></div>';
  html+='<div class="card"><h3>Document Checklist</h3><ul class="checkGrid">'+docs.map(function(d){return '<li>'+escHtml(d)+'</li>';}).join("")+'</ul><p class="small">Exact document list, certificate format, photo/signature size, fee and dates: check official notification.</p></div>';
@@ -578,7 +716,7 @@ function matchOpenings(p,today){
   var order={ok:0,near:1,no:2};
   return OPENINGS.filter(function(o){return new Date(o.expires)>today;}).map(function(o){
     var m=o.check(p,age);
-    return {id:o.id,gov:o.gov,name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:m.status,reasons:m.reasons};
+    return {id:o.id,gov:o.gov,state:o.state||"",stateName:o.stateName||"",name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:m.status,reasons:m.reasons};
   }).sort(function(a,b){var govOrder={central:0,state:1};return govOrder[a.gov]-govOrder[b.gov]||order[a.status]-order[b.status]||new Date(a.expires)-new Date(b.expires);});
 }
 if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS,OPENINGS:OPENINGS,matchOpenings:matchOpenings,resultSummary:resultSummary,profileLabels:profileLabels,applyGuideData:applyGuideData,applyGuideHtml:applyGuideHtml,APPLY_STAGES:APPLY_STAGES};}
@@ -597,7 +735,7 @@ function resultSummary(p,res,matched){
 }
 function profileLabels(p){
   var edu={9:"Below 10th",10:"10th Pass",12:"12th Pass",15:"Graduate"};
-  var states={UP:"Uttar Pradesh",JH:"Jharkhand",BR:"Bihar",MP:"Madhya Pradesh",RJ:"Rajasthan",DL:"Delhi",OTHER:"Other State"};
+  var states={UP:"Uttar Pradesh",JH:"Jharkhand",BR:"Bihar",MP:"Madhya Pradesh",RJ:"Rajasthan",DL:"Delhi",UK:"Uttarakhand",WB:"West Bengal",TN:"Tamil Nadu",OTHER:"Other State"};
   var layouts={none:"Typing: learning",mangal:"Hindi Mangal",krutidev:"Hindi KrutiDev",remington:"Hindi Remington",english:"English typing"};
   var out=[p.gender==="M"?"Male":"Female","Age "+ageYears(p.dob,new Date()).toFixed(1)+" years",p.category,edu[p.education],states[p.state]];
   if(p.height)out.push("Height "+p.height+" cm");
@@ -629,7 +767,7 @@ if(typeof document!=="undefined"){
     html+="<h2>Current Openings Matched to Your Profile</h2><p class=\"small\">Automatically matched from your details above. Apply only through the official website before the last date.</p>";
     if(!matched.length)html+='<div class="card"><p>No current opening is open right now. Check again when a new notification comes.</p></div>';
     function matchedCard(o){
-      html+='<div class="card match"><span class="gov '+o.gov+'">'+(o.gov==="central"?"Central Government":"State Government")+'</span><h3>'+o.name+' <span class="badge '+o.status+'">'+matchLabel[o.status]+"</span></h3>";
+      html+='<div class="card match"><span class="gov '+o.gov+'">'+(o.gov==="central"?"Central Government":"State Government"+(o.stateName?" · "+o.stateName:""))+'</span><h3>'+o.name+' <span class="badge '+o.status+'">'+matchLabel[o.status]+"</span></h3>";
       html+='<div class="details"><div><b>Post:</b> '+o.name+'</div><div><b>Vacancy:</b> '+o.vacancy+'</div><div><b>Qualification:</b> '+o.eduText+'</div><div><b>Age:</b> '+o.ageText+'</div><div><b>Physical / Typing:</b> '+o.physicalText+'</div><div><b>Last date:</b> '+o.lastDate+"</div></div>";
       html+='<span class="lastdate">Last date: '+o.lastDate+"</span><ul>";
       o.reasons.forEach(function(k){html+="<li>"+k+"</li>";});
@@ -641,7 +779,7 @@ if(typeof document!=="undefined"){
       if(!group.length)return;
       var eligible=group.filter(function(o){return o.status==="ok";}).length;
       var close=group.filter(function(o){return o.status==="near";}).length;
-      html+='<div class="sectionHead '+(gov==="central"?"centralHead":"stateHead")+' resultGroupHead"><div><h3>'+(gov==="central"?"Central Government Openings":"State Government Openings")+'</h3><p>'+eligible+' eligible, '+close+' close. Direct Apply and step-by-step How to Apply A-Z are given with every eligible or close opening.</p></div><span class="sectionCount">'+group.length+' openings</span></div>';
+      html+='<div class="sectionHead '+(gov==="central"?"centralHead":"stateHead")+' resultGroupHead"><div><h3>'+(gov==="central"?"Central Government Openings":"State-wise Openings")+'</h3><p>'+eligible+' eligible, '+close+' close. Direct Apply and step-by-step How to Apply A-Z are given with every eligible or close opening.</p></div><span class="sectionCount">'+group.length+' openings</span></div>';
       group.forEach(matchedCard);
     });
     html+="<h2>Your Exam Eligibility Result</h2>";
@@ -714,25 +852,48 @@ if(typeof document!=="undefined"){
     if(centralCount)centralCount.textContent=counts.central+" opening"+(counts.central===1?"":"s");
     var stateCount=$("stateCount");
     if(stateCount)stateCount.textContent=counts.state+" opening"+(counts.state===1?"":"s");
+    var stateCounts={};
+    document.querySelectorAll(".opening[data-state]").forEach(function(card){
+      if(!card.getAttribute("data-expired"))stateCounts[card.getAttribute("data-state")]=(stateCounts[card.getAttribute("data-state")]||0)+1;
+    });
+    document.querySelectorAll("[data-state-count]").forEach(function(el){
+      var n=stateCounts[el.getAttribute("data-state-count")]||0;
+      el.textContent=n+" opening"+(n===1?"":"s");
+    });
+    var stateChip=$("stateChip");
+    if(stateChip)stateChip.textContent=counts.state+" State Government openings";
     function applyFilter(f){
       current=f;var shown=0;
+      var sel=$("stateFilter");var stateSel=sel?sel.value:"all";
       document.querySelectorAll(".opening[data-expires]").forEach(function(card){
         var live=!card.getAttribute("data-expired");
-        var show=live&&(f==="all"||card.getAttribute("data-gov")===f);
+        var show=live&&(f==="all"||card.getAttribute("data-gov")===f)&&(card.getAttribute("data-gov")!=="state"||stateSel==="all"||card.getAttribute("data-state")===stateSel);
         card.hidden=!show;if(show)shown++;
+      });
+      document.querySelectorAll("[data-state-group]").forEach(function(group){
+        var any=false;
+        group.querySelectorAll(".opening").forEach(function(card){if(!card.hidden)any=true;});
+        group.hidden=!any;
       });
       document.querySelectorAll("[data-gov-section]").forEach(function(section){
         var gov=section.getAttribute("data-gov-section");
-        section.hidden=counts[gov]===0||(f!=="all"&&f!==gov);
+        var any=false;
+        section.querySelectorAll(".opening").forEach(function(card){if(!card.hidden)any=true;});
+        section.hidden=!any||counts[gov]===0||(f!=="all"&&f!==gov);
       });
       document.querySelectorAll("[data-filter]").forEach(function(b){
         b.classList.toggle("active",b.getAttribute("data-filter")===f);
       });
       var fc=$("filterCount");
-      if(fc)fc.textContent="Showing "+shown+" "+(f==="all"?"current openings":f==="central"?"Central Government openings":"State Government openings")+" ("+counts.central+" Central, "+counts.state+" State).";
+      if(fc)fc.textContent="Showing "+shown+" "+(f==="all"?"current openings":f==="central"?"Central Government openings":"State Government openings")+" ("+counts.central+" Central, "+counts.state+" State across "+Object.keys(stateCounts).length+" states).";
     }
     document.querySelectorAll("[data-filter]").forEach(function(b){
       b.addEventListener("click",function(){applyFilter(b.getAttribute("data-filter"));});
+    });
+    var stateFilterEl=$("stateFilter");
+    if(stateFilterEl)stateFilterEl.addEventListener("change",function(){
+      if(stateFilterEl.value!=="all"&&current==="central")applyFilter("state");
+      else applyFilter(current);
     });
     applyFilter("all");
   })();
