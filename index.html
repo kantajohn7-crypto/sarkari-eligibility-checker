@@ -88,6 +88,59 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 
 .applyRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.applyRow .apply{margin-top:0}.howBtn{width:auto;margin:0;padding:10px 17px;background:#fff;color:var(--brand);border:2px solid var(--brand);font-size:.95rem}.howBtn:hover{background:#eaf4f1;color:var(--brand)}
 .guideView{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;padding:18px 14px 44px}.guideView[hidden]{display:none}.guideInner{max-width:820px;margin:0 auto}.guideHero{background:linear-gradient(135deg,#0b2530,#0f4c5c 65%,#0e7c66 135%);color:#fff;border-radius:18px;padding:24px;margin:14px 0}.guideHero h2{color:#fff;margin:4px 0 8px}.guideHero p{margin:6px 0}.backBtn{width:auto;margin:0;padding:10px 17px;background:#fff;color:var(--brand);border:1px solid var(--line);font-size:.95rem}.steps{counter-reset:step;list-style:none;padding:0;margin:0}.steps li{counter-increment:step;position:relative;padding:14px 14px 14px 58px;border-bottom:1px solid var(--line)}.steps li:last-child{border-bottom:0}.steps li:before{content:counter(step);position:absolute;left:12px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}.steps b{display:block;color:#102a38}.checkGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.checkGrid li{margin:4px 0}@media(max-width:560px){.checkGrid{grid-template-columns:1fr}.guideHero{padding:18px}.applyRow .apply,.applyRow .howBtn{flex:1;text-align:center}}
+
+/* Layout polish 22 Dec: easy mobile UI */
+:root{--bg:#eef3f6;--line:#d8e2ea;--shadow:0 8px 24px rgba(11,37,48,.08)}
+body{font-size:16px;-webkit-font-smoothing:antialiased}
+header{padding:52px 18px 40px}
+header h1{font-size:clamp(1.75rem,5vw,2.6rem);letter-spacing:-.02em}
+header p{font-size:1.05rem}
+.heroBtns a{min-height:52px;display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.16)}
+.chips span{padding:7px 14px;background:rgba(255,255,255,.13)}
+main{max-width:900px;padding:20px 16px 52px}
+.navInner{max-width:900px}
+.topNav a{min-height:44px;display:inline-flex;align-items:center}
+.trust{border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.filterPanel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0 8px;box-shadow:var(--shadow)}
+.filterPanel .filters{margin:0 0 12px}
+.filters button{min-height:48px;border-radius:99px;padding:11px 18px;font-weight:800}
+.searchWrap label{margin-top:0}
+.searchWrap input{min-height:54px;border-radius:14px;font-size:1.05rem;padding:14px 16px}
+.stateFilterWrap{margin:14px 0 0}
+.stateFilterWrap select{min-height:50px;border-radius:12px;flex:1;min-width:220px}
+#filterCount{font-weight:700;color:#33505f;margin:12px 2px 0}
+.noResults{background:#fff7ed;border:1px solid #f0d2ae;color:#7c3f06;border-radius:14px;padding:16px;text-align:center;font-weight:700}
+.card{border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.opening{border-left-width:6px}
+.opening h3,.match h3{font-size:1.18rem;line-height:1.35}
+.opening p{margin:8px 0}
+.gov{padding:4px 12px}
+.lastdate{border-radius:99px;padding:6px 13px}
+.apply,.howBtn{min-height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:13px;padding:13px 20px;font-size:1rem}
+.sectionHead{border-radius:18px;padding:20px}
+.stateGroupHead{border-radius:16px;padding:14px 18px}
+#checker{border-top:6px solid var(--brand2)}
+#checker h2{font-size:1.55rem}
+input,select{min-height:52px;border-radius:12px}
+#checkBtn{min-height:58px;border-radius:14px;font-size:1.12rem;box-shadow:0 10px 22px rgba(15,76,92,.25)}
+.dashboard{border-radius:22px}
+@media(max-width:640px){
+ header{padding:38px 14px 30px}
+ .heroBtns{display:grid;grid-template-columns:1fr}
+ .heroBtns a{width:100%}
+ .chips{justify-content:flex-start}
+ main{padding:14px 10px 44px}
+ .card{padding:17px;border-radius:16px}
+ .filterPanel{padding:14px;border-radius:16px}
+ .filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+ .filters button{padding:10px 6px;font-size:.86rem}
+ .stateFilterWrap{display:block}
+ .stateFilterWrap select{width:100%;margin-top:6px}
+ .applyRow{display:grid;grid-template-columns:1fr}
+ .apply,.howBtn{width:100%}
+ .sectionHead{padding:17px}
+}
+@media(max-width:420px){.filters{grid-template-columns:1fr}.filters button{width:100%}}
 </style>
 </head>
 <body>
@@ -109,6 +162,8 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 
 <h2 id="openings">Current Openings (checked on 22 December 2026, 8:35 PM IST)</h2>
 <p class="small">Only openings whose last date has not passed are listed here. <b>Apply only through the official website.</b> Never pay an agent, and no job is guaranteed. Dates and vacancies can change; the official notification is final.</p>
+<div class="filterPanel">
+<div class="searchWrap"><label for="openingSearch">Search openings</label><input type="search" id="openingSearch" placeholder="Search post, exam or state, e.g. Police, SSC, Jharkhand" autocomplete="off"></div>
 <div class="filters" role="group" aria-label="Filter openings by government">
 <button type="button" data-filter="all" class="active">All Openings</button>
 <button type="button" data-filter="central">Central Government</button>
@@ -116,6 +171,8 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 </div>
 <div class="stateFilterWrap"><label for="stateFilter">State-wise openings:</label><select id="stateFilter"><option value="all">All States with openings</option><option value="JH">Jharkhand</option><option value="UP">Uttar Pradesh</option><option value="BR">Bihar</option><option value="UK">Uttarakhand</option><option value="WB">West Bengal</option><option value="TN">Tamil Nadu</option><option value="HP">Himachal Pradesh</option><option value="TG">Telangana</option><option value="LA">Ladakh (UT)</option><option value="AS">Assam</option><option value="JK">Jammu &amp; Kashmir (UT)</option><option value="KA">Karnataka</option><option value="GA">Goa</option><option value="OD">Odisha</option><option value="GJ">Gujarat</option><option value="DNH">Dadra and Nagar Haveli and Daman and Diu (UT)</option><option value="AP">Andhra Pradesh</option><option value="KL">Kerala</option><option value="ML">Meghalaya</option></select><span class="small">Only states with a verified current opening on 22 Dec 2026 are shown. For other states, check the official state commission website.</span></div>
 <p class="small" id="filterCount" aria-live="polite"></p>
+<p class="noResults" id="noResults" hidden>No opening found. Try another search word or choose All Openings.</p>
+</div>
 
 <section class="govSection" id="central-openings" data-gov-section="central" aria-labelledby="centralOpeningsTitle">
 <div class="sectionHead centralHead"><div><h3 id="centralOpeningsTitle">Central Government Openings</h3><p>UPSC, RBI, BHEL, Indian Coast Guard, Railways and other Central Government openings are listed first.</p></div><span class="sectionCount" id="centralCount">27 openings</span></div>
@@ -1777,9 +1834,10 @@ if(typeof document!=="undefined"){
     function applyFilter(f){
       current=f;var shown=0;
       var sel=$("stateFilter");var stateSel=sel?sel.value:"all";
+      var searchEl=$("openingSearch");var q=searchEl?searchEl.value.trim().toLowerCase():"";
       document.querySelectorAll(".opening[data-expires]").forEach(function(card){
         var live=!card.getAttribute("data-expired");
-        var show=live&&(f==="all"||card.getAttribute("data-gov")===f)&&(card.getAttribute("data-gov")!=="state"||stateSel==="all"||card.getAttribute("data-state")===stateSel);
+        var show=live&&(f==="all"||card.getAttribute("data-gov")===f)&&(card.getAttribute("data-gov")!=="state"||stateSel==="all"||card.getAttribute("data-state")===stateSel)&&(!q||card.textContent.toLowerCase().indexOf(q)>-1);
         card.hidden=!show;if(show)shown++;
       });
       document.querySelectorAll("[data-state-group]").forEach(function(group){
@@ -1796,6 +1854,7 @@ if(typeof document!=="undefined"){
       document.querySelectorAll("[data-filter]").forEach(function(b){
         b.classList.toggle("active",b.getAttribute("data-filter")===f);
       });
+      var nr=$("noResults");if(nr)nr.hidden=shown>0;
       var fc=$("filterCount");
       if(fc)fc.textContent="Showing "+shown+" "+(f==="all"?"current openings":f==="central"?"Central Government openings":"State Government openings")+" ("+counts.central+" Central, "+counts.state+" State across "+Object.keys(stateCounts).length+" states).";
     }
@@ -1807,6 +1866,8 @@ if(typeof document!=="undefined"){
       if(stateFilterEl.value!=="all"&&current==="central")applyFilter("state");
       else applyFilter(current);
     });
+    var searchInput=$("openingSearch");
+    if(searchInput)searchInput.addEventListener("input",function(){applyFilter(current);});
     applyFilter("all");
   })();
   function toast(msg){$("shareToast").textContent=msg;}
