@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sarkari Naukri Eligibility Checker | Main kis naukri ke liye eligible hu?</title>
 <meta name="description" content="Hindi me check karo: SSC GD, UP Police, SSC CHSL aur RRB NTPC ke liye age, height, chest, running aur Hindi typing me tumhari kami kya hai. Bina login, data phone me hi rehta hai.">
+<link rel="canonical" href="https://kantajohn7-crypto.github.io/sarkari-eligibility-checker/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Main kis sarkari naukri ke liye eligible hu?">
+<meta property="og:description" content="Age, height, chest, running aur typing check karo. Kami kahan hai, ye bhi saaf milega. Bina login.">
+<meta property="og:url" content="https://kantajohn7-crypto.github.io/sarkari-eligibility-checker/">
+<meta name="twitter:card" content="summary">
 <style>
 :root{--bg:#f4f6f8;--card:#fff;--ink:#16202e;--muted:#5d6b7c;--brand:#0f4c5c;--brand2:#0e7c66;--accent:#c98a1b;--ok:#0e7c66;--near:#b45309;--no:#b42318;--line:#dde4ea}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
@@ -47,7 +54,7 @@ textarea{width:100%;min-height:110px;padding:10px;border:1px solid #c4cfda;borde
 <p class="eyebrow">Sarkari Naukri Eligibility Checker</p>
 <h1>Main kis sarkari naukri ke liye eligible hu?</h1>
 <p>Age, height, chest, running aur typing. Ek profile se saaf jawab, aur kami kahan hai ye bhi.</p>
-<div class="chips"><span>4 exams checked</span><span>7 current openings</span><span>Updated 22 Dec 2026</span></div>
+<div class="chips"><span>4 exams checked</span><span id="openingsCount">7 current openings</span><span>Updated 22 Dec 2026</span></div>
 </header>
 <main>
 <nav>
@@ -89,7 +96,7 @@ textarea{width:100%;min-height:110px;padding:10px;border:1px solid #c4cfda;borde
 <p class="small">Your details are not sent to any server. The calculation happens in this phone/browser.</p>
 </section>
 
-<div class="ad">Ad placeholder<br><span class="small">AdSense approval ke baad hi yahan ad lagega</span></div>
+<div class="ad"><b>Form ki last date nikalne se pehle check karo.</b><br><span class="small">Neeche current openings official links ke saath diye hain. <a href="#openings">Openings dekho</a></span></div>
 
 <section id="results" aria-live="polite"></section>
 
@@ -104,37 +111,37 @@ textarea{width:100%;min-height:110px;padding:10px;border:1px solid #c4cfda;borde
 <h2 id="openings">Abhi current openings (22 December 2026 ko check ki gayi)</h2>
 <p class="small">Sirf wahi form diye hain jinki last date abhi baki hai. <b>Form sirf official website se bharo.</b> Kisi agent ko paisa mat do, naukri ki koi guarantee nahi hai. Date ya vacancy badal sakti hai, official notice final hai.</p>
 
-<div class="card opening"><h3>UPSC NDA aur Naval Academy (I) 2027</h3>
+<div class="card opening" data-expires="2026-12-22T18:00:00+05:30"><h3>UPSC NDA aur Naval Academy (I) 2027</h3>
 <p><b>394 vacancy</b> (tentative). Padhai: 12th pass, Air Force/Navy ke liye Physics, Chemistry, Maths. Age: sirf unmarried, janm 1 July 2008 se 1 July 2011 ke beech.</p>
 <span class="lastdate">Last date: AAJ 22 Dec 2026, shaam 6 baje</span><br>
 <a class="apply" href="https://upsconline.nic.in" rel="noopener">Official site par apply karo</a></div>
 
-<div class="card opening"><h3>UPSC CDS (I) 2027</h3>
+<div class="card opening" data-expires="2026-12-22T18:00:00+05:30"><h3>UPSC CDS (I) 2027</h3>
 <p><b>451 vacancy</b> (tentative). Padhai: Graduate (academy ke hisab se subject shart hai). Age: academy ke hisab se alag, aam taur par janm 2003-2009 ke beech, notice me apni academy ki date milao.</p>
 <span class="lastdate">Last date: AAJ 22 Dec 2026, shaam 6 baje</span><br>
 <a class="apply" href="https://upsconline.nic.in" rel="noopener">Official site par apply karo</a></div>
 
-<div class="card opening"><h3>RBI Grade A Officer (General) 2026</h3>
+<div class="card opening" data-expires="2026-12-24T18:00:00+05:30"><h3>RBI Grade A Officer (General) 2026</h3>
 <p><b>40 vacancy.</b> Padhai: Graduate kam se kam 55% marks (SC/ST/PwBD 45%) ya Post-Graduate pass. Age: 1 Dec 2026 ko 21 saal pure, 28 se kam.</p>
 <span class="lastdate">Last date: 24 Dec 2026, shaam 6 baje</span><br>
 <a class="apply" href="https://www.rbi.org.in/scripts/Bs_viewcontent.aspx?Id=5241" rel="noopener">Official RBI notice dekho</a></div>
 
-<div class="card opening"><h3>Indian Coast Guard Assistant Commandant 2028 Course</h3>
+<div class="card opening" data-expires="2027-01-03T23:59:59+05:30"><h3>Indian Coast Guard Assistant Commandant 2028 Course</h3>
 <p><b>170 vacancy</b> (tentative). Padhai: Graduate, General Duty ke liye 12th me Maths aur Physics. Age: 1 July 2027 ko 21-25 saal.</p>
 <span class="lastdate">Last date: 3 Jan 2027 (portal par date confirm karo)</span><br>
 <a class="apply" href="https://joinindiancoastguard.cdac.in" rel="noopener">Official site par apply karo</a></div>
 
-<div class="card opening"><h3>UP Police Sub-Inspector 2026</h3>
+<div class="card opening" data-expires="2027-01-04T23:59:59+05:30"><h3>UP Police Sub-Inspector 2026</h3>
 <p><b>1,668 vacancy.</b> Padhai: Graduate. Age: 1 July 2026 ko 21-28 saal (UP SC/ST/OBC ko 5 saal chhoot).</p>
 <span class="lastdate">Last date: 4 Jan 2027</span><br>
 <a class="apply" href="https://uppbpb.gov.in/Home/DirectRecruitment?drId=6" rel="noopener">Official site par apply karo</a></div>
 
-<div class="card opening"><h3>UP Police Constable 2026</h3>
+<div class="card opening" data-expires="2027-01-10T23:59:59+05:30"><h3>UP Police Constable 2026</h3>
 <p><b>2,954 vacancy</b> (Civil Police 2,060, Special Security Force 894 sirf Male). Padhai: 12th pass. Age: 1 July 2026 ko Male 18-22, Female 18-25 (UP SC/ST/OBC ko 5 saal chhoot).</p>
 <span class="lastdate">Last date: 10 Jan 2027</span><br>
 <a class="apply" href="https://uppbpb.gov.in/Home/DirectRecruitment?drId=6" rel="noopener">Official site par apply karo</a></div>
 
-<div class="card opening"><h3>Railway Eastern Railway Act Apprentice 2026-27</h3>
+<div class="card opening" data-expires="2027-01-21T18:00:00+05:30"><h3>Railway Eastern Railway Act Apprentice 2026-27</h3>
 <p><b>3,304 training slot.</b> Ye training hai, pakki railway naukri nahi. Padhai: 10th kam se kam 50% marks + ITI certificate. Age: 15 saal pure, 24 se kam.</p>
 <span class="lastdate">Last date: 21 Jan 2027, shaam 6 baje</span><br>
 <a class="apply" href="https://www.rrcer.org/notice_board.html" rel="noopener">Official notice board dekho</a></div>
@@ -292,7 +299,7 @@ if(typeof document!=="undefined"){
     $("results").innerHTML=html;
     var lines=["Meri sarkari naukri eligibility check:"];
     res.forEach(function(r){lines.push(r.name+": "+label[r.status]);});
-    lines.push("Tum bhi check karo, kis naukri ke liye eligible ho aur kami kya hai.");
+    lines.push("Tum bhi check karo, kis naukri ke liye eligible ho aur kami kya hai: https://kantajohn7-crypto.github.io/sarkari-eligibility-checker/");
     $("shareText").value=lines.join("\n");
     $("shareCard").hidden=false;
     $("results").scrollIntoView({behavior:"smooth"});
@@ -300,6 +307,15 @@ if(typeof document!=="undefined"){
   $("waBtn").addEventListener("click",function(){
     window.open("https://wa.me/?text="+encodeURIComponent($("shareText").value),"_blank");
   });
+  (function(){
+    var now=new Date(),open=0;
+    document.querySelectorAll(".opening[data-expires]").forEach(function(card){
+      if(new Date(card.getAttribute("data-expires"))<=now){card.hidden=true;}
+      else{open++;}
+    });
+    var chip=$("openingsCount");
+    if(chip)chip.textContent=open+" current openings";
+  })();
   $("copyBtn").addEventListener("click",function(){
     $("shareText").select();
     if(navigator.clipboard)navigator.clipboard.writeText($("shareText").value);

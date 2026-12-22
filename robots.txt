@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kantajohn7-crypto.github.io/sarkari-eligibility-checker/sitemap.xml
