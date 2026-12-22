@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarkari Naukri Eligibility Checker | Main kis naukri ke liye eligible hu?</title>
+<meta name="description" content="Hindi me check karo: SSC GD, UP Police, SSC CHSL aur RRB NTPC ke liye age, height, chest, running aur Hindi typing me tumhari kami kya hai. Bina login, data phone me hi rehta hai.">
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#1d2433;--muted:#5b6474;--brand:#0b6e4f;--brand2:#f59e0b;--ok:#0b6e4f;--near:#b45309;--no:#b91c1c;--line:#e7ddc8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:linear-gradient(135deg,#0b6e4f,#084c36);color:#fff;padding:26px 16px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.55rem}header p{margin:0;opacity:.92;font-size:.95rem}
+main{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.95rem}
+input,select{width:100%;padding:11px;border:1px solid #cfd4dc;border-radius:9px;font-size:1rem;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.row{grid-template-columns:1fr}}
+button{width:100%;padding:14px;border:0;border-radius:11px;background:var(--brand);color:#fff;font-size:1.05rem;font-weight:700;margin-top:16px;cursor:pointer}
+button.alt{background:#25d366;color:#06351f}button.ghost{background:#eef2f0;color:var(--ink)}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;color:#fff;font-size:.8rem;font-weight:700}
+.ok{background:var(--ok)}.near{background:var(--near)}.no{background:var(--no)}
+.exam h3{margin:0 0 6px}.exam ul{margin:8px 0;padding-left:20px}.small{font-size:.85rem;color:var(--muted)}
+.ad{border:2px dashed #d6c9a8;border-radius:12px;padding:18px;text-align:center;color:var(--muted);margin:14px 0;background:#fffdf6}
+h2{font-size:1.2rem;margin:26px 0 8px}h3{font-size:1.02rem}
+nav a{display:inline-block;margin:4px 6px 4px 0;padding:6px 12px;background:#e8f3ee;border-radius:99px;color:var(--brand);text-decoration:none;font-size:.88rem;font-weight:600}
+footer{font-size:.85rem;color:var(--muted);padding:0 4px}
+textarea{width:100%;min-height:110px;padding:10px;border:1px solid #cfd4dc;border-radius:9px;font-size:.92rem}
+</style>
+</head>
+<body>
+<header>
+<h1>Main kis sarkari naukri ke liye eligible hu?</h1>
+<p>Age, height, chest, running aur typing, ek profile se pura jawab. Bina login.</p>
+</header>
+<main>
+<nav>
+<a href="#checker">Checker</a><a href="#guide-age">Age cut-off</a><a href="#guide-height">Height naap</a><a href="#guide-run">Running plan</a><a href="#guide-typing">Typing layout</a><a href="#guide-checklist">Form checklist</a>
+</nav>
+
+<section class="card" id="checker">
+<h2 style="margin-top:0">Apni jaankari bharo</h2>
+<div class="row">
+<div><label for="gender">Ladka / Ladki</label>
+<select id="gender"><option value="M">Ladka</option><option value="F">Ladki</option></select></div>
+<div><label for="dob">Janm tithi (Date of Birth)</label><input type="date" id="dob"></div>
+</div>
+<div class="row">
+<div><label for="category">Category</label>
+<select id="category"><option value="GEN">General / EWS</option><option value="OBC">OBC</option><option value="SC">SC</option><option value="ST">ST</option></select></div>
+<div><label for="education">Padhai</label>
+<select id="education"><option value="9">10th se kam</option><option value="10">10th pass</option><option value="12" selected>12th pass</option><option value="15">Graduate</option></select></div>
+</div>
+<div class="row">
+<div><label for="height">Height (cm me)</label><input type="number" id="height" inputmode="decimal" placeholder="jaise 168"></div>
+<div><label for="chest">Chest bina fulaye (cm, sirf ladko ke liye)</label><input type="number" id="chest" inputmode="decimal" placeholder="jaise 79"></div>
+</div>
+<div class="row">
+<div><label for="state">Rajya (domicile)</label>
+<select id="state"><option value="UP">Uttar Pradesh</option><option value="JH">Jharkhand</option><option value="BR">Bihar</option><option value="MP">Madhya Pradesh</option><option value="RJ">Rajasthan</option><option value="DL">Delhi</option><option value="OTHER">Doosra rajya</option></select></div>
+<div><label for="typingWpm">Typing speed (words per minute)</label><input type="number" id="typingWpm" inputmode="numeric" placeholder="jaise 22"></div>
+</div>
+<label for="typingLayout">Typing kis me aati hai?</label>
+<select id="typingLayout">
+<option value="none">Typing nahi aati / seekh raha hu</option>
+<option value="mangal">Hindi Mangal (InScript)</option>
+<option value="krutidev">Hindi KrutiDev</option>
+<option value="remington">Hindi Remington</option>
+<option value="english">English</option>
+</select>
+<button id="checkBtn" type="button">Meri eligibility check karo</button>
+<p class="small">Tumhari jaankari server par nahi jati. Hisab isi phone/browser me hota hai.</p>
+</section>
+
+<div class="ad">Ad placeholder<br><span class="small">AdSense approval ke baad hi yahan ad lagega</span></div>
+
+<section id="results" aria-live="polite"></section>
+
+<section class="card" id="shareCard" hidden>
+<h2 style="margin-top:0">Result dost ko bhejo</h2>
+<textarea id="shareText" readonly></textarea>
+<button class="alt" id="waBtn" type="button">WhatsApp par bhejo</button>
+<button class="ghost" id="copyBtn" type="button">Text copy karo</button>
+</section>
+
+<h2 id="guide-age">Guide 1: Age cut-off ka matlab kya hota hai?</h2>
+<div class="card">
+<p>Har notice me ek <b>cut-off date</b> hoti hai. Age usi din ginni jati hai, form bharne wale din nahi. Jaise SSC GD 2026 notice me age 1 January 2026 ko 18 se 23 saal honi chahiye thi. Ek din ka farak bhi form reject kar sakta hai.</p>
+<p>Category relaxation upar wali age me judti hai: aam taur par OBC ko 3 saal, SC/ST ko 5 saal. Lekin rajya ki naukri me relaxation aksar sirf usi rajya ke domicile walo ko milti hai, jaise UP Police me. Isliye category ke saath rajya bhi sahi bharo.</p>
+<p><b>Sabse badi galti:</b> log apni aaj ki age dekhte hain, cut-off date ki nahi. Form se pehle notice ki age table me apni janm tithi milao.</p>
+</div>
+
+<h2 id="guide-height">Guide 2: Height aur chest sahi tareeke se naapo</h2>
+<div class="card">
+<p>Height subah naapo, nange paon, deewar se peeth lagakar, sir seedha. Ghar ki naap aur official naap me 0.5 se 1 cm ka farak aa sakta hai, isliye agar tum limit se sirf 1 cm upar ho to use pakka mat samjho.</p>
+<p>Chest bina fulaye naapa jata hai, phir fulakar kam se kam 5 cm ka farak chahiye. SSC GD me ladko ke liye aam standard 170 cm height aur 80 cm chest hai, UP Police me 168 cm aur 79 cm. ST candidates ke liye dono me chhoot hai. Kuch pahadi aur doosre samooh ko bhi chhoot milti hai, wo official notice me check karo.</p>
+<p>Height badhayi nahi ja sakti, isliye height kam hai to usi exam ke peeche saal mat lagao. Clerk, typing aur railway wali naukriyo me height nahi mangi jati, wahan tumhara mauka zyada hai.</p>
+</div>
+
+<h2 id="guide-run">Guide 3: Running ka target aur practice</h2>
+<div class="card">
+<p>SSC GD me ladko ko 5 km 24 minute me aur ladkiyo ko 1.6 km 8.5 minute me daudna hota hai. UP Police me ladko ko 4.8 km 25 minute aur ladkiyo ko 2.4 km 14 minute. Ye qualifying hota hai, number nahi milte, lekin fail hue to bahar.</p>
+<p>Practice ka sahi tareeka: pehle bina ruke lambi dheemi daud se stamina banao, hafte me 4-5 din. Phir ek din time trial lo. 5 km 24 minute ka matlab hai har km lagbhag 4 minute 48 second me. Shuruaat me ye speed tez lagegi, isliye pehle distance pura karo, speed baad me aayegi.</p>
+<p>Daud se pehle neend aur khana sahi rakho. Ghutne ya saans ki takleef ho to doctor ko dikhao, zor zabardasti mat karo.</p>
+</div>
+
+<h2 id="guide-typing">Guide 4: Hindi typing, Mangal ya KrutiDev?</h2>
+<div class="card">
+<p>Yahi sabse zyada confusion hai. SSC CHSL me Hindi typing 30 wpm aur English 35 wpm chahiye. Railway NTPC typist posts me Hindi 25 wpm aur English 30 wpm. Speed ke saath layout bhi matter karta hai.</p>
+<p>Central government ke exam me aam taur par <b>Mangal (InScript)</b> layout chalta hai, jabki kai rajya ke court aur purane office me KrutiDev ya Remington chalta hai. Tum KrutiDev me tez ho aur exam Mangal me hai, to speed gir jayegi. Isliye form bharne se pehle notice me layout pakka check karo, aur practice usi layout me karo jo exam me aayega.</p>
+<p>Roz 20 minute sahi typing, bina screen dekhe, speed se pehle accuracy. Galti zyada hui to speed ka fayda nahi milta.</p>
+</div>
+
+<h2 id="guide-checklist">Guide 5: Form bharne se pehle 7 cheezein check karo</h2>
+<div class="card">
+<ul>
+<li>Cut-off date par tumhari age limit ke andar hai ya nahi</li>
+<li>Padhai ki marksheet par naam aur janm tithi sahi hai ya nahi</li>
+<li>Category certificate rajya ka hai ya kendra ka, notice kya mangta hai</li>
+<li>Height aur chest ghar par naap liya hai ya nahi</li>
+<li>Typing layout aur speed ka target pata hai ya nahi</li>
+<li>Photo aur signature notice ke size me hai ya nahi</li>
+<li>Form sirf official website se bharo, kisi agent ko paisa mat do</li>
+</ul>
+<p>Naukri ki guarantee koi nahi de sakta. Ye checker sirf ye batata hai ki tum kis exam ke liye eligible ho aur kami kahan hai, taaki tumhara saal galat exam me barbaad na ho.</p>
+</div>
+
+<h2>Privacy</h2>
+<div class="card"><p>Ye page tumhari jaankari kisi server par nahi bhejta. Koi login nahi hai, koi data save nahi hota. Result sirf tumhare browser me banta hai. WhatsApp par bhejna tumhare haath me hai.</p></div>
+
+<h2>Disclaimer aur official source</h2>
+<div class="card">
+<p>Ye ek jaankari wala tool hai, sarkari website nahi hai. Upar ke standard pichle official notice se liye gaye hain. Naye notice me age, height ya typing badal sakti hai. <b>Form bharne se pehle official notice check karo.</b> Naukri ki koi guarantee nahi hai.</p>
+<ul>
+<li>SSC (GD aur CHSL): <a href="https://ssc.gov.in" rel="noopener">ssc.gov.in</a></li>
+<li>UP Police: <a href="https://uppbpb.gov.in/Home/DirectRecruitment?drId=6" rel="noopener">uppbpb.gov.in</a></li>
+<li>Railway RRB: <a href="https://www.rrbapply.gov.in/" rel="noopener">rrbapply.gov.in</a></li>
+</ul>
+<p class="small">Data last checked: 22 December 2026. Standard: SSC GD 2026 notice, UP Police Constable 2026 notice (physical standard 2025 notice se, naye notice me confirm karo), SSC CHSL 2025 notice, RRB NTPC Undergraduate CEN 07/2025.</p>
+</div>
+
+<footer><p>Banaya gaya hai taaki ek bhi saal galat exam me barbaad na ho.</p></footer>
+</main>
+
+<script>
+"use strict";
+function ageYears(dobStr, onDate){
+  var dob=new Date(dobStr+"T00:00:00"); if(isNaN(dob)) return null;
+  var ms=onDate-dob; return ms/(365.2425*24*3600*1000);
+}
+var EXAMS=[
+ {id:"sscgd",name:"SSC GD Constable",edu:10,eduText:"10th pass",ageMin:18,ageMax:23,relax:{OBC:3,SC:5,ST:5},
+  height:{M:170,F:157},heightST:{M:162.5,F:150},chest:80,chestST:76,
+  run:{M:"5 km, 24 minute me",F:"1.6 km, 8.5 minute me"},typing:null,
+  note:"Pahadi/NE aur kuch samooh ko height me chhoot hai, official notice check karo."},
+ {id:"uppolice",name:"UP Police Constable",edu:12,eduText:"12th pass",ageMin:18,ageMaxByGender:{M:22,F:25},ageMaxExclusive:true,
+  relax:{OBC:5,SC:5,ST:5},relaxStateOnly:"UP",
+  height:{M:168,F:152},heightST:{M:160,F:147},chest:79,chestST:77,
+  run:{M:"4.8 km, 25 minute me",F:"2.4 km, 14 minute me"},typing:null,
+  note:"Age relaxation sirf UP domicile walo ko. Physical standard naye notice me confirm karo."},
+ {id:"chsl",name:"SSC CHSL (Clerk / DEO)",edu:12,eduText:"12th pass",ageMin:18,ageMax:27,relax:{OBC:3,SC:5,ST:5},
+  height:null,chest:null,run:null,typing:{hindi:30,english:35},
+  note:"Hindi typing layout notice me confirm karo, aam taur par Mangal chalta hai."},
+ {id:"ntpc",name:"Railway RRB NTPC (12th pass)",edu:12,eduText:"12th pass (aam taur par 50% marks, SC/ST/PwBD ko chhoot)",ageMin:18,ageMax:30,relax:{OBC:3,SC:5,ST:5},
+  height:null,chest:null,run:null,typing:{hindi:25,english:30},
+  note:"Typing sirf typist posts ke liye hai, sab posts ke liye nahi."}
+];
+function evaluate(p, today){
+  today=today||new Date();
+  var age=ageYears(p.dob,today);
+  return EXAMS.map(function(ex){
+    var kami=[],hardFail=false,near=false;
+    var relax=0;
+    if(ex.relax[p.category] && (!ex.relaxStateOnly || p.state===ex.relaxStateOnly)) relax=ex.relax[p.category];
+    var ageMax=(ex.ageMaxByGender?ex.ageMaxByGender[p.gender]:ex.ageMax)+relax;
+    var yearsLeft=null;
+    if(age===null){kami.push("Janm tithi bharo, age ka hisab usi se hoga.");hardFail=true;}
+    else{
+      yearsLeft=Math.max(0,ageMax-age);
+      if(age<ex.ageMin){kami.push("Age abhi "+age.toFixed(1)+" saal hai, kam se kam "+ex.ageMin+" chahiye. Lagbhag "+(ex.ageMin-age).toFixed(1)+" saal rukna hoga.");near=true;}
+      else if(ex.ageMaxExclusive ? age>=ageMax : age>ageMax){kami.push("Age "+age.toFixed(1)+" saal hai, limit "+ageMax+" hai. Is exam ke liye age nikal gayi.");hardFail=true;}
+      else kami.push("Age theek hai. Lagbhag "+yearsLeft.toFixed(1)+" saal ka mauka bacha hai (cut-off date se final hoga).");
+    }
+    if(p.education<ex.edu){kami.push("Padhai kam hai: "+ex.eduText+" chahiye.");hardFail=true;}
+    if(ex.height){
+      var hReq=(p.category==="ST"?ex.heightST:ex.height)[p.gender];
+      if(!p.height) kami.push("Height bharo, chahiye kam se kam "+hReq+" cm.");
+      else if(p.height<hReq){kami.push("Height "+(hReq-p.height).toFixed(1)+" cm kam hai (chahiye "+hReq+" cm).");hardFail=true;}
+      else kami.push("Height theek hai ("+p.height+" cm, chahiye "+hReq+" cm).");
+    }
+    if(ex.chest && p.gender==="M"){
+      var cReq=p.category==="ST"?ex.chestST:ex.chest;
+      if(!p.chest) kami.push("Chest bharo, chahiye kam se kam "+cReq+" cm bina fulaye, fulane par 5 cm farak.");
+      else if(p.chest<cReq){kami.push("Chest "+(cReq-p.chest).toFixed(1)+" cm kam hai (chahiye "+cReq+" cm). Exercise se badh sakta hai.");near=true;}
+      else kami.push("Chest theek hai ("+p.chest+" cm, chahiye "+cReq+" cm). Fulane par 5 cm farak bhi chahiye.");
+    }
+    if(ex.run) kami.push("Running target: "+ex.run[p.gender]+" (qualifying hai).");
+    if(ex.typing){
+      var target=null,lang=null;
+      if(p.typingLayout==="english"){target=ex.typing.english;lang="English";}
+      else if(p.typingLayout!=="none"){target=ex.typing.hindi;lang="Hindi";}
+      if(!target){kami.push("Typing seekhni hogi: Hindi "+ex.typing.hindi+" wpm ya English "+ex.typing.english+" wpm.");near=true;}
+      else if(!p.typingWpm || p.typingWpm<target){
+        kami.push(lang+" typing "+(target-(p.typingWpm||0))+" wpm kam hai (target "+target+" wpm). Roz practice se hoga.");near=true;
+        if(p.typingLayout==="krutidev"||p.typingLayout==="remington")
+          kami.push("Dhyan do: tumhara layout "+(p.typingLayout==="krutidev"?"KrutiDev":"Remington")+" hai. Exam ka layout official notice me check karo, alag hua to speed giregi.");
+      }
+      else kami.push(lang+" typing theek hai ("+p.typingWpm+" wpm, target "+target+" wpm). Layout notice me confirm kar lena.");
+    }
+    var status=hardFail?"no":(near?"near":"ok");
+    var next=hardFail?"Is exam par saal mat lagao, doosra exam dekho jahan kami na ho."
+      :near?"Agla step: upar wali kami par roz practice karo, phir dobara check karo."
+      :"Agla step: official notice aate hi form bharo aur padhai/daud ki taiyari shuru karo.";
+    return {name:ex.name,status:status,kami:kami,next:next,note:ex.note,yearsLeft:yearsLeft};
+  });
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS};}
+if(typeof document!=="undefined"){
+  var $=function(id){return document.getElementById(id);};
+  $("checkBtn").addEventListener("click",function(){
+    var p={gender:$("gender").value,dob:$("dob").value,category:$("category").value,
+      education:parseInt($("education").value,10),height:parseFloat($("height").value)||null,
+      chest:parseFloat($("chest").value)||null,state:$("state").value,
+      typingWpm:parseFloat($("typingWpm").value)||0,typingLayout:$("typingLayout").value};
+    if(!p.dob){alert("Pehle janm tithi bharo bhai.");return;}
+    var res=evaluate(p,new Date());
+    var label={ok:"Eligible lagte ho",near:"Karib ho, kami hai",no:"Is exam ke liye nahi"};
+    var html="<h2>Tumhara result</h2>";
+    res.forEach(function(r){
+      html+='<div class="card exam"><h3>'+r.name+' <span class="badge '+r.status+'">'+label[r.status]+"</span></h3><ul>";
+      r.kami.forEach(function(k){html+="<li>"+k+"</li>";});
+      html+="</ul><p><b>"+r.next+'</b></p><p class="small">'+r.note+" Form se pehle official notice check karo.</p></div>";
+    });
+    $("results").innerHTML=html;
+    var lines=["Meri sarkari naukri eligibility check:"];
+    res.forEach(function(r){lines.push(r.name+": "+label[r.status]);});
+    lines.push("Tum bhi check karo, kis naukri ke liye eligible ho aur kami kya hai.");
+    $("shareText").value=lines.join("\n");
+    $("shareCard").hidden=false;
+    $("results").scrollIntoView({behavior:"smooth"});
+  });
+  $("waBtn").addEventListener("click",function(){
+    window.open("https://wa.me/?text="+encodeURIComponent($("shareText").value),"_blank");
+  });
+  $("copyBtn").addEventListener("click",function(){
+    $("shareText").select();
+    if(navigator.clipboard)navigator.clipboard.writeText($("shareText").value);
+  });
+}
+</script>
+</body>
+</html>
