@@ -390,7 +390,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 <div><label for="category">Category</label>
 <select id="category"><option value="GEN">General / EWS</option><option value="OBC">OBC</option><option value="SC">SC</option><option value="ST">ST</option></select></div>
 <div><label for="education">Education</label>
-<select id="education"><option value="9">Below 10th</option><option value="10">10th Pass</option><option value="12" selected>12th Pass</option><option value="15">Graduate</option></select></div>
+<select id="education"><option value="9">Below 10th</option><option value="10">10th Pass</option><option value="12" selected>12th Pass</option><option value="13:iti">ITI</option><option value="14:diploma">Diploma</option><option value="15">Graduate</option><option value="16:btech">B.Tech / B.E.</option><option value="16:mbbs">MBBS / BDS</option><option value="16:bed">B.Ed</option><option value="17:ca">CA / CMA / CS</option><option value="17">Post Graduate / Master</option><option value="18">M.Phil</option><option value="19">PhD</option></select></div>
 </div>
 <div class="row">
 <div><label for="height">Height (cm)</label><input type="number" id="height" inputmode="decimal" placeholder="e.g. 168"></div>
@@ -837,8 +837,8 @@ var OPENINGS=[
   ageText:"18-26 years General on 1 Aug 2027; up to 29 OBC (NCL), up to 31 SC/ST",physicalText:"Medical fitness as per notification; screening by online examination or GATE, then interview",lastDate:"12 Jan 2027",expires:"2027-01-12T23:59:59+05:30",
   link:"https://www.barcocesexam.in",linkText:"Apply on the official BARC OCES website",
   check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-08-01T00:00:00"));var max=p.category==="OBC"?29:(p.category==="SC"||p.category==="ST")?31:26;
-    if(p.education<15){r.push("Education gap: Engineering degree or M.Sc. in a listed subject is required.");hard=true;}
-    else r.push("Check official notification: your exact degree name, subject and 60% marks are not collected in this form.");
+    if(!(p.eduType==="btech"||p.education>=17)){r.push("Education gap: B.E./B.Tech or M.Sc. in a listed subject is required.");hard=true;} else r.push("Education level matches; branch/subject and 60% marks: check official notification.");
+    r.push("Check official notification: your exact degree name, subject and 60% marks are not collected in this form.");
     if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Aug 2027; at least 18 is required.");}
     else if(a>max){r.push("Age is "+a.toFixed(1)+" years on 1 Aug 2027, above the "+max+"-year limit for your category.");hard=true;}
     else r.push("Age is within the "+max+"-year limit on 1 Aug 2027 for your category.");
@@ -880,12 +880,12 @@ var OPENINGS=[
     else r.push("Age is within the limit on 1 Jan 2026 for your category/state.");
     return{status:hard?"no":"near",reasons:r};}}
 ,
- {id:"bpscassoc",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC Associate Professor (Physics, Chemistry, Mathematics) 2026",vacancy:"12 vacancies (Physics 5, Chemistry 4, Mathematics 3), Advt. 23/2026 to 25/2026",edu:15,eduText:"Ph.D. in the subject, First Class or equivalent at Bachelor's/Master's level, 6 research publications and 8 years experience",
+ {id:"bpscassoc",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC Associate Professor (Physics, Chemistry, Mathematics) 2026",vacancy:"12 vacancies (Physics 5, Chemistry 4, Mathematics 3), Advt. 23/2026 to 25/2026",edu:19,eduText:"Ph.D. in the subject, First Class or equivalent at Bachelor's/Master's level, 6 research publications and 8 years experience",
   ageText:"Check official notification",lastDate:"22 Jan 2027 (fee by 21 Jan 2027)",expires:"2027-01-22T23:59:59+05:30",
   link:"https://bpsconline.bihar.gov.in",linkText:"Apply on the official BPSC website",physicalText:"Selection as per notification; no physical/typing test stated",
   check:function(p,age){var r=[],hard=false;
-    if(p.education<15){r.push("Education gap: Ph.D. in Physics, Chemistry or Mathematics is required.");hard=true;}
-    else r.push("Check official notification: Ph.D. subject, publications, 8 years experience and age limit are not collected in this form.");
+    if(p.education<19){r.push("Education gap: Ph.D. in Physics, Chemistry or Mathematics is required.");hard=true;} else r.push("PhD level matches; subject, publications and 8 years experience: check official notification.");
+    r.push("Check official notification: Ph.D. subject, publications, 8 years experience and age limit are not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}},
  {id:"howrahayush",gov:"state",state:"WB",stateName:"West Bengal",name:"DHFWS Howrah AYUSH Doctor and Multipurpose Worker 2026",vacancy:"10 contractual vacancies (AYUSH Doctor Homoeopathy 3; Ayurveda 2; Multipurpose Worker 5)",edu:15,eduText:"BHMS/BAMS with West Bengal council registration for AYUSH Doctor; Graduate plus 1-year computer diploma for Multipurpose Worker",
   ageText:"21-50 years for AYUSH Doctor and 21-40 years for Multipurpose Worker as on 1 Jan 2026",lastDate:"6 Jan 2027, 11:59 PM (registration by 5 Jan 2027)",expires:"2027-01-06T23:59:59+05:30",
@@ -973,18 +973,18 @@ var OPENINGS=[
     else r.push("Age is within 18-25 on 1 Jan 2027.");
     r.push("Check official notification: sports achievement, discipline and pay-level qualification are not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}},
- {id:"nitjfaculty",gov:"central",name:"NIT Jalandhar Faculty Recruitment 2026",vacancy:"86 regular faculty vacancies (Assistant Professor Grade-II 43; Assistant Professor 17; Associate Professor 17; Professor 9), Advt. Nos. 54/2026 to 90/2026",edu:15,eduText:"Ph.D. with first class in the preceding degrees, with experience as prescribed for the post level",
+ {id:"nitjfaculty",gov:"central",name:"NIT Jalandhar Faculty Recruitment 2026",vacancy:"86 regular faculty vacancies (Assistant Professor Grade-II 43; Assistant Professor 17; Associate Professor 17; Professor 9), Advt. Nos. 54/2026 to 90/2026",edu:19,eduText:"Ph.D. with first class in the preceding degrees, with experience as prescribed for the post level",
   ageText:"Check official notification",lastDate:"22 Jan 2027, 11:59 PM (fee Rs 2,000 General/OBC; Rs 1,000 SC/ST/EWS/PwD/women)",expires:"2027-01-22T23:59:59+05:30",
   link:"https://www.nitj.ac.in/",linkText:"Apply on the official NIT Jalandhar website",physicalText:"Presentation/interview and document verification as per advertisement; typing not required",
   check:function(p,age){var r=[],hard=false;
-    if(p.education<15){r.push("Education gap: Ph.D. is required for faculty posts.");hard=true;}
-    else r.push("Check official notification: Ph.D., first-class requirement, experience, department specialisation and age limit are not collected in this form.");
+    if(p.education<19){r.push("Education gap: Ph.D. is required for faculty posts.");hard=true;} else r.push("PhD level matches; discipline, first-class record and experience for the post level: check official notification.");
+    r.push("Check official notification: Ph.D., first-class requirement, experience, department specialisation and age limit are not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}},
- {id:"bpscageqd",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC Assistant Government Examiner of Questioned Documents 2026",vacancy:"6 vacancies, Advertisement No. 22/2026",edu:15,eduText:"Master's degree in Chemistry, Physics, Mathematics or Forensic Science, or equivalent",
+ {id:"bpscageqd",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC Assistant Government Examiner of Questioned Documents 2026",vacancy:"6 vacancies, Advertisement No. 22/2026",edu:17,eduText:"Master's degree in Chemistry, Physics, Mathematics or Forensic Science, or equivalent",
   ageText:"Minimum 21 on 1 Aug 2026; maximum 37 unreserved men, 40 unreserved women and BC/EBC, 42 SC/ST",lastDate:"14 Jan 2027 (fee by 13 Jan 2027)",expires:"2027-01-14T23:59:59+05:30",
   link:"https://bpsconline.bihar.gov.in",linkText:"Apply on the official BPSC website",physicalText:"Selection on academic marks and interview as per notification; typing not required",
   check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-08-01T00:00:00"));var max=(p.category==="SC"||p.category==="ST")?42:(p.category==="OBC"||p.gender==="F")?40:37;
-    if(p.education<15){r.push("Education gap: Master's degree in the prescribed subject is required.");hard=true;}
+    if(p.education<17){r.push("Education gap: Master's degree in the prescribed subject is required.");hard=true;} else r.push("Master level matches; subject must be Chemistry, Physics, Mathematics or Forensic Science: check official notification.");
     if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 Aug 2026; at least 21 is required.");}
     else if(a>max){r.push("Age is "+a.toFixed(1)+" years on 1 Aug 2026, above "+max+" for your category. Check official notification for the special age clause.");hard=true;}
     else r.push("Age is within the limit on 1 Aug 2026.");
@@ -1157,10 +1157,10 @@ function resultSummary(p,res,matched){
   return {counts:counts,top:top,gaps:gaps};
 }
 function profileLabels(p){
-  var edu={9:"Below 10th",10:"10th Pass",12:"12th Pass",15:"Graduate"};
-  var states={UP:"Uttar Pradesh",JH:"Jharkhand",BR:"Bihar",MP:"Madhya Pradesh",RJ:"Rajasthan",DL:"Delhi",UK:"Uttarakhand",WB:"West Bengal",TN:"Tamil Nadu",OTHER:"Other State"};
+  var edu={"9":"Below 10th","10":"10th Pass","12":"12th Pass","13:iti":"ITI","14:diploma":"Diploma","15":"Graduate","16:btech":"B.Tech / B.E.","16:mbbs":"MBBS / BDS","16:bed":"B.Ed","17:ca":"CA / CMA / CS","17":"Post Graduate / Master","18":"M.Phil","19":"PhD"};
+  var states={UP:"Uttar Pradesh",JH:"Jharkhand",BR:"Bihar",MP:"Madhya Pradesh",RJ:"Rajasthan",DL:"Delhi",UK:"Uttarakhand",WB:"West Bengal",TN:"Tamil Nadu",HP:"Himachal Pradesh",TG:"Telangana",LA:"Ladakh (UT)",AS:"Assam",OTHER:"Other State"};
   var layouts={none:"Typing: learning",mangal:"Hindi Mangal",krutidev:"Hindi KrutiDev",remington:"Hindi Remington",english:"English typing"};
-  var out=[p.gender==="M"?"Male":"Female","Age "+ageYears(p.dob,new Date()).toFixed(1)+" years",p.category,edu[p.education],states[p.state]];
+  var out=[p.gender==="M"?"Male":"Female","Age "+ageYears(p.dob,new Date()).toFixed(1)+" years",p.category,edu[p.eduKey||String(p.education)]||"Graduate",states[p.state]];
   if(p.height)out.push("Height "+p.height+" cm");
   if(p.gender==="M"&&p.chest)out.push("Chest "+p.chest+" cm");
   out.push(layouts[p.typingLayout]+(p.typingWpm?" "+p.typingWpm+" wpm":""));
@@ -1170,7 +1170,7 @@ if(typeof document!=="undefined"){
   var $=function(id){return document.getElementById(id);};
   $("checkBtn").addEventListener("click",function(){
     var p={gender:$("gender").value,dob:$("dob").value,category:$("category").value,
-      education:parseInt($("education").value,10),height:parseFloat($("height").value)||null,
+      education:parseInt($("education").value,10),eduKey:$("education").value,eduType:($("education").value.split(":")[1]||"general"),height:parseFloat($("height").value)||null,
       chest:parseFloat($("chest").value)||null,state:$("state").value,
       typingWpm:parseFloat($("typingWpm").value)||0,typingLayout:$("typingLayout").value};
     if(!p.dob){alert("Please fill your Date of Birth first.");return;}
