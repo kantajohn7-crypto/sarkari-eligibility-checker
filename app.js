@@ -1,5 +1,15 @@
 if(typeof document!=="undefined"){
   var $=function(id){return document.getElementById(id);};
+  function daysLeft(o){
+    var ms=new Date(o.expires)-new Date();
+    var d=Math.ceil(ms/86400000);
+    if(d<0)return null;
+    if(d===0)return {text:"Last day today",cls:"urgent"};
+    if(d===1)return {text:"1 day left",cls:"urgent"};
+    if(d<=3)return {text:d+" days left",cls:"urgent"};
+    if(d<=7)return {text:d+" days left",cls:"soon"};
+    return {text:d+" days left",cls:""};
+  }
   if($("checkBtn"))$("checkBtn").addEventListener("click",function(){
     var p={gender:$("gender").value,dob:$("dob").value,category:$("category").value,
       education:parseInt($("education").value,10),eduKey:$("education").value,eduType:($("education").value.split(":")[1]||"general"),height:parseFloat($("height").value)||null,
@@ -22,7 +32,8 @@ if(typeof document!=="undefined"){
     html+="<h2>Current Openings Matched to Your Profile</h2><p class=\"small\">Automatically matched from your details above. Apply only through the official website before the last date.</p>";
     if(!matched.length)html+='<div class="card"><p>No current opening is open right now. Check again when a new notification comes.</p></div>';
     function matchedCard(o){
-      html+='<div class="card match"><span class="gov '+o.gov+'">'+(o.gov==="central"?"Central Government":"State Government"+(o.stateName?" · "+o.stateName:""))+'</span><h3>'+o.name+' <span class="badge '+o.status+'">'+matchLabel[o.status]+"</span></h3>";
+      var mdl=daysLeft(o);
+      html+='<div class="card match"><div class="cardTop"><span class="gov '+o.gov+'">'+(o.gov==="central"?"Central Government":"State Government"+(o.stateName?" · "+o.stateName:""))+'</span>'+(mdl?'<span class="daysPill '+mdl.cls+'">'+mdl.text+'</span>':"")+'</div><h3>'+o.name+' <span class="badge '+o.status+'">'+matchLabel[o.status]+"</span></h3>";
       html+='<div class="details"><div><b>Post:</b> '+o.name+'</div><div><b>Vacancy:</b> '+o.vacancy+'</div><div><b>Qualification:</b> '+o.eduText+'</div><div><b>Age:</b> '+o.ageText+'</div><div><b>Physical / Typing:</b> '+o.physicalText+'</div><div><b>Last date:</b> '+o.lastDate+"</div></div>";
       html+='<span class="lastdate">Last date: '+o.lastDate+"</span><ul>";
       o.reasons.forEach(function(k){html+="<li>"+k+"</li>";});
@@ -103,7 +114,15 @@ if(typeof document!=="undefined"){
   // Multi-page helpers: counts, home search, closing soon, listing render
   function liveOpenings(){var now=new Date();return OPENINGS.filter(function(o){return new Date(o.expires)>now;});}
   function openingCard(o){
-    return '<div class="card opening" data-gov="'+o.gov+'"'+(o.state?' data-state="'+o.state+'"':'')+' data-expires="'+o.expires+'"><span class="gov '+o.gov+'">'+(o.gov==="central"?"Central Government":"State Government"+(o.stateName?" · "+escHtml(o.stateName):""))+'</span><h3>'+escHtml(o.name)+'</h3><p><b>'+escHtml(o.vacancy)+'.</b> Education: '+escHtml(o.eduText)+'. Age: '+escHtml(o.ageText)+'.</p><p class="small"><b>Physical / Typing:</b> '+escHtml(o.physicalText||"Check official notification")+'</p><span class="lastdate">Last date: '+escHtml(o.lastDate)+'</span><br><div class="applyRow"><a class="apply" href="'+escHtml(o.link)+'" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="'+o.id+'">How to Apply A-Z</button></div></div>';
+    var dl=daysLeft(o);
+    return '<div class="card opening" data-gov="'+o.gov+'"'+(o.state?' data-state="'+o.state+'"':'')+' data-expires="'+o.expires+'">'
+      +'<div class="cardTop"><span class="gov '+o.gov+'">'+(o.gov==="central"?"Central Government":"State Government"+(o.stateName?" · "+escHtml(o.stateName):""))+'</span>'
+      +(dl?'<span class="daysPill '+dl.cls+'">'+dl.text+'</span>':"")+'</div>'
+      +'<h3>'+escHtml(o.name)+'</h3>'
+      +'<div class="metaChips"><span><b>Vacancy:</b> '+escHtml(o.vacancy)+'</span><span><b>Education:</b> '+escHtml(o.eduText)+'</span><span><b>Age:</b> '+escHtml(o.ageText)+'</span></div>'
+      +'<p class="small"><b>Physical / Typing:</b> '+escHtml(o.physicalText||"Check official notification")+'</p>'
+      +'<span class="lastdate">Last date: '+escHtml(o.lastDate)+'</span>'
+      +'<div class="applyRow"><a class="apply" href="'+escHtml(o.link)+'" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="'+o.id+'">How to Apply A-Z</button></div></div>';
   }
   (function(){
     var live=liveOpenings();
@@ -118,6 +137,10 @@ if(typeof document!=="undefined"){
     setText("centralCount",central.length+" openings");
     setText("stateCount",state.length+" openings");
     setText("jharkhandCount",jh.length+" openings");
+    setText("centralCardCount",central.length+" open");
+    setText("jharkhandCardCount",jh.length+" open");
+    setText("stateCardCount",state.length+" open");
+    setText("totalCardCount",live.length+" open");
     // listing containers
     var cc=$("centralList"); if(cc)cc.innerHTML=central.map(openingCard).join("");
     var jc=$("jharkhandList"); if(jc)jc.innerHTML=jh.map(openingCard).join("")||'<div class="card"><p>No verified Jharkhand opening is open right now. Check official JSSC/JPSC websites.</p></div>';
@@ -256,4 +279,19 @@ if(typeof document!=="undefined"){
     }
   })();
 
+
+  (function(){
+    var page=(location.pathname.split("/").pop()||"index.html");
+    if(page==="")page="index.html";
+    var items=[
+      ["index.html","Home","\u2302"],["central.html","Central","\u2605"],["jharkhand.html","Jharkhand","\u25C9"],
+      ["state-wise.html","States","\u25A6"],["eligibility.html","Check","\u2713"],["guides.html","Guides","\u2630"]
+    ];
+    var nav=document.createElement("nav");
+    nav.className="bottomNav";nav.setAttribute("aria-label","Main pages");
+    nav.innerHTML=items.map(function(it){
+      return '<a href="'+it[0]+'"'+(page===it[0]?' class="active" aria-current="page"':"")+'><span class="bnIcon">'+it[2]+'</span>'+it[1]+"</a>";
+    }).join("");
+    document.body.appendChild(nav);
+  })();
 }
