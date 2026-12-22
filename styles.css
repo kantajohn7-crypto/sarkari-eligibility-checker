@@ -331,3 +331,15 @@ footer{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);marg
 .toolGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.toolCard{margin:0}.toolResult{background:#ecfdf5;border:1px solid #a7e8cd;border-radius:14px;padding:15px;margin-top:14px;font-weight:750}
 .checkList label{display:flex;gap:10px;align-items:flex-start;background:#f8fbff;border:1px solid #e6eef9;border-radius:12px;padding:11px;margin:8px 0}.checkList input{width:auto;min-height:auto;margin-top:4px}
 @media(max-width:760px){.bottomNav{grid-template-columns:repeat(8,1fr)}.bottomNav a{font-size:.54rem}.toolGrid,.linkGrid{grid-template-columns:1fr}}
+
+/* Eligibility scope filter + form error */
+.scopeFilters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.scopeFilters button{width:auto;margin:0;min-height:44px;padding:9px 16px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);font-size:.92rem;font-weight:700}
+.scopeFilters button span{background:rgba(255,255,255,.22);border-radius:99px;padding:1px 8px;margin-left:4px}
+.scopeFilters button.active{background:linear-gradient(90deg,var(--saffron2),var(--pink));border-color:transparent;color:#fff}
+.stats4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){.stats4{grid-template-columns:repeat(2,1fr)}}
+.formError{background:#fff1f2;border:1.5px solid #fda4af;color:#9f1239;border-radius:12px;padding:12px 14px;font-weight:700}
+#results{scroll-margin-top:84px}
+#resultHeading:focus{outline:none}
+input:disabled{background:#eef2f7;color:#7a8799}

@@ -18,7 +18,7 @@
 <div class="row">
 <div><label for="gender">Gender</label>
 <select id="gender"><option value="M">Male</option><option value="F">Female</option></select></div>
-<div><label for="dob">Date of Birth</label><input type="date" id="dob"></div>
+<div><label for="dob">Date of Birth</label><input type="date" id="dob" required aria-describedby="formError"></div>
 </div>
 <div class="row">
 <div><label for="category">Category</label>
@@ -28,13 +28,13 @@
 </div>
 <div class="stepHead"><span class="stepNum">2</span><div><h3>Physical, State and Typing Speed</h3><p>Height, chest, domicile state and typing speed</p></div></div>
 <div class="row">
-<div><label for="height">Height (cm)</label><input type="number" id="height" inputmode="decimal" placeholder="e.g. 168"></div>
-<div><label for="chest">Chest, unexpanded (cm, Male only)</label><input type="number" id="chest" inputmode="decimal" placeholder="e.g. 79"></div>
+<div><label for="height">Height (cm)</label><input type="number" id="height" inputmode="decimal" min="100" max="230" placeholder="e.g. 168"></div>
+<div><label for="chest">Chest, unexpanded (cm, Male only)</label><input type="number" id="chest" inputmode="decimal" min="50" max="150" placeholder="e.g. 79"></div>
 </div>
 <div class="row">
 <div><label for="state">State (Domicile)</label>
 <select id="state"><option value="JH">Jharkhand</option><option value="UP">Uttar Pradesh</option><option value="BR">Bihar</option><option value="MP">Madhya Pradesh</option><option value="RJ">Rajasthan</option><option value="DL">Delhi</option><option value="UK">Uttarakhand</option><option value="WB">West Bengal</option><option value="TN">Tamil Nadu</option><option value="HP">Himachal Pradesh</option><option value="TG">Telangana</option><option value="LA">Ladakh (UT)</option><option value="AS">Assam</option><option value="GA">Goa</option><option value="OD">Odisha</option><option value="GJ">Gujarat</option><option value="DNH">Dadra and Nagar Haveli and Daman and Diu (UT)</option><option value="JK">Jammu &amp; Kashmir (UT)</option><option value="KA">Karnataka</option><option value="AP">Andhra Pradesh</option><option value="KL">Kerala</option><option value="ML">Meghalaya</option><option value="MZ">Mizoram</option><option value="SK">Sikkim</option><option value="OTHER">Other State</option></select></div>
-<div><label for="typingWpm">Typing Speed (words per minute)</label><input type="number" id="typingWpm" inputmode="numeric" placeholder="e.g. 22"></div>
+<div><label for="typingWpm">Typing Speed (words per minute)</label><input type="number" id="typingWpm" inputmode="numeric" min="0" max="150" placeholder="e.g. 22"></div>
 </div>
 <div class="stepHead"><span class="stepNum">3</span><div><h3>Typing Layout</h3><p>Only if you type</p></div></div>
 <label for="typingLayout">Typing Layout</label>
@@ -45,10 +45,14 @@
 <option value="remington">Hindi Remington</option>
 <option value="english">English</option>
 </select>
+<div class="stepHead"><span class="stepNum">4</span><div><h3>Show Openings</h3><p>All, Central Government or State Government</p></div></div>
+<label for="govScope">Show openings</label>
+<select id="govScope"><option value="all" selected>All - Central + State Government</option><option value="central">Central Government only</option><option value="state">State Government only</option></select>
+<p class="formError" id="formError" role="alert" hidden></p>
 <button id="checkBtn" type="button">Check My Eligibility</button>
 <p class="small">Eligibility calculation happens in this phone/browser. Your details are not sent anywhere unless you separately press Subscribe below.</p>
 <div class="alertsBox" id="jobAlerts">
-<div class="stepHead"><span class="stepNum">4</span><div><h3>Get Matching Job Alerts <span class="optional">(Optional)</span></h3><p>Email + Central/State + preferred state + job domain</p></div></div>
+<div class="stepHead"><span class="stepNum">5</span><div><h3>Get Matching Job Alerts <span class="optional">(Optional)</span></h3><p>Email + Central/State + preferred state + job domain</p></div></div>
 <p class="small">Checking eligibility does not need an email. Add your email only if you want matching opening alerts. Date of birth, height and chest are never sent.</p>
 <div data-newsletter-form data-source="eligibility"></div>
 </div>

@@ -1,8 +1,19 @@
 "use strict";
 var SITE_META={lastVerified:"23 December 2026",verifiedNote:"Openings last verified against official sources on 23 December 2026. Dates can change by corrigendum, so confirm on the official website before applying."};
 function ageYears(dobStr, onDate){
+  if(!dobStr) return null;
   var dob=new Date(dobStr+"T00:00:00"); if(isNaN(dob)) return null;
-  var ms=onDate-dob; return ms/(365.2425*24*3600*1000);
+  var ms=onDate-dob; if(ms<0) return null;
+  return ms/(365.2425*24*3600*1000);
+}
+function isVerifyOnlyReason(r){
+  return /^check (the )?official/i.test(r)||/within|appears|matches|sufficient|enough for/i.test(r)&&!/gap|short|outside|below/i.test(r);
+}
+function hasRealGap(reasons){
+  return reasons.some(function(r){
+    if(/^check (the )?official/i.test(r)) return false;
+    return /\bgap\b|short|outside|below|enter your|not enough|less than|exceed|over the age|above the/i.test(r);
+  });
 }
 var EXAMS=[
  {id:"sscgd",name:"SSC GD Constable",gov:"central",post:"Constable (GD) in CAPFs, SSF and Rifleman in Assam Rifles",vacancyText:"Vacancies vary by notification",ageText:"18-23 years",physicalText:"Height/chest and running as shown in your result",link:"https://ssc.gov.in",edu:10,eduText:"10th pass",ageMin:18,ageMax:23,relax:{OBC:3,SC:5,ST:5},
@@ -10,7 +21,7 @@ var EXAMS=[
   run:{M:"5 km in 24 minutes",F:"1.6 km in 8.5 minutes"},typing:null,
   note:"Hill-region, North-East and some other groups get height relaxation; check the official notification."},
  {id:"uppolice",name:"UP Police Constable",gov:"state",post:"Constable Civil Police and Special Security Force",vacancyText:"2,954 vacancies in current opening",ageText:"Male 18-22, Female 18-25 as on 1 July 2026",physicalText:"Height/chest and running as shown in your result",link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",edu:12,eduText:"12th pass",ageMin:18,ageMaxByGender:{M:22,F:25},ageMaxExclusive:true,
-  relax:{OBC:5,SC:5,ST:5},relaxStateOnly:"UP",
+  relax:{OBC:5,SC:5,ST:5},relaxStateOnly:"UP",ageOn:"2026-07-01",
   height:{M:168,F:152},heightST:{M:160,F:147},chest:79,chestST:77,
   run:{M:"4.8 km in 25 minutes",F:"2.4 km in 14 minutes"},typing:null,
   note:"Age relaxation is only for UP domicile candidates. Confirm the physical standards in the new notification."},
@@ -28,7 +39,7 @@ var EXAMS=[
  {id:"groupd",name:"Railway RRB Group D Level 1",gov:"central",post:"Track Maintainer, Pointsman and Assistant posts",vacancyText:"Vacancies vary by notification",ageText:"18-33 years",physicalText:"Physical Efficiency Test and medical standards as per CEN; typing not required",link:"https://www.rrbapply.gov.in/",edu:10,eduText:"10th pass, or ITI, or National Apprenticeship Certificate",ageMin:18,ageMax:33,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"PET and medical standard differ by post: check official notification.",note:"Standards from RRB Group D CEN 09/2025 summary."},
  {id:"alp",name:"Railway RRB Assistant Loco Pilot",gov:"central",post:"Assistant Loco Pilot",vacancyText:"Vacancies vary by notification",ageText:"18-30 years",physicalText:"A-1 medical standard including vision; aptitude test as per CEN",link:"https://www.rrbapply.gov.in/",edu:10,eduText:"10th plus ITI/Act Apprenticeship in notified trade, or Diploma/Degree in specified engineering branches",ageMin:18,ageMax:30,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"ITI trade or engineering diploma/degree branch is not collected in this form: check official notification. Only 10th pass is not enough.",note:"Standards from RRB ALP CEN 01/2026 summary."},
  {id:"gds",name:"India Post Gramin Dak Sevak",gov:"central",post:"Branch Postmaster, Assistant Branch Postmaster and Dak Sevak",vacancyText:"Vacancies vary by notification and postal circle",ageText:"18-40 years",physicalText:"Cycling ability and basic computer knowledge required; selection by Class 10 merit in recent notification",link:"https://www.indiapost.gov.in",edu:10,eduText:"10th pass with Mathematics and English, and local language studied up to Class 10",ageMin:18,ageMax:40,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"Local language, computer knowledge and cycling ability are not collected in this form: check official notification.",note:"Standards from India Post GDS Schedule-II July 2026 notification summary. GDS engagement terms differ from regular Central Government service; read the notification."},
- {id:"upsi2",name:"UP Police Sub-Inspector",gov:"state",post:"Sub-Inspector Civil Police and equivalent posts as per notification",vacancyText:"1,668 vacancies in current opening",ageText:"21-28 years as on 1 July 2026",physicalText:"Physical standards and running: check official notification",link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",edu:15,eduText:"Graduate",ageMin:21,ageMax:28,relax:{OBC:5,SC:5,ST:5},relaxStateOnly:"UP",height:null,chest:null,run:null,typing:null,skill:"Physical standards for Sub-Inspector are not verified on this page: check official notification.",note:"Age and education from current UP Police Sub-Inspector opening on this page."}
+ {id:"upsi2",name:"UP Police Sub-Inspector",gov:"state",post:"Sub-Inspector Civil Police and equivalent posts as per notification",vacancyText:"1,668 vacancies in current opening",ageText:"21-28 years as on 1 July 2026",physicalText:"Physical standards and running: check official notification",link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",edu:15,eduText:"Graduate",ageMin:21,ageMax:28,relax:{OBC:5,SC:5,ST:5},relaxStateOnly:"UP",ageOn:"2026-07-01",height:null,chest:null,run:null,typing:null,skill:"Physical standards for Sub-Inspector are not verified on this page: check official notification.",note:"Age and education from current UP Police Sub-Inspector opening on this page."}
 
 ];
 function evaluate(p, today){
@@ -36,6 +47,7 @@ function evaluate(p, today){
   var age=ageYears(p.dob,today);
   return EXAMS.map(function(ex){
     var gaps=[],hardFail=false,near=false;
+    var age=ex.ageOn?ageYears(p.dob,new Date(ex.ageOn+"T00:00:00")):ageYears(p.dob,today);
     var relax=0;
     if(ex.relax[p.category] && (!ex.relaxStateOnly || p.state===ex.relaxStateOnly)) relax=ex.relax[p.category];
     var ageMax=(ex.ageMaxByGender?ex.ageMaxByGender[p.gender]:ex.ageMax)+relax;
@@ -50,13 +62,13 @@ function evaluate(p, today){
     if(p.education<ex.edu){gaps.push("Education is below the requirement: "+ex.eduText+" is required.");hardFail=true;}
     if(ex.height){
       var hReq=(p.category==="ST"?ex.heightST:ex.height)[p.gender];
-      if(!p.height) gaps.push("Enter your height; at least "+hReq+" cm is required.");
+      if(!p.height){gaps.push("Enter your height; at least "+hReq+" cm is required.");near=true;}
       else if(p.height<hReq){gaps.push("Height is "+(hReq-p.height).toFixed(1)+" cm short ("+hReq+" cm is required).");hardFail=true;}
       else gaps.push("Height is sufficient ("+p.height+" cm; "+hReq+" cm is required).");
     }
     if(ex.chest && p.gender==="M"){
       var cReq=p.category==="ST"?ex.chestST:ex.chest;
-      if(!p.chest) gaps.push("Enter your chest measurement; at least "+cReq+" cm unexpanded is required, with a 5 cm expansion difference.");
+      if(!p.chest){gaps.push("Enter your chest measurement; at least "+cReq+" cm unexpanded is required, with a 5 cm expansion difference.");near=true;}
       else if(p.chest<cReq){gaps.push("Chest is "+(cReq-p.chest).toFixed(1)+" cm short ("+cReq+" cm is required). Exercise can improve it.");near=true;}
       else gaps.push("Chest is sufficient ("+p.chest+" cm; "+cReq+" cm is required). A 5 cm expansion difference is also required.");
     }
@@ -71,7 +83,8 @@ function evaluate(p, today){
         if(p.typingLayout==="krutidev"||p.typingLayout==="remington")
           gaps.push("Please note: your layout is "+(p.typingLayout==="krutidev"?"KrutiDev":"Remington")+". Check the exam layout in the official notification; if it differs, your speed will drop.");
       }
-      else gaps.push(lang+" typing is sufficient ("+p.typingWpm+" wpm; target "+target+" wpm). Confirm the layout in the notification.");
+      else{gaps.push(lang+" typing is sufficient ("+p.typingWpm+" wpm; target "+target+" wpm). Confirm the layout in the notification.");
+        if(p.typingLayout==="krutidev"||p.typingLayout==="remington"){gaps.push("Please note: your layout is "+(p.typingLayout==="krutidev"?"KrutiDev":"Remington")+". If the exam layout differs, your speed will drop.");near=true;}}
     }
     if(ex.skill){gaps.push(ex.skill);near=true;}
     var status=hardFail?"no":(near?"near":"ok");
@@ -1142,20 +1155,33 @@ function matchOpenings(p,today){
   today=today||new Date();var age=ageYears(p.dob,today);
   var order={ok:0,near:1,no:2};
   return OPENINGS.filter(function(o){return new Date(o.expires)>today;}).map(function(o){
-    var m=o.check(p,age);
-    return {id:o.id,gov:o.gov,state:o.state||"",stateName:o.stateName||"",name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:m.status,reasons:m.reasons};
+    if(age===null)return {id:o.id,gov:o.gov,state:o.state||"",stateName:o.stateName||"",name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:"no",verifyOnly:false,reasons:["Enter a valid date of birth first; age is calculated from it."]};
+    var m;
+    try{m=o.check(p,age);}catch(e){m={status:"near",reasons:["Check official notification: eligibility could not be fully calculated from the details entered."]};}
+    if(!m||["ok","near","no"].indexOf(m.status)<0)m={status:"near",reasons:["Check official notification."]};
+    if(!Array.isArray(m.reasons))m.reasons=[String(m.reasons||"Check official notification.")];
+    var verifyOnly=m.status==="near"&&!hasRealGap(m.reasons);
+    return {id:o.id,gov:o.gov,state:o.state||"",stateName:o.stateName||"",name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:m.status,verifyOnly:verifyOnly,reasons:m.reasons};
   }).sort(function(a,b){var govOrder={central:0,state:1};return govOrder[a.gov]-govOrder[b.gov]||order[a.status]-order[b.status]||((a.state==="JH"?0:1)-(b.state==="JH"?0:1))||new Date(a.expires)-new Date(b.expires);});
 }
 if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS,OPENINGS:OPENINGS,matchOpenings:matchOpenings,resultSummary:resultSummary,profileLabels:profileLabels,applyGuideData:applyGuideData,applyGuideHtml:applyGuideHtml,openingDetailHtml:openingDetailHtml,SITE_META:SITE_META,APPLY_STAGES:APPLY_STAGES};}
 
 function resultSummary(p,res,matched){
-  var counts={ok:0,near:0,no:0};
-  matched.forEach(function(o){counts[o.status]++;});
-  var top=matched.filter(function(o){return o.status!=="no";}).slice(0,3);
+  var counts={ok:0,near:0,no:0,verifyOnly:0,closeGap:0,matched:0};
+  matched.forEach(function(o){
+    counts[o.status]++;
+    if(o.verifyOnly)counts.verifyOnly++;
+    else if(o.status==="near")counts.closeGap++;
+  });
+  counts.matched=counts.ok+counts.verifyOnly;
+  var rank=function(o){return o.status==="ok"?0:o.verifyOnly?1:o.status==="near"?2:3;};
+  var top=matched.filter(function(o){return o.status!=="no";}).slice()
+    .sort(function(a,b){return rank(a)-rank(b)||new Date(a.expires)-new Date(b.expires);}).slice(0,3);
   var gaps=[];
-  matched.filter(function(o){return o.status!=="no";}).forEach(function(o){o.reasons.forEach(function(r){
-    if(/gap|short|outside|above|below|check official|enter your/i.test(r)&&gaps.length<5)gaps.push(o.name+": "+r);
+  matched.filter(function(o){return o.status==="near"&&!o.verifyOnly;}).forEach(function(o){o.reasons.forEach(function(r){
+    if(hasRealGap([r])&&gaps.length<5&&gaps.indexOf(o.name+": "+r)<0)gaps.push(o.name+": "+r);
   });});
+  if(!gaps.length&&counts.matched)gaps.push("Your profile matches "+counts.matched+" opening"+(counts.matched===1?"":"s")+". Before applying, verify subject, marks, experience and documents in the official notification.");
   if(!gaps.length)res.forEach(function(r){if(r.status!=="ok"&&gaps.length<3)gaps.push(r.name+": "+r.next);});
   if(!gaps.length)gaps.push("Apply through the official website before the deadline and start preparing.");
   return {counts:counts,top:top,gaps:gaps};
@@ -1164,9 +1190,9 @@ function profileLabels(p){
   var edu={"9":"Below 10th","10":"10th Pass","12":"12th Pass","13:iti":"ITI","14:diploma":"Diploma","15":"Graduate","16:btech":"B.Tech / B.E.","16:mbbs":"MBBS / BDS","16:bed":"B.Ed","17:ca":"CA / CMA / CS","17":"Post Graduate / Master","18":"M.Phil","19":"PhD"};
   var states={UP:"Uttar Pradesh",JH:"Jharkhand",BR:"Bihar",MP:"Madhya Pradesh",RJ:"Rajasthan",DL:"Delhi",UK:"Uttarakhand",WB:"West Bengal",TN:"Tamil Nadu",HP:"Himachal Pradesh",TG:"Telangana",LA:"Ladakh (UT)",AS:"Assam",GA:"Goa",OD:"Odisha",GJ:"Gujarat",DNH:"Dadra and Nagar Haveli and Daman and Diu (UT)",JK:"Jammu & Kashmir (UT)",KA:"Karnataka",AP:"Andhra Pradesh",KL:"Kerala",ML:"Meghalaya",MZ:"Mizoram",SK:"Sikkim",OTHER:"Other State"};
   var layouts={none:"Typing: learning",mangal:"Hindi Mangal",krutidev:"Hindi KrutiDev",remington:"Hindi Remington",english:"English typing"};
-  var out=[p.gender==="M"?"Male":"Female","Age "+ageYears(p.dob,new Date()).toFixed(1)+" years",p.category,edu[p.eduKey||String(p.education)]||"Graduate",states[p.state]];
+  var ageNow=ageYears(p.dob,new Date());var out=[p.gender==="M"?"Male":"Female",ageNow===null?"Age not entered":"Age "+ageNow.toFixed(1)+" years",p.category,edu[p.eduKey||String(p.education)]||"Graduate",states[p.state]||"Other State"];
   if(p.height)out.push("Height "+p.height+" cm");
   if(p.gender==="M"&&p.chest)out.push("Chest "+p.chest+" cm");
-  out.push(layouts[p.typingLayout]+(p.typingWpm?" "+p.typingWpm+" wpm":""));
+  out.push((layouts[p.typingLayout]||"Typing: learning")+(p.typingWpm?" "+p.typingWpm+" wpm":""));
   return out;
 }

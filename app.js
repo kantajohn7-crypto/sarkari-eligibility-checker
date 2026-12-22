@@ -21,74 +21,125 @@ if(typeof document!=="undefined"){
     return out?'<div class="statusChips">'+out+'</div>':"";
   }
   function sortByLastDate(list){return list.slice().sort(function(a,b){return new Date(a.expires)-new Date(b.expires);});}
-  if($("checkBtn"))$("checkBtn").addEventListener("click",function(){
-    var p={gender:$("gender").value,dob:$("dob").value,category:$("category").value,
-      education:parseInt($("education").value,10),eduKey:$("education").value,eduType:($("education").value.split(":")[1]||"general"),height:parseFloat($("height").value)||null,
-      chest:parseFloat($("chest").value)||null,state:$("state").value,
-      typingWpm:parseFloat($("typingWpm").value)||0,typingLayout:$("typingLayout").value};
-    if(!p.dob){alert("Please fill your Date of Birth first.");return;}
-    var res=evaluate(p,new Date());
-    var matched=matchOpenings(p,new Date());
+  var lastCheck=null;
+  function scopeLabel(scope){return scope==="central"?"Central Government":scope==="state"?"State Government":"All Government";}
+  function renderEligibilityResults(scope,scroll){
+    if(!lastCheck)return;
+    scope=scope||"all";
+    var p=lastCheck.profile;
+    var res=lastCheck.res.filter(function(r){return scope==="all"||r.gov===scope;});
+    var matched=lastCheck.matched.filter(function(o){return scope==="all"||o.gov===scope;});
     var label={ok:"You appear eligible",near:"Close, but there is a shortfall",no:"Not eligible for this exam"};
-    var matchLabel={ok:"Eligible",near:"Close - gap / check official notification",no:"Not eligible"};
+    function matchLabel(o){return o.status==="ok"?"Eligible":o.verifyOnly?"Profile matches - verify official notification":o.status==="near"?"Close - gap found":"Not eligible";}
     var summary=resultSummary(p,res,matched);
-    var html='<section class="dashboard"><p class="eyebrow">Your Result Dashboard</p><h2>'+(summary.counts.ok?summary.counts.ok+" opening"+(summary.counts.ok===1?"":"s")+" matched for you":summary.counts.near?"You are close to "+summary.counts.near+" opening"+(summary.counts.near===1?"":"s"):"No current opening matches yet")+'</h2>';
-    html+='<p class="sub">Based on the details you entered. Final eligibility is decided only by the official notification.</p>';
-    html+='<div class="profileChips">'+profileLabels(p).map(function(x){return "<span>"+x+"</span>";}).join("")+"</div>";
-    html+='<div class="stats"><div class="stat"><b>'+summary.counts.ok+'</b><span>Eligible</span></div><div class="stat"><b>'+summary.counts.near+'</b><span>Close</span></div><div class="stat"><b>'+summary.counts.no+'</b><span>Not eligible</span></div></div>';
+    var html='<section class="dashboard"><p class="eyebrow">Your Result Dashboard</p><h2 tabindex="-1" id="resultHeading">'+(summary.counts.matched?summary.counts.matched+" "+scopeLabel(scope)+" opening"+(summary.counts.matched===1?"":"s")+" matched for you":summary.counts.closeGap?"You are close to "+summary.counts.closeGap+" "+scopeLabel(scope)+" opening"+(summary.counts.closeGap===1?"":"s"):"No "+scopeLabel(scope)+" opening matches yet")+'</h2>';
+    html+='<p class="sub">Showing '+scopeLabel(scope)+' openings only. "Profile matches" means every detail you entered fits; verify subject, marks, experience and documents in the official notification before applying.</p>';
+    html+='<div class="scopeFilters" role="group" aria-label="Show openings">'+[["all","All"],["central","Central Government"],["state","State Government"]].map(function(x){
+      var n=x[0]==="all"?lastCheck.matched.length:lastCheck.matched.filter(function(o){return o.gov===x[0];}).length;
+      return '<button type="button" data-scope="'+x[0]+'" class="'+(scope===x[0]?"active":"")+'" aria-pressed="'+(scope===x[0])+'">'+x[1]+' <span>'+n+'</span></button>';
+    }).join("")+'</div>';
+    html+='<div class="profileChips">'+profileLabels(p).map(function(x){return "<span>"+escHtml(x)+"</span>";}).join("")+"</div>";
+    html+='<div class="stats stats4"><div class="stat"><b>'+summary.counts.ok+'</b><span>Eligible</span></div><div class="stat"><b>'+summary.counts.verifyOnly+'</b><span>Profile matches</span></div><div class="stat"><b>'+summary.counts.closeGap+'</b><span>Close - gap</span></div><div class="stat"><b>'+summary.counts.no+'</b><span>Not eligible</span></div></div>';
     html+='<div class="dashGrid"><div class="dashPanel"><h3>Top Matched Openings</h3>';
-    if(summary.top.length){html+="<ul>"+summary.top.map(function(o){return "<li><b>"+o.name+'</b> <span class="badge '+o.status+'">'+matchLabel[o.status]+'</span><br><span class="deadline">Last date: '+o.lastDate+"</span></li>";}).join("")+"</ul>";}
-    else html+="<p>No eligible or close opening right now. Review the gaps and check again when a new notification arrives.</p>";
-    html+='</div><div class="dashPanel"><h3>Gaps and Next Steps</h3><ul>'+summary.gaps.map(function(g){return "<li>"+g+"</li>";}).join("")+"</ul></div></div></section>";
-    html+="<h2>Current Openings Matched to Your Profile</h2><p class=\"small\">Automatically matched from your details above. Apply only through the official website before the last date.</p>";
-    if(!matched.length)html+='<div class="card"><p>No current opening is open right now. Check again when a new notification comes.</p></div>';
+    if(summary.top.length){html+="<ul>"+summary.top.map(function(o){return "<li><b>"+escHtml(o.name)+'</b> <span class="badge '+o.status+'">'+matchLabel(o)+'</span><br><span class="deadline">Last date: '+escHtml(o.lastDate)+"</span></li>";}).join("")+"</ul>";}
+    else html+="<p>No eligible or close opening in this selection right now. Try All, review the gaps, and check again when a new notification arrives.</p>";
+    html+='</div><div class="dashPanel"><h3>Gaps and Next Steps</h3><ul>'+summary.gaps.map(function(g){return "<li>"+escHtml(g)+"</li>";}).join("")+"</ul></div></div></section>";
+    html+="<h2>Current Openings Matched to Your Profile</h2><p class=\"small\">"+scopeLabel(scope)+" openings, automatically matched from your details above. Apply only through the official website before the last date.</p>";
+    if(!matched.length)html+='<div class="card"><p>No current opening in this selection is open right now.</p></div>';
     function matchedCard(o){
       var mdl=daysLeft(o);
-      html+='<div class="card match"><div class="cardTop"><span class="gov '+o.gov+'">'+(o.gov==="central"?"Central Government":"State Government"+(o.stateName?" · "+o.stateName:""))+'</span>'+(mdl?'<span class="daysPill '+mdl.cls+'">'+mdl.text+'</span>':"")+'</div><h3>'+o.name+' <span class="badge '+o.status+'">'+matchLabel[o.status]+"</span></h3>";
-      html+='<div class="details"><div><b>Post:</b> '+o.name+'</div><div><b>Vacancy:</b> '+o.vacancy+'</div><div><b>Qualification:</b> '+o.eduText+'</div><div><b>Age:</b> '+o.ageText+'</div><div><b>Physical / Typing:</b> '+o.physicalText+'</div><div><b>Last date:</b> '+o.lastDate+"</div></div>";
-      html+='<span class="lastdate">Last date: '+o.lastDate+"</span><ul>";
-      o.reasons.forEach(function(k){html+="<li>"+k+"</li>";});
-      if(o.status!=="no")html+='</ul><div class="applyRow"><a class="apply" href="'+o.link+'" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="'+o.id+'">How to Apply A-Z</button><button type="button" class="howBtn detailBtn" data-detail="'+o.id+'">View Details</button></div></div>';
-      else html+='</ul><p class="small">You do not appear eligible for this opening from the details entered. <a href="'+o.link+'" rel="noopener" target="_blank">Check the official notification</a> before deciding.</p></div>';
+      html+='<div class="card match"><div class="cardTop"><span class="gov '+o.gov+'">'+(o.gov==="central"?"Central Government":"State Government"+(o.stateName?" · "+escHtml(o.stateName):""))+'</span>'+(mdl?'<span class="daysPill '+mdl.cls+'">'+mdl.text+'</span>':"")+'</div><h3>'+escHtml(o.name)+' <span class="badge '+o.status+'">'+matchLabel(o)+"</span></h3>";
+      html+='<div class="details"><div><b>Post:</b> '+escHtml(o.name)+'</div><div><b>Vacancy:</b> '+escHtml(o.vacancy)+'</div><div><b>Qualification:</b> '+escHtml(o.eduText)+'</div><div><b>Age:</b> '+escHtml(o.ageText)+'</div><div><b>Physical / Typing:</b> '+escHtml(o.physicalText)+'</div><div><b>Last date:</b> '+escHtml(o.lastDate)+"</div></div>";
+      html+='<span class="lastdate">Last date: '+escHtml(o.lastDate)+"</span><ul>";
+      o.reasons.forEach(function(k){html+="<li>"+escHtml(k)+"</li>";});
+      if(o.status!=="no")html+='</ul><div class="applyRow"><a class="apply" href="'+escHtml(o.link)+'" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="'+o.id+'">How to Apply A-Z</button><button type="button" class="howBtn detailBtn" data-detail="'+o.id+'">View Details</button></div></div>';
+      else html+='</ul><p class="small">You do not appear eligible for this opening from the details entered. <a href="'+escHtml(o.link)+'" rel="noopener" target="_blank">Check the official notification</a> before deciding.</p></div>';
     }
     ["central","state"].forEach(function(gov){
+      if(scope!=="all"&&scope!==gov)return;
       var group=matched.filter(function(o){return o.gov===gov;});
       if(!group.length)return;
-      var eligible=group.filter(function(o){return o.status==="ok";}).length;
-      var close=group.filter(function(o){return o.status==="near";}).length;
-      html+='<div class="sectionHead '+(gov==="central"?"centralHead":"stateHead")+' resultGroupHead"><div><h3>'+(gov==="central"?"Central Government Openings":"State-wise Openings")+'</h3><p>'+eligible+' eligible, '+close+' close. Direct Apply and step-by-step How to Apply A-Z are given with every eligible or close opening.</p></div><span class="sectionCount">'+group.length+' openings</span></div>';
+      var eligible=group.filter(function(o){return o.status==="ok"||o.verifyOnly;}).length;
+      var close=group.filter(function(o){return o.status==="near"&&!o.verifyOnly;}).length;
+      html+='<div class="sectionHead '+(gov==="central"?"centralHead":"stateHead")+' resultGroupHead"><div><h3>'+(gov==="central"?"Central Government Openings":"State-wise Openings")+'</h3><p>'+eligible+' matched, '+close+' close with a gap. Direct Apply and step-by-step How to Apply A-Z are given with every matched or close opening.</p></div><span class="sectionCount">'+group.length+' openings</span></div>';
       group.forEach(matchedCard);
     });
     html+="<h2>Your Exam Eligibility Result</h2>";
     function examCard(r){
-      html+='<div class="card exam"><span class="gov '+r.gov+'">'+(r.gov==="central"?"Central Government":"State Government")+'</span><h3>'+r.name+' <span class="badge '+r.status+'">'+label[r.status]+"</span></h3>";
-      html+='<div class="details"><div><b>Post:</b> '+r.post+'</div><div><b>Vacancy:</b> '+r.vacancyText+'</div><div><b>Qualification:</b> '+r.eduText+'</div><div><b>Age:</b> '+r.ageText+'</div><div><b>Physical / Typing:</b> '+r.physicalText+'</div><div><b>Last date:</b> As per latest official notification</div></div><ul>';
-      r.gaps.forEach(function(k){html+="<li>"+k+"</li>";});
-      html+="</ul><p><b>"+r.next+'</b></p><p class=\"small\">'+r.note+' Check the official notification before applying.</p>';
-      if(r.status!=="no")html+='<div class="applyRow"><a class="apply" href="'+r.link+'" rel="noopener" target="_blank">Direct Apply / Official Website</a><button type="button" class="howBtn" data-how="'+r.id+'">How to Apply A-Z</button></div></div>';
-      else html+='<p class="small"><a href="'+r.link+'" rel="noopener" target="_blank">Check the official website</a> for the latest notification.</p></div>';
+      html+='<div class="card exam"><span class="gov '+r.gov+'">'+(r.gov==="central"?"Central Government":"State Government")+'</span><h3>'+escHtml(r.name)+' <span class="badge '+r.status+'">'+label[r.status]+"</span></h3>";
+      html+='<div class="details"><div><b>Post:</b> '+escHtml(r.post)+'</div><div><b>Vacancy:</b> '+escHtml(r.vacancyText)+'</div><div><b>Qualification:</b> '+escHtml(r.eduText)+'</div><div><b>Age:</b> '+escHtml(r.ageText)+'</div><div><b>Physical / Typing:</b> '+escHtml(r.physicalText)+'</div><div><b>Last date:</b> As per latest official notification</div></div><ul>';
+      r.gaps.forEach(function(k){html+="<li>"+escHtml(k)+"</li>";});
+      html+="</ul><p><b>"+escHtml(r.next)+'</b></p><p class="small">'+escHtml(r.note)+' Check the official notification before applying.</p>';
+      if(r.status!=="no")html+='<div class="applyRow"><a class="apply" href="'+escHtml(r.link)+'" rel="noopener" target="_blank">Direct Apply / Official Website</a><button type="button" class="howBtn" data-how="'+r.id+'">How to Apply A-Z</button></div></div>';
+      else html+='<p class="small"><a href="'+escHtml(r.link)+'" rel="noopener" target="_blank">Check the official website</a> for the latest notification.</p></div>';
     }
     ["central","state"].forEach(function(gov){
+      if(scope!=="all"&&scope!==gov)return;
       var group=res.filter(function(r){return r.gov===gov;});
       if(!group.length)return;
       html+='<div class="sectionHead '+(gov==="central"?"centralHead":"stateHead")+' resultGroupHead"><div><h3>'+(gov==="central"?"Central Government Exams":"State Government Exams")+'</h3><p>Eligible or close exams include Direct Apply and step-by-step How to Apply A-Z.</p></div><span class="sectionCount">'+group.length+' exams</span></div>';
       group.forEach(examCard);
     });
     $("results").innerHTML=html;
-    var lines=["Government Job Eligibility Result","Profile: "+profileLabels(p).join(" | "),
-      "Matched openings: "+summary.counts.ok+" eligible, "+summary.counts.near+" close, "+summary.counts.no+" not eligible","","Top matched openings:"];
-    if(summary.top.length)summary.top.forEach(function(o){lines.push("- "+o.name+": "+matchLabel[o.status]+" | Last date: "+o.lastDate);});
-    else lines.push("- No eligible or close current opening right now.");
+    var lines=["Government Job Eligibility Result ("+scopeLabel(scope)+")","Profile: "+profileLabels(p).join(" | "),
+      "Matched openings: "+summary.counts.ok+" eligible, "+summary.counts.verifyOnly+" profile matches (verify official notification), "+summary.counts.closeGap+" close with a gap, "+summary.counts.no+" not eligible","","Top matched openings:"];
+    if(summary.top.length)summary.top.forEach(function(o){lines.push("- "+o.name+": "+matchLabel(o)+" | Last date: "+o.lastDate);});
+    else lines.push("- No eligible or close current opening in this selection right now.");
     lines.push("","Gaps and next steps:");
     summary.gaps.forEach(function(g){lines.push("- "+g);});
     lines.push("","Exam eligibility:");
     res.forEach(function(r){lines.push("- "+r.name+": "+label[r.status]);});
-    lines.push("","Check your eligibility and matched current openings: https://kantajohn7-crypto.github.io/","Apply only through the official website. No job is guaranteed.");
+    lines.push("","Check your eligibility and matched current openings: https://kantajohn7-crypto.github.io/eligibility.html","Apply only through the official website. No job is guaranteed.");
     $("shareText").value=lines.join("\n");
-    window.__lastResult={profile:profileLabels(p),summary:summary,matched:matched,res:res,text:$("shareText").value};
+    window.__lastResult={profile:profileLabels(p),scope:scope,summary:summary,matched:matched,res:res,text:$("shareText").value};
     $("shareCard").hidden=false;
-    $("results").scrollIntoView({behavior:"smooth"});
-  });
+    if(scroll){
+      var heading=$("resultHeading");
+      $("results").scrollIntoView({behavior:"smooth",block:"start"});
+      if(heading)heading.focus({preventScroll:true});
+    }
+  }
+  function formError(msg,el){
+    var box=$("formError");
+    if(box){box.textContent=msg;box.hidden=!msg;}
+    if(msg&&el){el.focus();el.scrollIntoView({behavior:"smooth",block:"center"});}
+    return !msg;
+  }
+  function runEligibilityCheck(){
+    var p={gender:$("gender").value,dob:$("dob").value,category:$("category").value,
+      education:parseInt($("education").value,10),eduKey:$("education").value,eduType:($("education").value.split(":")[1]||"general"),
+      height:parseFloat($("height").value)||null,chest:$("gender").value==="M"?(parseFloat($("chest").value)||null):null,
+      state:$("state").value,typingWpm:parseFloat($("typingWpm").value)||0,typingLayout:$("typingLayout").value};
+    var age=ageYears(p.dob,new Date());
+    if(!p.dob||age===null)return formError("Please fill a valid Date of Birth first. Age is calculated from it.",$("dob"));
+    if(age<10||age>80)return formError("Please check your Date of Birth. The age calculated is "+age.toFixed(1)+" years.",$("dob"));
+    if(p.height!==null&&(p.height<100||p.height>230))return formError("Please enter height in centimetres, for example 168.",$("height"));
+    if(p.chest!==null&&(p.chest<50||p.chest>150))return formError("Please enter chest in centimetres, for example 79.",$("chest"));
+    if(p.typingWpm<0||p.typingWpm>150)return formError("Please enter typing speed in words per minute, for example 30.",$("typingWpm"));
+    formError("");
+    lastCheck={profile:p,res:evaluate(p,new Date()),matched:matchOpenings(p,new Date())};
+    renderEligibilityResults($("govScope")?$("govScope").value:"all",true);
+  }
+  if($("checkBtn")){
+    $("checkBtn").addEventListener("click",runEligibilityCheck);
+    ["gender","dob","category","education","height","chest","state","typingWpm","typingLayout","govScope"].forEach(function(id){
+      var el=$(id);if(!el)return;
+      el.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();runEligibilityCheck();}});
+      el.addEventListener("change",function(){formError("");});
+    });
+    var dobEl=$("dob");if(dobEl)dobEl.max=new Date().toISOString().slice(0,10);
+    var genderEl=$("gender"),chestEl=$("chest");
+    function syncChest(){if(chestEl){chestEl.disabled=genderEl.value!=="M";chestEl.placeholder=genderEl.value==="M"?"e.g. 79":"Male only";}}
+    if(genderEl)genderEl.addEventListener("change",syncChest);syncChest();
+    if($("govScope"))$("govScope").addEventListener("change",function(){if(lastCheck)renderEligibilityResults($("govScope").value,false);});
+    document.addEventListener("click",function(ev){
+      var b=ev.target.closest?ev.target.closest("[data-scope]"):null;
+      if(!b)return;
+      var scope=b.getAttribute("data-scope");
+      if($("govScope"))$("govScope").value=scope;
+      renderEligibilityResults(scope,false);
+    });
+  }
 
   var lastGuideTrigger=null;
   function openApplyGuide(id,trigger){
