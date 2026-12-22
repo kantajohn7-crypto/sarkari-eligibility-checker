@@ -314,3 +314,20 @@ footer{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);marg
 .unsubRow{display:grid;grid-template-columns:1fr auto;gap:11px;align-items:end}
 .unsubBtn{width:auto;margin:0;min-height:54px;padding:13px 22px}
 @media(max-width:560px){.unsubRow{grid-template-columns:1fr}.unsubBtn{width:100%}}
+
+/* Original shortcut, filter, detail and tools UI */
+.shortcutGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 8px}
+.shortcutTile{color:#fff;text-decoration:none;border-radius:18px;padding:18px;min-height:118px;display:flex;flex-direction:column;gap:3px;box-shadow:var(--shadow-lg);transition:.18s}
+.shortcutTile:hover{transform:translateY(-3px)}.shortcutTile span{font-size:1.55rem}.shortcutTile b{font-size:1.08rem}.shortcutTile small{font-weight:800;opacity:.92}
+.tile-red{background:linear-gradient(135deg,#991b1b,#ef4444)}.tile-green{background:linear-gradient(135deg,#047857,#22c55e)}.tile-blue{background:linear-gradient(135deg,#1e3a8a,#2f7df6)}.tile-orange{background:linear-gradient(135deg,#c2410c,#f59e0b)}.tile-teal{background:linear-gradient(135deg,#0f766e,#14b8a6)}.tile-pink{background:linear-gradient(135deg,#be185d,#f97316)}
+@media(max-width:700px){.shortcutGrid{grid-template-columns:1fr 1fr}.shortcutTile{min-height:104px;padding:15px}}
+.qualWrap{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.qualTitle{font-weight:900;color:var(--navy2);margin:0 0 9px}
+.qualFilters{display:flex;gap:8px;flex-wrap:wrap}.qualFilters button{width:auto;margin:0;min-height:44px;padding:9px 14px;border-radius:99px;background:#eef4ff;color:var(--navy2);border:1.5px solid #c9dcf5;font-size:.9rem}
+.qualFilters button span{background:#fff;border-radius:99px;padding:1px 7px;margin-left:4px}.qualFilters button.active{background:linear-gradient(90deg,var(--saffron2),var(--pink));color:#fff;border-color:transparent}
+.sortNote{margin:9px 2px 0}.statusChips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}.statusChip{font-size:.74rem;font-weight:900;border-radius:99px;padding:3px 10px;color:#fff}
+.newChip{background:#059669}.extendedChip{background:#7c3aed}.closingChip{background:#dc2626}.detailBtn{border-color:#f2b8d0;color:#9d174d}
+.linkGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.linkGrid a{background:#eef4ff;border:1px solid #c9dcf5;border-radius:13px;padding:13px;text-decoration:none;font-weight:850;text-align:center}
+.faqItem{border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin:9px 0;background:#fbfdff}.faqItem summary{cursor:pointer;font-weight:850;color:var(--navy2)}
+.toolGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.toolCard{margin:0}.toolResult{background:#ecfdf5;border:1px solid #a7e8cd;border-radius:14px;padding:15px;margin-top:14px;font-weight:750}
+.checkList label{display:flex;gap:10px;align-items:flex-start;background:#f8fbff;border:1px solid #e6eef9;border-radius:12px;padding:11px;margin:8px 0}.checkList input{width:auto;min-height:auto;margin-top:4px}
+@media(max-width:760px){.bottomNav{grid-template-columns:repeat(8,1fr)}.bottomNav a{font-size:.54rem}.toolGrid,.linkGrid{grid-template-columns:1fr}}

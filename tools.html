@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Tools | Age Calculator, Photo Size Helper, Document Checklist</title><meta name="description" content="Free age calculator on cut-off date, photo and signature size helper information, and document checklist generator for government job applications.">
+<link rel="canonical" href="https://kantajohn7-crypto.github.io/tools.html"><meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Government Job Eligibility Checker">
+<meta property="og:title" content="Free Tools | Age Calculator, Photo Size Helper, Document Checklist"><meta property="og:description" content="Age on cut-off date, photo/signature helper and document checklist for government job forms.">
+<meta property="og:url" content="https://kantajohn7-crypto.github.io/tools.html"><meta property="og:image" content="https://kantajohn7-crypto.github.io/og-image.png">
+<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="styles.css"></head>
+<body><div class="topbar">Official links only &nbsp;·&nbsp; No login &nbsp;·&nbsp; Email alerts optional</div>
+<header class="compactHero"><p class="eyebrow">Government Job Eligibility Checker</p><h1>Free Application Tools</h1><p>Age, photo/signature and document help before you apply.</p>
+<div class="chips"><span id="openingsCount">Current openings</span><span id="centralChip">Central Government</span><span id="stateChip">State Government</span><span id="jharkhandChip">Jharkhand focus</span><span>Last verified 23 Dec 2026</span></div></header>
+<nav class="topNav" aria-label="Main pages"><div class="navInner"><a href="index.html">Home</a><a href="central.html">Central Openings</a><a href="jharkhand.html">Jharkhand Openings</a><a href="state-wise.html">State-wise Openings</a><a href="eligibility.html">Eligibility Checker</a><a href="tools.html" class="active">Tools</a><a href="guides.html">Guides</a><a href="subscribe.html">Subscribe</a></div></nav>
+<main><div class="trust"><span><b>Please note:</b> this is not a government website.</span><span>Apply only through the official website.</span><span>No job is guaranteed.</span></div>
+<div class="toolGrid">
+<section class="card toolCard"><h2>Age Calculator</h2><p class="small">Government forms calculate age on the notification cut-off date, not today.</p>
+<label for="toolDob">Date of Birth</label><input type="date" id="toolDob">
+<label for="toolCutoff">Age cut-off date</label><input type="date" id="toolCutoff">
+<button type="button" id="ageCalcBtn">Calculate Age</button><div class="toolResult" id="ageResult" hidden></div></section>
+
+<section class="card toolCard"><h2>Photo & Signature Size Helper</h2><p class="small">Exact size, background and file format differ by notification. This helper only converts common dimensions; it does not replace official instructions.</p>
+<div class="row"><div><label for="photoW">Width (cm)</label><input type="number" id="photoW" value="3.5" step="0.1" min="0.1"></div><div><label for="photoH">Height (cm)</label><input type="number" id="photoH" value="4.5" step="0.1" min="0.1"></div></div>
+<label for="photoDpi">Resolution (DPI)</label><select id="photoDpi"><option>200</option><option selected>300</option><option>600</option></select>
+<button type="button" id="photoCalcBtn">Convert to Pixels</button><div class="toolResult" id="photoResult" hidden></div>
+<ul><li>Use a recent, clear photo with face visible.</li><li>Sign on white paper with the pen colour stated in the notification.</li><li>Check minimum/maximum KB and JPG/PDF format in the official notification.</li></ul></section>
+</div>
+
+<section class="card"><h2>Document Checklist Generator</h2><p class="small">Select what applies to you. Your checklist is generated only in your browser.</p>
+<div class="row"><div><label for="docEdu">Education</label><select id="docEdu"><option>10th Pass</option><option>12th Pass</option><option>ITI</option><option>Diploma</option><option selected>Graduate</option><option>B.Tech / B.E.</option><option>MBBS / BDS</option><option>B.Ed</option><option>CA / CMA / CS</option><option>Post Graduate / Master</option><option>M.Phil</option><option>PhD</option></select></div>
+<div><label for="docCategory">Category</label><select id="docCategory"><option>General</option><option>OBC</option><option>SC</option><option>ST</option><option>EWS</option></select></div></div>
+<div class="checkList">
+<label><input type="checkbox" id="docDomicile"> Domicile certificate required</label>
+<label><input type="checkbox" id="docExperience"> Experience required</label>
+<label><input type="checkbox" id="docPhysical"> Physical / typing / skill test applies</label>
+<label><input type="checkbox" id="docOffline"> Offline or postal application</label>
+</div>
+<button type="button" id="docBtn">Generate My Checklist</button><div id="docResult"></div></section>
+
+<section class="card"><h2>Admit Card & Result</h2><p>We do not publish unverified admit-card or result entries. Use only the official website for your exam. When an official admit card or result is verified for a listed opening, it will be added with its official link.</p>
+<div class="linkGrid"><a href="https://ssc.gov.in" rel="noopener" target="_blank">SSC Official</a><a href="https://upsc.gov.in" rel="noopener" target="_blank">UPSC Official</a><a href="https://www.rrbapply.gov.in/" rel="noopener" target="_blank">Railway RRB Official</a><a href="https://www.ibps.in" rel="noopener" target="_blank">IBPS Official</a></div></section>
+<p class="small lastVerifiedNote"></p>
+<div class="footerNav"><a href="index.html">Home</a><a href="central.html">Central Openings</a><a href="jharkhand.html">Jharkhand Openings</a><a href="state-wise.html">State-wise Openings</a><a href="eligibility.html">Eligibility Checker</a><a href="tools.html" class="active">Tools</a><a href="guides.html">Guides</a><a href="subscribe.html">Subscribe</a></div>
+<footer><p><b>Government Job Eligibility Checker</b></p><p>Built so that not even one year is wasted on the wrong exam. Verify information against the official notification and apply only through the official website.</p><p class="small">Last verified: 23 December 2026</p></footer>
+</main>
+<script src="data.js"></script><script src="app.js"></script>
+<script>
+(function(){var $=function(id){return document.getElementById(id)};
+$("toolCutoff").value=new Date().toISOString().slice(0,10);
+$("ageCalcBtn").addEventListener("click",function(){var d=new Date($("toolDob").value+"T00:00:00"),c=new Date($("toolCutoff").value+"T00:00:00"),r=$("ageResult");if(isNaN(d)||isNaN(c)||c<d){r.hidden=false;r.textContent="Please enter a valid Date of Birth and cut-off date.";return}var y=c.getFullYear()-d.getFullYear(),m=c.getMonth()-d.getMonth(),day=c.getDate()-d.getDate();if(day<0){m--;day+=new Date(c.getFullYear(),c.getMonth(),0).getDate()}if(m<0){y--;m+=12}r.hidden=false;r.innerHTML="Your age on the cut-off date is <b>"+y+" years, "+m+" months, "+day+" days</b>. Match this with the notification age table and category relaxation."});
+$("photoCalcBtn").addEventListener("click",function(){var w=parseFloat($("photoW").value),h=parseFloat($("photoH").value),dpi=parseInt($("photoDpi").value,10),r=$("photoResult");if(!(w>0&&h>0)){r.hidden=false;r.textContent="Enter valid width and height.";return}r.hidden=false;r.innerHTML="At "+dpi+" DPI, "+w+" cm × "+h+" cm is about <b>"+Math.round(w/2.54*dpi)+" × "+Math.round(h/2.54*dpi)+" pixels</b>. Final KB, format and background: check official notification."});
+$("docBtn").addEventListener("click",function(){var edu=$("docEdu").value,cat=$("docCategory").value;var docs=["Class 10 certificate/marksheet for name and date of birth","Recent passport-size photograph","Signature on white paper","Government photo ID asked in the notification","Active mobile number and email ID"];if(edu!=="10th Pass")docs.push(edu+" marksheet and certificate");if(cat!=="General")docs.push(cat+" certificate in the prescribed central/state format");if($("docDomicile").checked)docs.push("Domicile certificate");if($("docExperience").checked)docs.push("Experience certificate with joining/relieving proof");if($("docPhysical").checked)docs.push("Admit card, original ID and documents for physical/typing/skill test");if($("docOffline").checked)docs.push("Printed form, envelope, postal proof and photocopies as instructed");docs.push("Fee receipt / transaction ID, if fee applies");$("docResult").innerHTML='<div class="toolResult"><h3>Your Document Checklist</h3><ul>'+docs.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul><p>Exact list and certificate format: check official notification.</p><button type="button" onclick="window.print()">Print / Save Checklist</button></div>'});
+})();
+</script></body></html>

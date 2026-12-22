@@ -1,4 +1,5 @@
 "use strict";
+var SITE_META={lastVerified:"23 December 2026",verifiedNote:"Openings last verified against official sources on 23 December 2026. Dates can change by corrigendum, so confirm on the official website before applying."};
 function ageYears(dobStr, onDate){
   var dob=new Date(dobStr+"T00:00:00"); if(isNaN(dob)) return null;
   var ms=onDate-dob; return ms/(365.2425*24*3600*1000);
@@ -1120,6 +1121,23 @@ function applyGuideHtml(id){
  html+='<div class="applyRow"><a class="apply" href="'+escHtml(g.link)+'" rel="noopener" target="_blank">Direct Apply - Official Website</a></div>';
  return html;
 }
+
+function openingDetailHtml(id){
+ var o=OPENINGS.filter(function(x){return x.id===id;})[0]; if(!o)return "";
+ var stages=APPLY_STAGES[o.id]||"Selection stages as per official notification.";
+ function row(k,v){return '<div><b>'+escHtml(k)+':</b> '+escHtml(v||"Check official notification")+'</div>';}
+ var faq=[
+  ["What is the last date to apply?","The last date shown here is "+o.lastDate+". Confirm any extension or corrigendum on the official website before applying."],
+  ["What qualification is required?",o.eduText+". Subject, branch, percentage and experience conditions, if any, are final only in the official notification."],
+  ["What is the age limit?",o.ageText+". Category and domicile relaxation must be checked in the official notification."],
+  ["How do I apply?","Use the official link on this page, read the notification, register, fill the form, upload documents in the prescribed format, preview, pay only on the official gateway if fee applies, submit and save the printout."],
+  ["Is this a government website?","No. This is an information and eligibility tool. Apply only through the official website. No job is guaranteed."]
+ ];
+ return '<div class="guideHero"><p class="eyebrow">Opening Details</p><h2>'+escHtml(o.name)+'</h2><p>'+(o.gov==="central"?"Central Government":"State Government"+(o.stateName?" · "+escHtml(o.stateName):""))+' &middot; Last date: <b>'+escHtml(o.lastDate)+'</b></p><div class="applyRow"><a class="apply" href="'+escHtml(o.link)+'" rel="noopener" target="_blank">'+escHtml(o.linkText||"Direct Apply - Official Website")+'</a><button type="button" class="howBtn" data-how="'+o.id+'">How to Apply A-Z</button></div></div>'
+ +'<div class="card"><h3>Important Summary</h3><div class="details">'+row("Post / Opening",o.name)+row("Vacancy",o.vacancy)+row("Education",o.eduText)+row("Age",o.ageText)+row("Physical / Typing / Skill",o.physicalText)+row("Last date",o.lastDate)+row("Selection process",stages)+row("Last verified",SITE_META.lastVerified)+'</div><p class="small">'+escHtml(SITE_META.verifiedNote)+'</p></div>'
+ +'<div class="card"><h3>Important Links</h3><div class="linkGrid"><a href="'+escHtml(o.link)+'" rel="noopener" target="_blank">Official Apply / Notification</a><a href="eligibility.html">Check My Eligibility</a><a href="tools.html">Age & Document Tools</a><a href="subscribe.html">Get Job Alerts</a></div><p class="small">Fee, photo/signature size, correction dates and admit-card dates are not guessed here. Check official notification.</p></div>'
+ +'<div class="card"><h3>Frequently Asked Questions</h3>'+faq.map(function(x){return '<details class="faqItem"><summary>'+escHtml(x[0])+'</summary><p>'+escHtml(x[1])+'</p></details>';}).join("")+'</div>';
+}
 function matchOpenings(p,today){
   today=today||new Date();var age=ageYears(p.dob,today);
   var order={ok:0,near:1,no:2};
@@ -1128,7 +1146,7 @@ function matchOpenings(p,today){
     return {id:o.id,gov:o.gov,state:o.state||"",stateName:o.stateName||"",name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:m.status,reasons:m.reasons};
   }).sort(function(a,b){var govOrder={central:0,state:1};return govOrder[a.gov]-govOrder[b.gov]||order[a.status]-order[b.status]||((a.state==="JH"?0:1)-(b.state==="JH"?0:1))||new Date(a.expires)-new Date(b.expires);});
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS,OPENINGS:OPENINGS,matchOpenings:matchOpenings,resultSummary:resultSummary,profileLabels:profileLabels,applyGuideData:applyGuideData,applyGuideHtml:applyGuideHtml,APPLY_STAGES:APPLY_STAGES};}
+if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS,OPENINGS:OPENINGS,matchOpenings:matchOpenings,resultSummary:resultSummary,profileLabels:profileLabels,applyGuideData:applyGuideData,applyGuideHtml:applyGuideHtml,openingDetailHtml:openingDetailHtml,SITE_META:SITE_META,APPLY_STAGES:APPLY_STAGES};}
 
 function resultSummary(p,res,matched){
   var counts={ok:0,near:0,no:0};

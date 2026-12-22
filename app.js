@@ -10,6 +10,17 @@ if(typeof document!=="undefined"){
     if(d<=7)return {text:d+" days left",cls:"soon"};
     return {text:d+" days left",cls:""};
   }
+
+  function qualBucket(o){var e=Number(o.edu||0);if(e<=10)return "10th";if(e===12)return "12th";if(e===13||e===14)return "iti-diploma";if(e===15||e===16)return "graduate";return "postgraduate";}
+  function statusChips(o){
+    var live=liveOpenings();var newest=live.slice(-8).map(function(x){return x.id;});
+    var dl=daysLeft(o);var out="";
+    if(newest.indexOf(o.id)>-1)out+='<span class="statusChip newChip">New</span>';
+    if(/extended/i.test(o.lastDate||""))out+='<span class="statusChip extendedChip">Extended</span>';
+    if(dl&&/^[0-7] day|Last day/.test(dl.text))out+='<span class="statusChip closingChip">Closing: '+dl.text+'</span>';
+    return out?'<div class="statusChips">'+out+'</div>':"";
+  }
+  function sortByLastDate(list){return list.slice().sort(function(a,b){return new Date(a.expires)-new Date(b.expires);});}
   if($("checkBtn"))$("checkBtn").addEventListener("click",function(){
     var p={gender:$("gender").value,dob:$("dob").value,category:$("category").value,
       education:parseInt($("education").value,10),eduKey:$("education").value,eduType:($("education").value.split(":")[1]||"general"),height:parseFloat($("height").value)||null,
@@ -37,7 +48,7 @@ if(typeof document!=="undefined"){
       html+='<div class="details"><div><b>Post:</b> '+o.name+'</div><div><b>Vacancy:</b> '+o.vacancy+'</div><div><b>Qualification:</b> '+o.eduText+'</div><div><b>Age:</b> '+o.ageText+'</div><div><b>Physical / Typing:</b> '+o.physicalText+'</div><div><b>Last date:</b> '+o.lastDate+"</div></div>";
       html+='<span class="lastdate">Last date: '+o.lastDate+"</span><ul>";
       o.reasons.forEach(function(k){html+="<li>"+k+"</li>";});
-      if(o.status!=="no")html+='</ul><div class="applyRow"><a class="apply" href="'+o.link+'" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="'+o.id+'">How to Apply A-Z</button></div></div>';
+      if(o.status!=="no")html+='</ul><div class="applyRow"><a class="apply" href="'+o.link+'" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="'+o.id+'">How to Apply A-Z</button><button type="button" class="howBtn detailBtn" data-detail="'+o.id+'">View Details</button></div></div>';
       else html+='</ul><p class="small">You do not appear eligible for this opening from the details entered. <a href="'+o.link+'" rel="noopener" target="_blank">Check the official notification</a> before deciding.</p></div>';
     }
     ["central","state"].forEach(function(gov){
@@ -101,7 +112,14 @@ if(typeof document!=="undefined"){
     document.body.style.overflow="";
     if(lastGuideTrigger&&lastGuideTrigger.focus)lastGuideTrigger.focus();
   }
+  function openOpeningDetail(id,trigger){
+    var html=openingDetailHtml(id);if(!html)return;
+    if(!$("applyGuide"))openApplyGuide(id,trigger);
+    lastGuideTrigger=trigger||null;$("applyGuideContent").innerHTML=html;$("applyGuide").hidden=false;document.body.style.overflow="hidden";$("applyGuide").scrollTop=0;$("guideBackBtn").focus();
+  }
   document.addEventListener("click",function(ev){
+    var detail=ev.target.closest?ev.target.closest("[data-detail]"):null;
+    if(detail){openOpeningDetail(detail.getAttribute("data-detail"),detail);return;}
     var btn=ev.target.closest?ev.target.closest("[data-how]"):null;
     if(btn){openApplyGuide(btn.getAttribute("data-how"),btn);}
   });
@@ -115,14 +133,14 @@ if(typeof document!=="undefined"){
   function liveOpenings(){var now=new Date();return OPENINGS.filter(function(o){return new Date(o.expires)>now;});}
   function openingCard(o){
     var dl=daysLeft(o);
-    return '<div class="card opening" data-gov="'+o.gov+'"'+(o.state?' data-state="'+o.state+'"':'')+' data-expires="'+o.expires+'">'
+    return '<div class="card opening" data-qual="'+qualBucket(o)+'" data-gov="'+o.gov+'"'+(o.state?' data-state="'+o.state+'"':'')+' data-expires="'+o.expires+'">'
       +'<div class="cardTop"><span class="gov '+o.gov+'">'+(o.gov==="central"?"Central Government":"State Government"+(o.stateName?" · "+escHtml(o.stateName):""))+'</span>'
-      +(dl?'<span class="daysPill '+dl.cls+'">'+dl.text+'</span>':"")+'</div>'
+      +(dl?'<span class="daysPill '+dl.cls+'">'+dl.text+'</span>':"")+'</div>'+statusChips(o)
       +'<h3>'+escHtml(o.name)+'</h3>'
       +'<div class="metaChips"><span><b>Vacancy:</b> '+escHtml(o.vacancy)+'</span><span><b>Education:</b> '+escHtml(o.eduText)+'</span><span><b>Age:</b> '+escHtml(o.ageText)+'</span></div>'
       +'<p class="small"><b>Physical / Typing:</b> '+escHtml(o.physicalText||"Check official notification")+'</p>'
       +'<span class="lastdate">Last date: '+escHtml(o.lastDate)+'</span>'
-      +'<div class="applyRow"><a class="apply" href="'+escHtml(o.link)+'" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="'+o.id+'">How to Apply A-Z</button></div></div>';
+      +'<div class="applyRow"><a class="apply" href="'+escHtml(o.link)+'" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="'+o.id+'">How to Apply A-Z</button><button type="button" class="howBtn detailBtn" data-detail="'+o.id+'">View Details</button></div></div>';
   }
   (function(){
     var live=liveOpenings();
@@ -141,15 +159,20 @@ if(typeof document!=="undefined"){
     setText("jharkhandCardCount",jh.length+" open");
     setText("stateCardCount",state.length+" open");
     setText("totalCardCount",live.length+" open");
+    var closingCount=live.filter(function(o){return (new Date(o.expires)-new Date())<=7*86400000;}).length;
+    setText("closingTileCount",closingCount+" closing in 7 days");setText("latestTileCount",Math.min(8,live.length)+" new");
+    setText("centralTileCount",central.length+" open");setText("jharkhandTileCount",jh.length+" open");
+    setText("eligibilityTileCount",live.length+" matched checks");setText("subscribeTileCount","Free alerts");
+    document.querySelectorAll(".lastVerifiedNote").forEach(function(el){el.textContent=SITE_META.verifiedNote;});
     // listing containers
-    var cc=$("centralList"); if(cc)cc.innerHTML=central.map(openingCard).join("");
-    var jc=$("jharkhandList"); if(jc)jc.innerHTML=jh.map(openingCard).join("")||'<div class="card"><p>No verified Jharkhand opening is open right now. Check official JSSC/JPSC websites.</p></div>';
+    var cc=$("centralList"); if(cc)cc.innerHTML=sortByLastDate(central).map(openingCard).join("");
+    var jc=$("jharkhandList"); if(jc)jc.innerHTML=sortByLastDate(jh).map(openingCard).join("")||'<div class="card"><p>No verified Jharkhand opening is open right now. Check official JSSC/JPSC websites.</p></div>';
     var sc=$("stateList");
     if(sc){
       var groups={}; state.forEach(function(o){(groups[o.state]=groups[o.state]||[]).push(o);});
       var order=Object.keys(groups).sort(function(a,b){return (a==="JH"?-1:b==="JH"?1:groups[a][0].stateName.localeCompare(groups[b][0].stateName));});
       sc.innerHTML=order.map(function(code){
-        return '<div class="stateGroup" data-state-group="'+code+'"'+(code==="JH"?' id="jharkhand-openings"':'')+'><div class="stateGroupHead"><h4>'+escHtml(groups[code][0].stateName)+(code==="JH"?" (Focus State)":"")+'</h4><span data-state-count="'+code+'">'+groups[code].length+' openings</span></div>'+groups[code].map(openingCard).join("")+'</div>';
+        return '<div class="stateGroup" data-state-group="'+code+'"'+(code==="JH"?' id="jharkhand-openings"':'')+'><div class="stateGroupHead"><h4>'+escHtml(groups[code][0].stateName)+(code==="JH"?" (Focus State)":"")+'</h4><span data-state-count="'+code+'">'+groups[code].length+' openings</span></div>'+sortByLastDate(groups[code]).map(openingCard).join("")+'</div>';
       }).join("");
     }
     var closing=$("closingSoon");
@@ -161,12 +184,32 @@ if(typeof document!=="undefined"){
     if(latest){
       latest.innerHTML=live.slice(-6).reverse().map(openingCard).join("");
     }
+
+    // Qualification quick filters (original UI, based only on our data)
+    var qualDefs=[["all","All"],["10th","10th"],["12th","12th"],["iti-diploma","ITI / Diploma"],["graduate","Graduate"],["postgraduate","Post Graduate / PhD"]];
+    var filterHost=document.querySelector(".filterPanel");
+    if(filterHost&&!$("qualFilters")){
+      var qwrap=document.createElement("div");qwrap.className="qualWrap";
+      qwrap.innerHTML='<p class="qualTitle">Quick filter by qualification</p><div class="qualFilters" id="qualFilters" role="group" aria-label="Qualification quick filters">'+qualDefs.map(function(q){var n=q[0]==="all"?live.length:live.filter(function(o){return qualBucket(o)===q[0];}).length;return '<button type="button" data-qual-filter="'+q[0]+'" class="'+(q[0]==="all"?"active":"")+'">'+q[1]+' <span>'+n+'</span></button>';}).join("")+'</div><p class="small sortNote">Openings are sorted by last date, earliest first.</p>';
+      filterHost.appendChild(qwrap);
+      qwrap.addEventListener("click",function(ev){
+        var b=ev.target.closest("[data-qual-filter]");if(!b)return;
+        window.__qualFilter=b.getAttribute("data-qual-filter");
+        qwrap.querySelectorAll("button").forEach(function(x){x.classList.toggle("active",x===b);});
+        var search=$("openingSearch");if(search)search.dispatchEvent(new Event("input"));
+        var hs=$("homeSearch");
+        if(hs&&homeResults){
+          var hits=sortByLastDate(live.filter(function(o){return window.__qualFilter==="all"||qualBucket(o)===window.__qualFilter;}));
+          homeResults.innerHTML=hits.slice(0,12).map(openingCard).join("")||'<p class="noResults">No opening in this qualification right now.</p>';
+        }
+      });
+    }
     var homeSearch=$("homeSearch"), homeResults=$("homeSearchResults");
     if(homeSearch&&homeResults){
       homeSearch.addEventListener("input",function(){
         var q=homeSearch.value.trim().toLowerCase();
         if(!q){homeResults.innerHTML="";return;}
-        var hits=live.filter(function(o){return (o.name+" "+(o.stateName||"")+" "+o.vacancy+" "+o.eduText).toLowerCase().indexOf(q)>-1;}).slice(0,10);
+        var hits=sortByLastDate(live.filter(function(o){return (!window.__qualFilter||window.__qualFilter==="all"||qualBucket(o)===window.__qualFilter)&&(o.name+" "+(o.stateName||"")+" "+o.vacancy+" "+o.eduText).toLowerCase().indexOf(q)>-1;}));hits=hits.slice(0,10);
         homeResults.innerHTML=hits.length?hits.map(openingCard).join(""):'<p class="noResults">No opening found. Try Police, SSC, Jharkhand or Graduate.</p>';
       });
     }
@@ -202,7 +245,7 @@ if(typeof document!=="undefined"){
       var searchEl=$("openingSearch");var q=searchEl?searchEl.value.trim().toLowerCase():"";
       document.querySelectorAll(".opening[data-expires]").forEach(function(card){
         var live=!card.getAttribute("data-expired");
-        var show=live&&(f==="all"||card.getAttribute("data-gov")===f)&&(card.getAttribute("data-gov")!=="state"||stateSel==="all"||card.getAttribute("data-state")===stateSel)&&(!q||card.textContent.toLowerCase().indexOf(q)>-1);
+        var show=live&&(!window.__qualFilter||window.__qualFilter==="all"||card.getAttribute("data-qual")===window.__qualFilter)&&(f==="all"||card.getAttribute("data-gov")===f)&&(card.getAttribute("data-gov")!=="state"||stateSel==="all"||card.getAttribute("data-state")===stateSel)&&(!q||card.textContent.toLowerCase().indexOf(q)>-1);
         card.hidden=!show;if(show)shown++;
       });
       document.querySelectorAll("[data-state-group]").forEach(function(group){
@@ -285,7 +328,7 @@ if(typeof document!=="undefined"){
     if(page==="")page="index.html";
     var items=[
       ["index.html","Home","\u2302"],["central.html","Central","\u2605"],["jharkhand.html","Jharkhand","\u25C9"],
-      ["state-wise.html","States","\u25A6"],["eligibility.html","Check","\u2713"],["guides.html","Guides","\u2630"],["subscribe.html","Subscribe","\u2709"]
+      ["state-wise.html","States","\u25A6"],["eligibility.html","Check","\u2713"],["tools.html","Tools","\u2692"],["guides.html","Guides","\u2630"],["subscribe.html","Subscribe","\u2709"]
     ];
     var nav=document.createElement("nav");
     nav.className="bottomNav";nav.setAttribute("aria-label","Main pages");
