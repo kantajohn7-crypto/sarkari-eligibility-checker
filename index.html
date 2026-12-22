@@ -46,6 +46,7 @@ textarea{width:100%;min-height:110px;padding:10px;border:1px solid #c4cfda;borde
 .lastdate{display:inline-block;background:#fdf0ec;color:#9a2a1c;border:1px solid #f3c6ba;font-weight:700;border-radius:8px;padding:4px 11px;margin:4px 0;font-size:.9rem}
 .apply{display:inline-block;margin-top:10px;padding:10px 17px;background:var(--brand);color:#fff;border-radius:9px;text-decoration:none;font-weight:700}
 .apply:hover{background:#0c3d4a}
+.heroBtns{margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.heroBtns a{padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700}.heroBtns .primary{background:#fff;color:var(--brand)}.heroBtns .secondary{border:1px solid rgba(255,255,255,.6);color:#fff}
 </style>
 </head>
 <body>
@@ -54,59 +55,14 @@ textarea{width:100%;min-height:110px;padding:10px;border:1px solid #c4cfda;borde
 <p class="eyebrow">Government Job Eligibility Checker</p>
 <h1>Which government job are you eligible for?</h1>
 <p>Age, height, chest, running and typing. One profile, a clear answer, and exactly where you fall short.</p>
+<div class="heroBtns"><a class="primary" href="#openings">View Current Openings</a><a class="secondary" href="#checker">Check Eligibility</a></div>
 <div class="chips"><span>4 exams checked</span><span id="openingsCount">7 current openings</span><span>Updated 22 Dec 2026</span></div>
 </header>
 <main>
 <nav>
-<a href="#checker">Checker</a><a href="#openings">Current Openings</a><a href="#guide-age">Age Cut-off</a><a href="#guide-height">Height Guide</a><a href="#guide-run">Running Plan</a><a href="#guide-typing">Typing Layout</a><a href="#guide-checklist">Form Checklist</a>
+<a href="#openings">Current Openings</a><a href="#checker">Eligibility Checker</a><a href="#guide-age">Age Cut-off</a><a href="#guide-height">Height Guide</a><a href="#guide-run">Running Plan</a><a href="#guide-typing">Typing Layout</a><a href="#guide-checklist">Form Checklist</a>
 </nav>
 <div class="trust"><span><b>Please note:</b> this is not a government website.</span><span>Apply only through the official website.</span><span>No job is guaranteed.</span></div>
-
-<section class="card" id="checker">
-<h2 style="margin-top:0">Fill Your Details</h2>
-<div class="row">
-<div><label for="gender">Gender</label>
-<select id="gender"><option value="M">Male</option><option value="F">Female</option></select></div>
-<div><label for="dob">Date of Birth</label><input type="date" id="dob"></div>
-</div>
-<div class="row">
-<div><label for="category">Category</label>
-<select id="category"><option value="GEN">General / EWS</option><option value="OBC">OBC</option><option value="SC">SC</option><option value="ST">ST</option></select></div>
-<div><label for="education">Education</label>
-<select id="education"><option value="9">Below 10th</option><option value="10">10th Pass</option><option value="12" selected>12th Pass</option><option value="15">Graduate</option></select></div>
-</div>
-<div class="row">
-<div><label for="height">Height (cm)</label><input type="number" id="height" inputmode="decimal" placeholder="e.g. 168"></div>
-<div><label for="chest">Chest, unexpanded (cm, Male only)</label><input type="number" id="chest" inputmode="decimal" placeholder="e.g. 79"></div>
-</div>
-<div class="row">
-<div><label for="state">State (Domicile)</label>
-<select id="state"><option value="UP">Uttar Pradesh</option><option value="JH">Jharkhand</option><option value="BR">Bihar</option><option value="MP">Madhya Pradesh</option><option value="RJ">Rajasthan</option><option value="DL">Delhi</option><option value="OTHER">Other State</option></select></div>
-<div><label for="typingWpm">Typing Speed (words per minute)</label><input type="number" id="typingWpm" inputmode="numeric" placeholder="e.g. 22"></div>
-</div>
-<label for="typingLayout">Typing Layout</label>
-<select id="typingLayout">
-<option value="none">No typing / learning</option>
-<option value="mangal">Hindi Mangal (InScript)</option>
-<option value="krutidev">Hindi KrutiDev</option>
-<option value="remington">Hindi Remington</option>
-<option value="english">English</option>
-</select>
-<button id="checkBtn" type="button">Check My Eligibility</button>
-<p class="small">Your details are not sent to any server. The calculation happens in this phone/browser.</p>
-</section>
-
-<div class="ad"><b>Check before the application deadline passes.</b><br><span class="small">Current openings with official links are listed below. <a href="#openings">View openings</a></span></div>
-
-<section id="results" aria-live="polite"></section>
-
-<section class="card" id="shareCard" hidden>
-<h2 style="margin-top:0">Share Your Result</h2>
-<textarea id="shareText" readonly></textarea>
-<button class="alt" id="waBtn" type="button">Send on WhatsApp</button>
-<button class="ghost" id="copyBtn" type="button">Copy Text</button>
-</section>
-
 
 <h2 id="openings">Current Openings (checked on 22 December 2026)</h2>
 <p class="small">Only openings whose last date has not passed are listed here. <b>Apply only through the official website.</b> Never pay an agent, and no job is guaranteed. Dates and vacancies can change; the official notification is final.</p>
@@ -147,6 +103,54 @@ textarea{width:100%;min-height:110px;padding:10px;border:1px solid #c4cfda;borde
 <a class="apply" href="https://www.rrcer.org/notice_board.html" rel="noopener">View the official notice board</a></div>
 
 <p class="small">The new SSC GD 2027 notification had not appeared on the official website as of 22 Dec 2026, so it is not listed here. Do not apply against rumoured vacancies.</p>
+
+
+<section class="card" id="checker">
+<h2 style="margin-top:0">Eligibility Checker</h2>
+<p class="small">Fill your details to see your eligible list and exactly where you fall short.</p>
+<div class="row">
+<div><label for="gender">Gender</label>
+<select id="gender"><option value="M">Male</option><option value="F">Female</option></select></div>
+<div><label for="dob">Date of Birth</label><input type="date" id="dob"></div>
+</div>
+<div class="row">
+<div><label for="category">Category</label>
+<select id="category"><option value="GEN">General / EWS</option><option value="OBC">OBC</option><option value="SC">SC</option><option value="ST">ST</option></select></div>
+<div><label for="education">Education</label>
+<select id="education"><option value="9">Below 10th</option><option value="10">10th Pass</option><option value="12" selected>12th Pass</option><option value="15">Graduate</option></select></div>
+</div>
+<div class="row">
+<div><label for="height">Height (cm)</label><input type="number" id="height" inputmode="decimal" placeholder="e.g. 168"></div>
+<div><label for="chest">Chest, unexpanded (cm, Male only)</label><input type="number" id="chest" inputmode="decimal" placeholder="e.g. 79"></div>
+</div>
+<div class="row">
+<div><label for="state">State (Domicile)</label>
+<select id="state"><option value="UP">Uttar Pradesh</option><option value="JH">Jharkhand</option><option value="BR">Bihar</option><option value="MP">Madhya Pradesh</option><option value="RJ">Rajasthan</option><option value="DL">Delhi</option><option value="OTHER">Other State</option></select></div>
+<div><label for="typingWpm">Typing Speed (words per minute)</label><input type="number" id="typingWpm" inputmode="numeric" placeholder="e.g. 22"></div>
+</div>
+<label for="typingLayout">Typing Layout</label>
+<select id="typingLayout">
+<option value="none">No typing / learning</option>
+<option value="mangal">Hindi Mangal (InScript)</option>
+<option value="krutidev">Hindi KrutiDev</option>
+<option value="remington">Hindi Remington</option>
+<option value="english">English</option>
+</select>
+<button id="checkBtn" type="button">Check My Eligibility</button>
+<p class="small">Your details are not sent to any server. The calculation happens in this phone/browser.</p>
+</section>
+
+<div class="ad"><b>Check before the application deadline passes.</b><br><span class="small">Current openings with official links are listed above. <a href="#openings">View openings</a></span></div>
+
+<section id="results" aria-live="polite"></section>
+
+<section class="card" id="shareCard" hidden>
+<h2 style="margin-top:0">Share Your Result</h2>
+<textarea id="shareText" readonly></textarea>
+<button class="alt" id="waBtn" type="button">Send on WhatsApp</button>
+<button class="ghost" id="copyBtn" type="button">Copy Text</button>
+</section>
+
 
 <h2 id="guide-age">Guide 1: What Does the Age Cut-off Date Mean?</h2>
 <div class="card">
