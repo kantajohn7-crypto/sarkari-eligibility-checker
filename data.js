@@ -984,11 +984,52 @@ var OPENINGS=[
     if(a<50){r.push("Age is "+a.toFixed(1)+" years on 21 Jan 2027; minimum 50 years completed is required.");hard=true;}
     else r.push("Age is at least 50 years on 21 Jan 2027.");
     r.push("Check official notification: senior experience route, employer certificate and document conditions are not collected in this form. Send signed printout to reach MCA by 31 Jan 2027.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"itpogroupc",gov:"central",name:"ITPO Group C Senior Assistant, Assistant (Accounts), Junior Stenographer and Junior Assistant 2026 (SSC 2024 / GATE Score)",vacancy:"46 vacancies (Senior Assistant Civil 7, Electrical 4, Architecture 1; Assistant Accounts 10; Junior Stenographer 5; Junior Assistant General Cadre 19), Advertisement F.No. 4-ITPO(3)/E-I/2026 dated 17 Oct 2026",edu:14,eduText:"Degree/Diploma in Civil or Electrical Engineering for Senior Assistant; Degree in Architecture; B.Com minimum 55% (50% SC/ST/PwBD) for Assistant (Accounts); Graduate for Junior Stenographer and Junior Assistant, with prescribed experience",
+  ageText:"Maximum 28 years for Senior Assistant and Assistant (Accounts); maximum 27 years for Junior Stenographer and Junior Assistant, as on closing date (check official notification for revised cut-off after extension)",lastDate:"29 Dec 2026, 11:59 PM (extended; fee Rs 1,000, SC/ST/PwBD/Ex-Servicemen exempt)",expires:"2026-12-29T23:59:59+05:30",
+  link:"https://jobapply.in/itpo2026",linkText:"Apply on the official ITPO application portal",
+  physicalText:"Selection through SSC 2024 / GATE score as per post; shorthand/typing for Junior Stenographer 80/40 wpm English/Hindi; typing not required for other posts",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-29T00:00:00"));
+    if(p.education<14){r.push("Education gap: prescribed Diploma or Degree for the post is required.");hard=true;}
+    else r.push("Check official notification: exact degree/diploma branch, percentage and experience differ by post and are not collected in this form.");
+    if(a>28){r.push("Age is "+a.toFixed(1)+" years; maximum is 28 years (27 for Junior Stenographer/Junior Assistant). Check official notification for age relaxation and revised cut-off date.");hard=true;}
+    else if(a>27)r.push("Age is "+a.toFixed(1)+" years; only Senior Assistant and Assistant (Accounts) posts with 28-year limit may fit.");
+    else r.push("Age is within the stated maximum for all posts.");
+    r.push("Check official notification: only candidates who appeared in SSC JE 2024, SSC CGL 2024, SSC Stenographer Grade C 2024 or GATE 2024/2025/2026 Architecture and Planning, as applicable to the post, and were not finally recommended, can apply. This is not an open examination for fresh candidates.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"nlcapprentice",gov:"central",name:"NLC India Graduate and Technician Apprentice 2026-27 (Advt. L&DC/05/2026)",vacancy:"544 apprenticeship training slots (Graduate Apprentice 394; Technician Apprentice 150), one-year training at Neyveli, stipend Rs 16,678 Graduate and Rs 13,974 Technician per month; training, not a permanent job",edu:14,eduText:"Full-time regular Bachelor's Degree in relevant discipline for Graduate Apprentice; full-time regular Diploma in relevant discipline for Technician Apprentice; passed in 2022, 2023, 2024, 2025 or 2026",
+  ageText:"No numerical age limit stated in the advertisement; check official notification",lastDate:"6 Jan 2027, 5:00 PM (applications open 23 Dec 2026, 10:00 AM)",expires:"2027-01-06T17:00:00+05:30",
+  link:"https://www.nlcindia.in/website/en/careers/trainees_apprentices.html",linkText:"Apply on the official NLC India Trainees and Apprentices page",
+  physicalText:"Selection by percentage of marks in degree/diploma as per advertisement; no written test stated; typing not required",
+  check:function(p,age){var r=[],hard=false;var okStates=["TN","AP","TG","KA","KL"];
+    if(p.education<14){r.push("Education gap: prescribed Diploma or Degree in a listed discipline is required.");hard=true;}
+    else r.push("Check official notification: your degree/diploma discipline must be listed and passing year must be 2022 to 2026; discipline and passing year are not collected in this form.");
+    if(okStates.indexOf(p.state)>=0)r.push("Your state is in the eligible region stated in the advertisement.");
+    else if(p.state==="OTHER")r.push("Check official notification: only candidates belonging to Tamil Nadu, Andhra Pradesh, Telangana, Karnataka, Kerala and Puducherry UT can apply.");
+    else{r.push("Region gap: only candidates belonging to Tamil Nadu, Andhra Pradesh, Telangana, Karnataka, Kerala and Puducherry UT can apply.");hard=true;}
+    r.push("Check official notification: candidates with prior apprenticeship training or 1 year or more work experience after qualification are not eligible.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"ukmssbtutor",gov:"state",state:"UK",stateName:"Uttarakhand",name:"UKMSSB Tutor (Nursing) Examination 2026",vacancy:"30 vacancies in Government Nursing Colleges of Uttarakhand, Pay Level 7 Rs 44,900-1,42,400, Advertisement dated 17 Dec 2026",edu:15,eduText:"M.Sc. (Nursing), or B.Sc. (Nursing) / Post Basic B.Sc. (Nursing) with 1 year experience, plus valid/renewed Nursing Council registration",
+  ageText:"22-42 years as on 1 July 2026; 5 years relaxation for Uttarakhand SC/ST/OBC candidates",lastDate:"12 Jan 2027, 5:00 PM (applications open 23 Dec 2026; correction 14-18 Jan 2027)",expires:"2027-01-12T17:00:00+05:30",
+  link:"https://ukmssb.org/",linkText:"Apply on the official UKMSSB website",
+  physicalText:"Objective-type offline written examination as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    var relax=(p.state==="UK"&&(p.category==="SC"||p.category==="ST"||p.category==="OBC"))?5:0;
+    if(p.education<15){r.push("Education gap: M.Sc. (Nursing) or B.Sc./Post Basic B.Sc. (Nursing) with 1 year experience is required.");hard=true;}
+    else r.push("Check official notification: nursing degree, 1 year experience where applicable, and valid/renewed Nursing Council registration are compulsory and are not collected in this form.");
+    if(a<22){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 22 is required.");near=true;}
+    else if(a>42+relax){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above the limit for your category/state.");hard=true;}
+    else r.push("Age is within the limit on 1 July 2026 for your category/state.");
+    r.push("Check official notification: Uttarakhand domicile, employment exchange registration or schooling condition applies as per advertisement.");
     return{status:hard?"no":"near",reasons:r};}}
+
 
 ];
 
 var APPLY_STAGES={
+ itpogroupc:"Shortlisting through SSC 2024 / GATE score as per post, document verification and medical examination as per ITPO advertisement. Only SSC 2024 / GATE candidates who were not finally recommended can apply.",
+ nlcapprentice:"Selection by percentage of marks in degree/diploma, document verification and joining as per advertisement. One-year apprenticeship training only, no claim to permanent employment.",
+ ukmssbtutor:"Objective-type offline written examination, document verification and medical examination as per UKMSSB advertisement.",
  ramgarhpeon:"Screening test and interview as per Civil Court Ramgarh notification; admit card by post in the self-addressed envelope.",
  ranchiapprentice:"Merit/selection and document verification as per Ranchi University notice; one-year apprenticeship training only.",
  eastsinguacct:"Selection as per East Singhbhum official notice, including computer/typing skill and document verification if stated.",
