@@ -573,7 +573,7 @@ var OPENINGS=[
     r.push("Check official notification: functional group subject qualification is not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}},
  {id:"jkssbjemech",gov:"state",state:"JK",stateName:"Jammu & Kashmir",name:"JKSSB Junior Engineer (Mechanical) 2026",vacancy:"127 vacancies, Public Works (R&B) Department, UT Cadre, Advertisement No. 10 of 2026; J&K domicile only",edu:14,eduText:"3-year Diploma in Mechanical Engineering, Mechanical Engineering degree or AMIE Section A and B; J&K domicile required",
-  ageText:"Check official notification",lastDate:"22 Dec 2026, 11:59 PM",expires:"2026-12-22T23:59:59+05:30",
+  ageText:"Check official notification",lastDate:"1 Jan 2027, 11:59 PM (extended)",expires:"2027-01-01T23:59:59+05:30",
   link:"https://www.jkssb.nic.in/",linkText:"Apply on the official JKSSB website",physicalText:"Objective written examination and document verification; typing not required",
   check:function(p,age){var r=[],hard=false;
     if(p.education<14){r.push("Education gap: mechanical engineering diploma or degree is required.");hard=true;}
@@ -888,8 +888,46 @@ var OPENINGS=[
     if(a>35){r.push("Age is "+a.toFixed(1)+" years on 5 Jan 2027, above maximum 35; check sponsor relaxation in the advertisement.");}
     else r.push("Age is within maximum 35 years on 5 Jan 2027.");
     r.push("Check official notification: exact qualification route, SCI paper and desired Electromagnetics/Magnetotellurics experience are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"iitkgpjrf102",gov:"central",name:"IIT Kharagpur Junior Research Fellow (Aerospace, DRDO Project) 2026",vacancy:"1 temporary project vacancy, Advt. IIT/SRIC/R/TCC/2026/102 dated 22 Dec 2026, DRDO-sponsored project; 24 months or project end, up to Rs 37,000/month",edu:15,eduText:"Bachelor degree in Engineering/Technology or Biology-related sciences, B.Pharm, or Master degree in Engineering/Technology, Biological sciences, medicine or M.Pharm, plus selection through CSIR-UGC NET/GATE or national-level examination as stated",
+  ageText:"Maximum 35 years as on 5 Jan 2027, relaxation as per sponsor rules if applicable",lastDate:"5 Jan 2027",expires:"2027-01-05T23:59:59+05:30",
+  link:"https://erp.iitkgp.ac.in/SricWeb/temporaryJobs.htm",linkText:"Apply on the official IIT Kharagpur SRIC temporary jobs page",
+  physicalText:"Shortlisting and interview as per advertisement; temporary project appointment only; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-05T00:00:00"));
+    if(p.education<15){r.push("Education gap: Bachelor/Master degree in the prescribed discipline is required.");hard=true;}
+    if(a>35){r.push("Age is "+a.toFixed(1)+" years on 5 Jan 2027, above maximum 35; check sponsor relaxation in the advertisement.");}
+    else r.push("Age is within maximum 35 years on 5 Jan 2027.");
+    r.push("Check official notification: CSIR-UGC NET/GATE or national-level examination selection route and exact discipline are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"iimkassoc",gov:"central",name:"IIM Kozhikode Programme Associate 2026 (Kochi Campus)",vacancy:"2 contract vacancies, Advt. No. C-95/2026-IIMK.HR dated 22 Dec 2026; Rs 45,000/month consolidated plus allowances; initial 1 year",edu:17,eduText:"Post-Graduation in Management or allied discipline with minimum 5 years relevant work experience; MS Office, communication and data skills required",
+  ageText:"Maximum 38 years, relaxation as per Government of India rules",lastDate:"11 Jan 2027, 5:00 PM",expires:"2027-01-11T17:00:00+05:30",
+  link:"https://iimk.ac.in/",linkText:"Apply on the official IIM Kozhikode website careers page",
+  physicalText:"Screening of applications and interview of shortlisted candidates; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<17){r.push("Education gap: Post-Graduation in Management or allied discipline is required.");hard=true;}
+    if(age>38){r.push("Age is "+age.toFixed(1)+" years, above maximum 38; check relaxation in the advertisement.");}
+    else r.push("Age is within maximum 38 years.");
+    r.push("Check official notification: 5 years relevant experience and exact discipline/skills are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"rpcausms",gov:"central",name:"RPCAU Subject Matter Specialist (T-6) 2026",vacancy:"42 vacancies in 11 disciplines at Krishi Vigyan Kendras, Advt. No. RPCAU/04/2026 dated 21 Dec 2026; Pay Level 10, project co-terminus",edu:17,eduText:"Master degree in the relevant discipline or equivalent by 18 Jan 2027; NET not required; PhD and 2-3 years experience desirable",
+  ageText:"Preferably below 35 years, minimum 18; relaxation as per UGC/Government of India norms",lastDate:"18 Jan 2027, 11:59 PM (online + signed PDF by email; fee Rs 1,000 UR/EWS/OBC, nil SC/ST/women/PwBD)",expires:"2027-01-18T23:59:59+05:30",
+  link:"https://rpcau.ac.in/",linkText:"Apply through the official RPCAU website / SAMARTH portal link",
+  physicalText:"Scorecard 80 marks plus interview 20 marks as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<17){r.push("Education gap: Master degree in the relevant discipline is required.");hard=true;}
+    if(age>=35){r.push("Age is "+age.toFixed(1)+" years; advertisement prefers below 35, check relaxation rules in the official notification.");}
+    else r.push("Age is below the preferred 35 years.");
+    r.push("Check official notification: your discipline must match one of the 11 notified disciplines; also email the signed application PDF by the same last date.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"jkssbadvt12",gov:"state",state:"JK",stateName:"Jammu & Kashmir",name:"JKSSB Various Department Posts 2026, Advertisement No. 12 of 2026 (178 Posts)",vacancy:"178 UT/Divisional/District cadre vacancies in 8 departments (Health and Medical Education 89; Transport 32; Agriculture Production 27; Home 17; Tourism 9; Geology and Mining 2; Law 1; Science and Technology 1), Advt. No. 12 of 2026; applications open 19 Jan 2027",edu:10,eduText:"Post-wise qualification in Annexure-A of the advertisement; valid Jammu & Kashmir domicile certificate required; check official notification",
+  ageText:"Maximum 40 years Open Merit as on 1 Jan 2026 (43 SC/ST/RBA/ALC-IB/EWS/OBC; 42 PwBD), not born after 1 Jan 2008",lastDate:"17 Feb 2027 (applications open 19 Jan 2027; fee Rs 600, Rs 500 SC/ST-1/ST-2/EWS/PwBD)",expires:"2027-02-17T23:59:59+05:30",
+  link:"https://jkssb.nic.in",linkText:"Apply on the official JKSSB website from 19 Jan 2027",
+  physicalText:"Objective written examination as per advertisement; typing/physical test only if prescribed for your post",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));
+    if(a>40){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, above 40 Open Merit; check category relaxation (up to 43) in the advertisement.");}
+    else r.push("Age is within maximum 40 years on 1 Jan 2026.");
+    r.push("Check official notification: post-wise qualification in Annexure-A, J&K domicile certificate and category conditions are not collected in this form. Applications open 19 Jan 2027.");
     return{status:hard?"no":"near",reasons:r};}}
-
 
 ];
 
@@ -991,7 +1029,11 @@ var APPLY_STAGES={
  sbirajbhasha:"Online written test (tentatively January 2027), interview and document verification as per SBI Advt. CRPD/SCO/2026-27/32.",
  sbisco3335:"Shortlisting, interview and document verification as per SBI Advt. CRPD/SCO/2026-27/33 and 35; fixed-term engagement only.",
  aiimspatnafaculty:"Shortlisting, interview, document verification and medical examination as per AIIMS Patna Advt. No. 2026/2.",
- iitkgpra101:"Shortlisting, interview and document verification as per IIT Kharagpur Advt. IIT/SRIC/R/POB/2026/101; temporary project assignment only."
+ iitkgpra101:"Shortlisting, interview and document verification as per IIT Kharagpur Advt. IIT/SRIC/R/POB/2026/101; temporary project assignment only.",
+ iitkgpjrf102:"Shortlisting, interview and document verification as per IIT Kharagpur Advt. IIT/SRIC/R/TCC/2026/102; temporary DRDO project appointment only.",
+ iimkassoc:"Screening of applications, interview of shortlisted candidates and document verification as per IIM Kozhikode Advt. No. C-95/2026-IIMK.HR; contract engagement.",
+ rpcausms:"Scorecard of academic/professional record (80 marks), interview (20 marks) and document verification as per RPCAU Advt. No. RPCAU/04/2026. Email the signed application PDF by 18 Jan 2027 also.",
+ jkssbadvt12:"Objective written examination, document verification and medical examination as per JKSSB Advertisement No. 12 of 2026. Applications open 19 Jan 2027."
 };
 function escHtml(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function applyGuideData(id){
