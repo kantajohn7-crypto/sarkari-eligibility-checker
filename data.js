@@ -1,0 +1,954 @@
+"use strict";
+function ageYears(dobStr, onDate){
+  var dob=new Date(dobStr+"T00:00:00"); if(isNaN(dob)) return null;
+  var ms=onDate-dob; return ms/(365.2425*24*3600*1000);
+}
+var EXAMS=[
+ {id:"sscgd",name:"SSC GD Constable",gov:"central",post:"Constable (GD) in CAPFs, SSF and Rifleman in Assam Rifles",vacancyText:"Vacancies vary by notification",ageText:"18-23 years",physicalText:"Height/chest and running as shown in your result",link:"https://ssc.gov.in",edu:10,eduText:"10th pass",ageMin:18,ageMax:23,relax:{OBC:3,SC:5,ST:5},
+  height:{M:170,F:157},heightST:{M:162.5,F:150},chest:80,chestST:76,
+  run:{M:"5 km in 24 minutes",F:"1.6 km in 8.5 minutes"},typing:null,
+  note:"Hill-region, North-East and some other groups get height relaxation; check the official notification."},
+ {id:"uppolice",name:"UP Police Constable",gov:"state",post:"Constable Civil Police and Special Security Force",vacancyText:"2,954 vacancies in current opening",ageText:"Male 18-22, Female 18-25 as on 1 July 2026",physicalText:"Height/chest and running as shown in your result",link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",edu:12,eduText:"12th pass",ageMin:18,ageMaxByGender:{M:22,F:25},ageMaxExclusive:true,
+  relax:{OBC:5,SC:5,ST:5},relaxStateOnly:"UP",
+  height:{M:168,F:152},heightST:{M:160,F:147},chest:79,chestST:77,
+  run:{M:"4.8 km in 25 minutes",F:"2.4 km in 14 minutes"},typing:null,
+  note:"Age relaxation is only for UP domicile candidates. Confirm the physical standards in the new notification."},
+ {id:"chsl",name:"SSC CHSL (Clerk / DEO)",gov:"central",post:"Lower Division Clerk, Junior Secretariat Assistant and Data Entry Operator",vacancyText:"Vacancies vary by notification",ageText:"18-27 years",physicalText:"Typing Hindi 30 wpm or English 35 wpm for LDC/JSA; DEO speed as per notification",link:"https://ssc.gov.in",edu:12,eduText:"12th pass",ageMin:18,ageMax:27,relax:{OBC:3,SC:5,ST:5},
+  height:null,chest:null,run:null,typing:{hindi:30,english:35},
+  note:"Confirm the Hindi typing layout in the notification; Mangal is generally used."},
+ {id:"ntpc",name:"Railway RRB NTPC (12th pass)",gov:"central",post:"Under Graduate NTPC posts",vacancyText:"Vacancies vary by notification",ageText:"18-30 years",physicalText:"Typing only for typist posts: Hindi 25 wpm or English 30 wpm",link:"https://www.rrbapply.gov.in/",edu:12,eduText:"12th pass (generally 50% marks, relaxation for SC/ST/PwBD)",ageMin:18,ageMax:30,relax:{OBC:3,SC:5,ST:5},
+  height:null,chest:null,run:null,typing:{hindi:25,english:30},
+  note:"Typing is required only for typist posts, not for all posts."},
+ {id:"cgl",name:"SSC CGL",gov:"central",post:"Group B and Group C posts in Central Government ministries and departments",vacancyText:"Vacancies vary by notification",ageText:"18-32 years, varies by post (many posts 18-27 or 18-30)",physicalText:"No running/height for most posts; DEST/typing and physical standards only for specified posts, check official notification",link:"https://ssc.gov.in",edu:15,eduText:"Graduate in any discipline",ageMin:18,ageMax:32,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"Post-wise age limit and DEST/typing requirement: check official notification. Many posts close at 27 or 30 years, so age above 27 is close, not automatically eligible for every post.",note:"Standards from SSC CGL 2026 notification summary; post-wise rules are final."},
+ {id:"mts",name:"SSC MTS and Havaldar",gov:"central",post:"Multi-Tasking Staff and Havaldar",vacancyText:"Vacancies vary by notification",ageText:"MTS 18-25 years; Havaldar 18-27 years",physicalText:"Havaldar physical standards and PET as per notification; MTS typing not required",link:"https://ssc.gov.in",edu:10,eduText:"10th pass",ageMin:18,ageMax:25,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"Havaldar age limit is 18-27 and physical test applies; check official notification.",note:"Standards from SSC MTS 2026 eligibility summary."},
+ {id:"steno",name:"SSC Stenographer Grade C and D",gov:"central",post:"Stenographer Grade C and Grade D",vacancyText:"Vacancies vary by notification",ageText:"Grade C 18-30 years; Grade D 18-27 years",physicalText:"Shorthand dictation Grade C 100 wpm, Grade D 80 wpm, then transcription on computer",link:"https://ssc.gov.in",edu:12,eduText:"12th pass",ageMin:18,ageMax:30,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"Shorthand skill is compulsory and is not collected in this form: Grade C 100 wpm, Grade D 80 wpm. Grade D age limit is 27, so age above 27 is close for Grade C only.",note:"Standards from SSC Stenographer 2026 notification summary."},
+ {id:"ibpspo",name:"IBPS PO / Management Trainee",gov:"central",post:"Probationary Officer / Management Trainee in participating public sector banks",vacancyText:"Vacancies vary by notification",ageText:"20-30 years",physicalText:"No physical or typing test stated; computer knowledge is expected for banking work",link:"https://www.ibps.in",edu:15,eduText:"Graduate in any discipline",ageMin:20,ageMax:30,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,note:"Standards from IBPS CRP PO/MT-XVI notification summary."},
+ {id:"ibpsclerk",name:"IBPS Clerk / Customer Service Associate",gov:"central",post:"Customer Service Associate in participating public sector banks",vacancyText:"Vacancies vary by notification and State/UT",ageText:"20-28 years",physicalText:"No physical test; computer literacy and local language proficiency required",link:"https://www.ibps.in",edu:15,eduText:"Graduate in any discipline",ageMin:20,ageMax:28,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"Computer literacy and proficiency in the local language of the State/UT applied for: check official notification.",note:"Standards from IBPS CRP CSA-XVI notification summary."},
+ {id:"groupd",name:"Railway RRB Group D Level 1",gov:"central",post:"Track Maintainer, Pointsman and Assistant posts",vacancyText:"Vacancies vary by notification",ageText:"18-33 years",physicalText:"Physical Efficiency Test and medical standards as per CEN; typing not required",link:"https://www.rrbapply.gov.in/",edu:10,eduText:"10th pass, or ITI, or National Apprenticeship Certificate",ageMin:18,ageMax:33,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"PET and medical standard differ by post: check official notification.",note:"Standards from RRB Group D CEN 09/2025 summary."},
+ {id:"alp",name:"Railway RRB Assistant Loco Pilot",gov:"central",post:"Assistant Loco Pilot",vacancyText:"Vacancies vary by notification",ageText:"18-30 years",physicalText:"A-1 medical standard including vision; aptitude test as per CEN",link:"https://www.rrbapply.gov.in/",edu:10,eduText:"10th plus ITI/Act Apprenticeship in notified trade, or Diploma/Degree in specified engineering branches",ageMin:18,ageMax:30,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"ITI trade or engineering diploma/degree branch is not collected in this form: check official notification. Only 10th pass is not enough.",note:"Standards from RRB ALP CEN 01/2026 summary."},
+ {id:"gds",name:"India Post Gramin Dak Sevak",gov:"central",post:"Branch Postmaster, Assistant Branch Postmaster and Dak Sevak",vacancyText:"Vacancies vary by notification and postal circle",ageText:"18-40 years",physicalText:"Cycling ability and basic computer knowledge required; selection by Class 10 merit in recent notification",link:"https://www.indiapost.gov.in",edu:10,eduText:"10th pass with Mathematics and English, and local language studied up to Class 10",ageMin:18,ageMax:40,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"Local language, computer knowledge and cycling ability are not collected in this form: check official notification.",note:"Standards from India Post GDS Schedule-II July 2026 notification summary. GDS engagement terms differ from regular Central Government service; read the notification."},
+ {id:"upsi2",name:"UP Police Sub-Inspector",gov:"state",post:"Sub-Inspector Civil Police and equivalent posts as per notification",vacancyText:"1,668 vacancies in current opening",ageText:"21-28 years as on 1 July 2026",physicalText:"Physical standards and running: check official notification",link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",edu:15,eduText:"Graduate",ageMin:21,ageMax:28,relax:{OBC:5,SC:5,ST:5},relaxStateOnly:"UP",height:null,chest:null,run:null,typing:null,skill:"Physical standards for Sub-Inspector are not verified on this page: check official notification.",note:"Age and education from current UP Police Sub-Inspector opening on this page."}
+
+];
+function evaluate(p, today){
+  today=today||new Date();
+  var age=ageYears(p.dob,today);
+  return EXAMS.map(function(ex){
+    var gaps=[],hardFail=false,near=false;
+    var relax=0;
+    if(ex.relax[p.category] && (!ex.relaxStateOnly || p.state===ex.relaxStateOnly)) relax=ex.relax[p.category];
+    var ageMax=(ex.ageMaxByGender?ex.ageMaxByGender[p.gender]:ex.ageMax)+relax;
+    var yearsLeft=null;
+    if(age===null){gaps.push("Enter your date of birth; age is calculated from it.");hardFail=true;}
+    else{
+      yearsLeft=Math.max(0,ageMax-age);
+      if(age<ex.ageMin){gaps.push("Your age is currently "+age.toFixed(1)+" years; at least "+ex.ageMin+" is required. You need to wait about "+(ex.ageMin-age).toFixed(1)+" years.");near=true;}
+      else if(ex.ageMaxExclusive ? age>=ageMax : age>ageMax){gaps.push("Your age is "+age.toFixed(1)+" years and the limit is "+ageMax+". You are over the age limit for this exam.");hardFail=true;}
+      else gaps.push("Your age is within the limit. About "+yearsLeft.toFixed(1)+" years of eligibility remain (final as per the cut-off date).");
+    }
+    if(p.education<ex.edu){gaps.push("Education is below the requirement: "+ex.eduText+" is required.");hardFail=true;}
+    if(ex.height){
+      var hReq=(p.category==="ST"?ex.heightST:ex.height)[p.gender];
+      if(!p.height) gaps.push("Enter your height; at least "+hReq+" cm is required.");
+      else if(p.height<hReq){gaps.push("Height is "+(hReq-p.height).toFixed(1)+" cm short ("+hReq+" cm is required).");hardFail=true;}
+      else gaps.push("Height is sufficient ("+p.height+" cm; "+hReq+" cm is required).");
+    }
+    if(ex.chest && p.gender==="M"){
+      var cReq=p.category==="ST"?ex.chestST:ex.chest;
+      if(!p.chest) gaps.push("Enter your chest measurement; at least "+cReq+" cm unexpanded is required, with a 5 cm expansion difference.");
+      else if(p.chest<cReq){gaps.push("Chest is "+(cReq-p.chest).toFixed(1)+" cm short ("+cReq+" cm is required). Exercise can improve it.");near=true;}
+      else gaps.push("Chest is sufficient ("+p.chest+" cm; "+cReq+" cm is required). A 5 cm expansion difference is also required.");
+    }
+    if(ex.run) gaps.push("Running target: "+ex.run[p.gender]+" (qualifying only).");
+    if(ex.typing){
+      var target=null,lang=null;
+      if(p.typingLayout==="english"){target=ex.typing.english;lang="English";}
+      else if(p.typingLayout!=="none"){target=ex.typing.hindi;lang="Hindi";}
+      if(!target){gaps.push("You need to learn typing: Hindi "+ex.typing.hindi+" wpm or English "+ex.typing.english+" wpm.");near=true;}
+      else if(!p.typingWpm || p.typingWpm<target){
+        gaps.push(lang+" typing is "+(target-(p.typingWpm||0))+" wpm short (target "+target+" wpm). Daily practice will get you there.");near=true;
+        if(p.typingLayout==="krutidev"||p.typingLayout==="remington")
+          gaps.push("Please note: your layout is "+(p.typingLayout==="krutidev"?"KrutiDev":"Remington")+". Check the exam layout in the official notification; if it differs, your speed will drop.");
+      }
+      else gaps.push(lang+" typing is sufficient ("+p.typingWpm+" wpm; target "+target+" wpm). Confirm the layout in the notification.");
+    }
+    if(ex.skill){gaps.push(ex.skill);near=true;}
+    var status=hardFail?"no":(near?"near":"ok");
+    var next=hardFail?"Do not spend a year on this exam; look at another exam where you have no shortfall."
+      :near?"Next step: practice daily on the shortfall above, then check again."
+      :"Next step: apply as soon as the official notification is out and start preparing for the written test and running.";
+    return {id:ex.id,name:ex.name,gov:ex.gov,post:ex.post,vacancyText:ex.vacancyText,eduText:ex.eduText,ageText:ex.ageText,physicalText:ex.physicalText,link:ex.link,status:status,gaps:gaps,next:next,note:ex.note,yearsLeft:yearsLeft};
+  });
+}
+
+var OPENINGS=[
+ {id:"nda",gov:"central",name:"UPSC NDA and Naval Academy (I) 2027",vacancy:"394 vacancies (tentative)",edu:12,eduText:"12th pass; Physics, Chemistry and Mathematics for Air Force/Navy",
+  ageText:"Unmarried candidates born between 1 July 2008 and 1 July 2011",lastDate:"22 Dec 2026, 6:00 PM",expires:"2026-12-22T18:00:00+05:30",
+  link:"https://upsconline.nic.in",linkText:"Apply on the official website",physicalText:"SSB, medical and physical standards as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false,near=false;var dob=new Date(p.dob+"T00:00:00");
+    if(p.education<12){r.push("Education gap: 12th pass is required.");hard=true;}
+    if(dob<new Date("2008-07-01T00:00:00")||dob>new Date("2011-07-01T00:00:00")){r.push("Date of birth is outside 1 July 2008 to 1 July 2011.");hard=true;}
+    else r.push("Date of birth is within the stated range.");
+    r.push("Check official notification: unmarried status, subject requirement for your wing, and medical/physical standards are not collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"cds",gov:"central",name:"UPSC CDS (I) 2027",vacancy:"451 vacancies (tentative)",edu:15,eduText:"Graduate (subject requirements vary by academy)",
+  ageText:"Varies by academy, generally born between 2003 and 2009",lastDate:"22 Dec 2026, 6:00 PM",expires:"2026-12-22T18:00:00+05:30",
+  link:"https://upsconline.nic.in",linkText:"Apply on the official website",physicalText:"SSB, medical and physical standards as per academy; typing not required",
+  check:function(p,age){var r=[],hard=false;var y=new Date(p.dob+"T00:00:00").getFullYear();
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(y<2003||y>2009){r.push("Birth year is outside the general 2003-2009 range stated for academies.");hard=true;}
+    else r.push("Birth year is within the general range stated.");
+    r.push("Check official notification: exact date-of-birth range, subject requirement and marital status differ by academy.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"rbi",gov:"central",name:"RBI Grade A Officer (General) 2026",vacancy:"40 vacancies",edu:15,eduText:"Graduate with at least 55% marks (45% for SC/ST/PwBD) or a Post-Graduate degree",
+  ageText:"21 years completed and under 28 as on 1 Dec 2026",lastDate:"24 Dec 2026, 6:00 PM",expires:"2026-12-24T18:00:00+05:30",
+  link:"https://www.rbi.org.in/scripts/Bs_viewcontent.aspx?Id=5241",linkText:"Read the official RBI notification",physicalText:"No physical/typing test stated",
+  check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-12-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 Dec 2026; 21 years completed is required.");near=true;}
+    else if(a>=28){r.push("Age is "+a.toFixed(1)+" years on 1 Dec 2026; under 28 is required. Check official notification for any category relaxation.");hard=true;}
+    else r.push("Age is within 21 to under 28 on 1 Dec 2026.");
+    r.push("Check official notification: your percentage of marks is not collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"icg",gov:"central",name:"Indian Coast Guard Assistant Commandant 2028 Course",vacancy:"170 vacancies (tentative)",edu:15,eduText:"Graduate; Mathematics and Physics in 12th for General Duty",
+  ageText:"21-25 years as on 1 July 2027",lastDate:"3 Jan 2027 (confirm the date on the portal)",expires:"2027-01-03T23:59:59+05:30",
+  link:"https://joinindiancoastguard.cdac.in",linkText:"Apply on the official website",physicalText:"Physical fitness, medical and branch standards as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2027-07-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2027; at least 21 is required.");near=true;}
+    else if(a>=26){r.push("Age is "+a.toFixed(1)+" years on 1 July 2027, above the 21-25 range. Check official notification for any category relaxation.");hard=true;}
+    else r.push("Age is within the 21-25 range on 1 July 2027.");
+    r.push("Check official notification: 12th subjects, branch eligibility and physical/medical standards are not collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"upsi",gov:"state",state:"UP",stateName:"Uttar Pradesh",name:"UP Police Sub-Inspector 2026",vacancy:"1,668 vacancies",edu:15,eduText:"Graduate",
+  ageText:"21-28 years as on 1 July 2026 (5 years relaxation for UP SC/ST/OBC candidates)",lastDate:"4 Jan 2027",expires:"2027-01-04T23:59:59+05:30",
+  link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",linkText:"Apply on the official website",physicalText:"Physical standards and running: check official notification",
+  check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    var relax=(p.state==="UP"&&p.category!=="GEN")?5:0;var max=29+relax;
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 21 is required.");near=true;}
+    else if(a>=max){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above the limit for your category/state.");hard=true;}
+    else r.push("Age is within the limit on 1 July 2026"+(relax?" with UP category relaxation":"")+".");
+    r.push("Check official notification: physical standards for Sub-Inspector are not verified on this page.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"upconstable",gov:"state",state:"UP",stateName:"Uttar Pradesh",name:"UP Police Constable 2026",vacancy:"2,954 vacancies (Civil Police 2,060; Special Security Force 894, Male only)",edu:12,eduText:"12th pass",
+  ageText:"As on 1 July 2026, Male 18-22 and Female 18-25 (5 years relaxation for UP SC/ST/OBC candidates)",lastDate:"10 Jan 2027",expires:"2027-01-10T23:59:59+05:30",
+  link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",linkText:"Apply on the official website",physicalText:"Height/chest and running as shown in your result; typing not required",
+  check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    var relax=(p.state==="UP"&&p.category!=="GEN")?5:0;var max=(p.gender==="M"?22:25)+relax;
+    if(p.education<12){r.push("Education gap: 12th pass is required.");hard=true;}
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 18 is required.");near=true;}
+    else if(a>=max){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above the "+(p.gender==="M"?"Male":"Female")+" limit for your category/state.");hard=true;}
+    else r.push("Age is within the limit on 1 July 2026"+(relax?" with UP category relaxation":"")+".");
+    var hReq=(p.category==="ST"?{M:160,F:147}:{M:168,F:152})[p.gender];
+    if(!p.height){r.push("Enter your height; at least "+hReq+" cm is required as per the standards on this page.");near=true;}
+    else if(p.height<hReq){r.push("Height gap: "+(hReq-p.height).toFixed(1)+" cm short ("+hReq+" cm is required).");hard=true;}
+    else r.push("Height is sufficient ("+p.height+" cm; "+hReq+" cm is required).");
+    if(p.gender==="M"){var cReq=p.category==="ST"?77:79;
+      if(!p.chest){r.push("Enter your chest measurement; at least "+cReq+" cm unexpanded is required.");near=true;}
+      else if(p.chest<cReq){r.push("Chest gap: "+(cReq-p.chest).toFixed(1)+" cm short ("+cReq+" cm is required).");near=true;}
+      else r.push("Chest is sufficient ("+p.chest+" cm; "+cReq+" cm is required).");
+    }else r.push("Civil Police posts are open to Female candidates; Special Security Force posts are Male only.");
+    r.push("Running target: "+(p.gender==="M"?"4.8 km in 25 minutes":"2.4 km in 14 minutes")+". Confirm physical standards in the official notification.");
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"erapprentice",gov:"central",name:"Railway Eastern Railway Act Apprentice 2026-27",vacancy:"3,304 training slots (training, not a permanent railway job)",edu:10,eduText:"10th with at least 50% marks plus an ITI certificate",
+  ageText:"15 years completed and under 24",lastDate:"21 Jan 2027, 6:00 PM",expires:"2027-01-21T18:00:00+05:30",
+  link:"https://www.rrcer.org/notice_board.html",linkText:"View the official notice board",physicalText:"Medical fitness as per notice; typing not required",
+  check:function(p,age){var r=[],hard=false,near=false;
+    if(p.education<10){r.push("Education gap: 10th pass plus ITI certificate is required.");hard=true;}
+    if(age<15){r.push("Age gap: "+age.toFixed(1)+" years; 15 years completed is required.");near=true;}
+    else if(age>=24){r.push("Age is "+age.toFixed(1)+" years; under 24 is required. Check official notification for the exact cut-off date and any relaxation.");hard=true;}
+    else r.push("Age appears within 15 to under 24; check official notification for the exact cut-off date.");
+    r.push("Check official notification: 10th percentage and ITI trade/certificate are not collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"bhel",gov:"central",name:"BHEL Engineer/Executive Trainee and Supervisor Trainee 2026",vacancy:"415 vacancies (200 Engineer/Executive Trainee; 215 Supervisor Trainee, tentative)",edu:15,eduText:"B.E./B.Tech, CA/CMA or PG in HR for Engineer/Executive Trainee; Diploma in Engineering, B.Com or BBA-type degree for Supervisor Trainee, with prescribed marks",
+  ageText:"Maximum 27 years as on 1 Nov 2026 (29 for Executive Trainee Finance/HR and some PG cases); SC/ST 5 years, OBC (NCL) 3 years relaxation",physicalText:"Medical fitness as per advertisement; typing not required",lastDate:"28 Dec 2026, 11:45 PM",expires:"2026-12-28T23:45:00+05:30",
+  link:"https://careers.bhel.in",linkText:"Apply on the official BHEL careers website",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2026-11-01T00:00:00"));var relax=p.category==="OBC"?3:(p.category==="SC"||p.category==="ST")?5:0;
+    if(p.education<12){r.push("Education gap: Diploma or Degree as per post is required.");hard=true;}
+    else r.push("Check official notification: exact degree/diploma branch and percentage of marks are not collected in this form.");
+    if(a>29+relax){r.push("Age is "+a.toFixed(1)+" years on 1 Nov 2026, above even the 29-year post limit for your category.");hard=true;}
+    else if(a>27+relax)r.push("Age is "+a.toFixed(1)+" years on 1 Nov 2026; only posts with 29-year limit may fit, check official notification.");
+    else r.push("Age is within the 27-year limit on 1 Nov 2026 for your category.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"mdl",gov:"central",name:"Mazagon Dock Shipbuilders Apprentice 2026-27",vacancy:"200 apprenticeship seats (110 Engineering Graduate, 60 General Stream Graduate, 30 Engineering Diploma); training, not a permanent job",edu:15,eduText:"Prescribed Engineering degree/diploma or B.Com/BBA/BCA/BSW/BEM, passed on or after 1 Apr 2022",
+  ageText:"18-27 years as on 1 Mar 2027; SC/ST 5 years, OBC (NCL) 3 years relaxation",physicalText:"Medical fitness as per notice; typing not required",lastDate:"6 Jan 2027",expires:"2027-01-06T23:59:59+05:30",
+  link:"https://mazagondock.in",linkText:"Apply on the official Mazagon Dock website",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2027-03-01T00:00:00"));var relax=p.category==="OBC"?3:(p.category==="SC"||p.category==="ST")?5:0;
+    if(p.education<12){r.push("Education gap: prescribed Diploma or Degree is required.");hard=true;}
+    else r.push("Check official notification: exact degree/diploma branch and pass-out year on or after 1 Apr 2022 are not collected in this form.");
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Mar 2027; at least 18 is required.");near=true;}
+    else if(a>27+relax){r.push("Age is "+a.toFixed(1)+" years on 1 Mar 2027, above the limit for your category.");hard=true;}
+    else r.push("Age is within the limit on 1 Mar 2027 for your category.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"nsc",gov:"central",name:"National Seeds Corporation Trainee and Management Trainee 2026",vacancy:"177 vacancies (Trainee Agriculture 87, Marketing 39, Accounts 11, Quality Control 4; Diploma Trainee 12; Management Trainee 14; Junior Officer I Official Language 10)",edu:15,eduText:"B.Sc. Agriculture, B.Com, Diploma in Agriculture/Mechanical Engineering, MBA/PG or Master's degree as per post, with prescribed marks",
+  ageText:"18-27 years as on 8 Jan 2027 (30 for Junior Officer I); SC/ST 5 years, OBC 3 years relaxation",physicalText:"No physical/typing test stated; computer-based test as per advertisement",lastDate:"8 Jan 2027",expires:"2027-01-08T23:59:59+05:30",
+  link:"https://www.indiaseeds.com",linkText:"Apply on the official National Seeds Corporation website",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2027-01-08T00:00:00"));var relax=p.category==="OBC"?3:(p.category==="SC"||p.category==="ST")?5:0;
+    if(p.education<12){r.push("Education gap: prescribed Diploma or Degree is required.");hard=true;}
+    else r.push("Check official notification: exact subject/degree and percentage of marks are not collected in this form.");
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 8 Jan 2027; at least 18 is required.");near=true;}
+    else if(a>30+relax){r.push("Age is "+a.toFixed(1)+" years on 8 Jan 2027, above even the 30-year post limit for your category.");hard=true;}
+    else if(a>27+relax)r.push("Age is "+a.toFixed(1)+" years on 8 Jan 2027; only Junior Officer I with 30-year limit may fit, check official notification.");
+    else r.push("Age is within the 27-year limit on 8 Jan 2027 for your category.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"rrcsports",gov:"central",name:"Eastern Railway Sports Quota 2026-27",vacancy:"60 vacancies (Level 4/5: 5; Level 2/3: 16; Level 1: 39)",edu:10,eduText:"Graduate for Level 4/5; 12th pass or 10th plus ITI/NAC/apprenticeship for Level 2/3; 10th pass or ITI/NAC for Level 1, plus recognised sports achievement on or after 1 Apr 2024",
+  ageText:"18-25 years as on 1 Jan 2027, no age relaxation",physicalText:"Field trial and sports achievement assessment; medical standards as per notification; typing not required",lastDate:"8 Jan 2027, 6:00 PM",expires:"2027-01-08T18:00:00+05:30",
+  link:"https://www.rrcer.org",linkText:"Apply on the official RRC Eastern Railway website",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2027-01-01T00:00:00"));
+    if(p.education<10){r.push("Education gap: at least 10th pass or ITI/NAC is required.");hard=true;}
+    else r.push("Education appears enough for Level 1; higher levels need 12th pass or Graduate as per post.");
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2027; at least 18 is required.");near=true;}
+    else if(a>25){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2027, above 25. No age relaxation is allowed.");hard=true;}
+    else r.push("Age is within 18-25 on 1 Jan 2027.");
+    r.push("Check official notification: recognised sports achievement on or after 1 Apr 2024 is compulsory and is not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}}
+,
+ {id:"bpscaedo",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC Assistant Education Development Officer 2026",vacancy:"935 vacancies",edu:15,eduText:"Graduate in any subject",
+  ageText:"Minimum 21 on 1 Aug 2026; maximum on 1 Aug 2025: 37 unreserved men, 40 unreserved women and BC/EBC, 42 SC/ST",lastDate:"31 Dec 2026 (fee by 30 Dec 2026)",expires:"2026-12-31T23:59:59+05:30",
+  link:"https://bpsconline.bihar.gov.in",linkText:"Apply on the official BPSC website",physicalText:"Written examination as per notification; no physical/typing test stated",
+  check:function(p,age){var r=[],hard=false,near=false;var aMin=ageYears(p.dob,new Date("2026-08-01T00:00:00"));var aMax=ageYears(p.dob,new Date("2025-08-01T00:00:00"));
+    var max=p.category==="SC"||p.category==="ST"?42:(p.category==="OBC"||p.gender==="F")?40:37;
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(aMin<21){r.push("Age gap: "+aMin.toFixed(1)+" years on 1 Aug 2026; at least 21 is required.");near=true;}
+    else if(aMax>max){r.push("Age is "+aMax.toFixed(1)+" years on 1 Aug 2025, above the "+max+"-year limit for your category/gender. Check official notification for PwBD or Bihar Government employee relaxation.");hard=true;}
+    else r.push("Age is within the stated limit for your category/gender.");
+    r.push("Check official notification: Bihar reservation/domicile certificate rules and certificate issue date are not collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"bpscagri",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC Agriculture Assistant Director and Assistant Controller 2026",vacancy:"147 vacancies",edu:15,eduText:"Graduate in the prescribed subject for the post",
+  ageText:"Minimum 21 on 1 Aug 2026; maximum 37 unreserved men, 40 unreserved women and BC/EBC, 42 SC/ST",lastDate:"12 Jan 2027 (fee by 11 Jan 2027)",expires:"2027-01-12T23:59:59+05:30",
+  link:"https://bpsconline.bihar.gov.in",linkText:"Apply on the official BPSC website",physicalText:"Examination as per notification; no physical/typing test stated",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2026-08-01T00:00:00"));
+    var max=p.category==="SC"||p.category==="ST"?42:(p.category==="OBC"||p.gender==="F")?40:37;
+    if(p.education<15){r.push("Education gap: Graduate in the prescribed subject is required.");hard=true;}
+    else r.push("Check official notification: your degree subject must match the post; subject is not collected in this form.");
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 Aug 2026; at least 21 is required.");near=true;}
+    else if(a>max){r.push("Age is "+a.toFixed(1)+" years on 1 Aug 2026, above the "+max+"-year limit for your category/gender. Check official notification for earlier qualifying date or relaxation.");hard=true;}
+    else r.push("Age is within the stated limit for your category/gender.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"ukconstable",gov:"state",state:"UK",stateName:"Uttarakhand",name:"UKSSSC Uniformed Constable and Other Posts 2026",vacancy:"1,684 vacancies (revised 16 Dec 2026)",edu:12,eduText:"12th pass",
+  ageText:"18-25 years on 1 July 2026 for Police Constable, PAC/IRB and Fireman; 18-28 years for Forest Guard and Special Tiger Guard; other posts up to 30 or 35 years",lastDate:"30 Dec 2026",expires:"2026-12-30T23:59:59+05:30",
+  link:"https://sssc.uk.gov.in",linkText:"Apply on the official UKSSSC website",physicalText:"Police height Male 165 cm, Female 152 cm (ST/hill relaxation); chest Male 78.8 cm unexpanded; physical test as per advertisement",
+  check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    if(p.education<12){r.push("Education gap: 12th pass is required.");hard=true;}
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 18 is required.");near=true;}
+    else if(a>35){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above even the 35-year post limit. Check official notification for category relaxation.");hard=true;}
+    else if(a>25)r.push("Age is "+a.toFixed(1)+" years on 1 July 2026; Police/Fireman posts close at 25, Forest Guard and Special Tiger Guard are open up to 28, and specified other posts may fit. Check official notification.");
+    else r.push("Age is within 18-25 on 1 July 2026 for the main constable posts.");
+    var hReq=(p.category==="ST"?{M:157.5,F:147}:{M:165,F:152})[p.gender];
+    if(!p.height){r.push("Enter your height; police posts require at least "+hReq+" cm for your category/gender, hill-area relaxation may apply.");near=true;}
+    else if(p.height<hReq){r.push("Height gap: "+(hReq-p.height).toFixed(1)+" cm short for police posts ("+hReq+" cm is required; hill-area relaxation may apply).");near=true;}
+    else r.push("Height is sufficient for police posts ("+p.height+" cm; "+hReq+" cm is required).");
+    if(p.gender==="M"){var cReq=p.category==="ST"?76.5:78.8;
+      if(!p.chest){r.push("Enter your chest measurement; police posts require at least "+cReq+" cm unexpanded.");near=true;}
+      else if(p.chest<cReq){r.push("Chest gap: "+(cReq-p.chest).toFixed(1)+" cm short ("+cReq+" cm is required).");near=true;}
+      else r.push("Chest is sufficient ("+p.chest+" cm; "+cReq+" cm is required).");}
+    r.push("Check official notification: Uttarakhand domicile/employment registration/schooling condition and post-wise physical standards are not fully collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"ukgraduate",gov:"state",state:"UK",stateName:"Uttarakhand",name:"UKSSSC Graduate Level Group C Posts 2026",vacancy:"293 vacancies",edu:15,eduText:"Graduate; some posts also need typing, computer certificate or prescribed subject",
+  ageText:"21-42 years on 1 July 2026; Patwari 21-28, Lekhpal 21-35",lastDate:"10 Jan 2027",expires:"2027-01-10T23:59:59+05:30",
+  link:"https://sssc.uk.gov.in",linkText:"Apply on the official UKSSSC website",physicalText:"Physical test for Patwari/Lekhpal; typing/computer requirement for specified posts",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    var relax=(p.state==="UK"&&(p.category==="SC"||p.category==="ST"))?5:0;
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 21 is required.");near=true;}
+    else if(a>42+relax){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above the 42-year limit for your category/state.");hard=true;}
+    else if(a>28)r.push("Age is "+a.toFixed(1)+" years on 1 July 2026; Patwari closes at 28 and Lekhpal at 35, other posts go to 42. Check post-wise age in the official notification.");
+    else r.push("Age is within 21-42 on 1 July 2026.");
+    r.push("Check official notification: Uttarakhand domicile/employment registration/schooling condition, subject, typing and computer certificate differ by post.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"ukdraftsman",gov:"state",state:"UK",stateName:"Uttarakhand",name:"UKSSSC Draftsman, Surveyor, Cartographer and Technical Posts 2026",vacancy:"186 vacancies (Advertisement No. 86/UKSSSC/2026)",edu:10,eduText:"Prescribed technical qualification for the post: Civil Engineering diploma, Draftsman/Surveyor/Cartographer diploma or ITI certificate as per advertisement",
+  ageText:"18-42 years on 1 July 2026 for most posts; 21-42 for some posts",lastDate:"7 Jan 2027",expires:"2027-01-07T23:59:59+05:30",
+  link:"https://sssc.uk.gov.in",linkText:"Apply on the official UKSSSC website",physicalText:"Written examination as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    if(p.education<10){r.push("Education gap: at least High School plus the prescribed technical diploma/certificate is required.");hard=true;}
+    else r.push("Check official notification: the exact diploma/ITI certificate for your post is compulsory and is not collected in this form.");
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 18 is required (21 for some posts).");}
+    else if(a>42){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above the 42-year limit. Check official notification for category relaxation.");hard=true;}
+    else r.push("Age is within 18-42 on 1 July 2026; some posts need minimum 21, check post-wise age.");
+    r.push("Check official notification: Uttarakhand domicile/employment registration/schooling condition and fee are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"wblda",gov:"state",state:"WB",stateName:"West Bengal",name:"WBPSC Livestock Development Assistant 2026",vacancy:"270 vacancies",edu:10,eduText:"Madhyamik (10th) plus one-year Prani Sampad Bikash Prashikshan certificate recognised by the Board of Veterinary Education, West Bengal",
+  ageText:"18-45 years on 1 Jan 2024; West Bengal SC/ST 5 years, OBC (NCL) 3 years relaxation",lastDate:"27 Dec 2026, 3:00 PM",expires:"2026-12-27T15:00:00+05:30",
+  link:"https://psc.wb.gov.in",linkText:"Apply on the official WBPSC website",physicalText:"Physically fit, capable of hard work and cycling; Bengali or Nepali knowledge as per notification",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2024-01-01T00:00:00"));
+    var relax=p.state==="WB"?(p.category==="SC"||p.category==="ST"?5:p.category==="OBC"?3:0):0;
+    if(p.education<10){r.push("Education gap: Madhyamik (10th) plus the prescribed one-year certificate is required.");hard=true;}
+    else r.push("Check official notification: the one-year Prani Sampad Bikash Prashikshan certificate is compulsory and is not collected in this form.");
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2024; at least 18 is required.");near=true;}
+    else if(a>45+relax){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2024, above the limit for your category/state.");hard=true;}
+    else r.push("Age is within the limit on 1 Jan 2024 for your category/state.");
+    r.push("Check official notification: Bengali/Nepali knowledge, cycling and West Bengal certificate rules.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"wbvet",gov:"state",state:"WB",stateName:"West Bengal",name:"WBPSC Veterinary Officer and Related Posts 2026",vacancy:"237 vacancies",edu:15,eduText:"B.V.Sc & A.H. or B.V.Sc degree and registration with the West Bengal Veterinary Council",
+  ageText:"Check official notification",lastDate:"29 Dec 2026, 3:00 PM",expires:"2026-12-29T15:00:00+05:30",
+  link:"https://psc.wb.gov.in",linkText:"Apply on the official WBPSC website",physicalText:"Selection process as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<15){r.push("Education gap: B.V.Sc & A.H. or B.V.Sc degree is required.");hard=true;}
+    else r.push("Check official notification: veterinary degree, West Bengal Veterinary Council registration and age limit are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"tncts",gov:"state",state:"TN",stateName:"Tamil Nadu",name:"TNPSC Combined Technical Services Examination 2026",vacancy:"1,166 vacancies (tentative)",edu:15,eduText:"Prescribed degree for the post; adequate knowledge of Tamil required",
+  ageText:"Minimum 21 on 1 July 2026; below 35 for Others, category concessions as per notification",lastDate:"6 Jan 2027, 11:59 PM",expires:"2027-01-06T23:59:59+05:30",
+  link:"https://tnpscexams.in",linkText:"Apply on the official TNPSC examination portal",physicalText:"Written examination, certificate verification and counselling as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: prescribed degree for the post is required.");hard=true;}
+    else r.push("Check official notification: degree branch/subject and Tamil knowledge must match the post; they are not collected in this form.");
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 21 is required.");near=true;}
+    else if(a>=60){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026; candidates must not have completed 60 years.");hard=true;}
+    else if(a>=35&&p.category==="GEN"){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026; Others category must be below 35. Check official notification for concessions.");hard=true;}
+    else r.push("Age appears within the stated rule for your category; check post-wise age in the official notification.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"ramgarhpeon",gov:"state",state:"JH",stateName:"Jharkhand",name:"Civil Court Ramgarh Peon/Orderly and Sweeper 2026",vacancy:"13 vacancies (Peon/Orderly 12; Sweeper 1 for SC), permanent Group-D, Pay Level-1 Rs 18,000-56,900",edu:10,eduText:"10th pass; Sweeper also needs 2 years of work experience",
+  ageText:"Minimum 18 on 14 Dec 2026; maximum 35 General, 37 BC/EBC, 38 women, 40 SC/ST",lastDate:"13 Jan 2027, 5:00 PM (application must reach)",expires:"2027-01-13T17:00:00+05:30",
+  link:"https://ramgarh.dcourts.gov.in/",linkText:"Open the official Civil Court Ramgarh website for notification and form",physicalText:"Offline handwritten application; screening test and interview as per notification; typing not required",
+  customSteps:[["Download the official notification and form","Open the official Civil Court Ramgarh website, download Advertisement No. 01/2026 and the prescribed application/admit-card formats. Read post, category, age, documents and envelope instructions carefully."],["Confirm eligibility","Peon/Orderly needs 10th pass. Sweeper needs 10th pass plus 2 years of work experience and the single Sweeper post is for SC. Age is counted on 14 Dec 2026."],["Write the form by hand","Fill the prescribed format by hand in Hindi/Devanagari as instructed. Write name, date of birth, category, address, mobile number and post name exactly as in your documents. Apply for one post only if the notification says so."],["Attach documents and photos","Attach self-attested copies asked in the notification, such as 10th certificate/marksheet, age proof, category certificate if applicable, experience certificate for Sweeper, and passport-size photographs in the stated number."],["Prepare the stamped envelope","Include the self-addressed stamped envelope asked in the notification for the admit card. Write Advertisement No. 01/2026, post name and category clearly on the outer envelope."],["Submit offline before the deadline","Submit by hand on working days or send by Registered Post/Speed Post to the Judge-in-Charge, Civil Court, Chhatarmandu, Ramgarh, Jharkhand 825101. It must reach by 13 Jan 2027, 5:00 PM; late applications are not accepted."],["Keep proof and wait for admit card","Keep postal receipt/photocopy of the full application. Admit card comes by post in your self-addressed envelope as per notification; appear in screening test and interview with original documents."]],
+  check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-12-14T00:00:00"));var maxAge=p.category==="SC"||p.category==="ST"?40:p.gender==="F"?38:p.category==="OBC"?37:35;
+    if(p.education<10){r.push("Education gap: 10th pass is required.");hard=true;}
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 14 Dec 2026; at least 18 is required.");near=true;}
+    else if(a>maxAge){r.push("Age is "+a.toFixed(1)+" years on 14 Dec 2026; maximum for your category/gender appears to be "+maxAge+". Check official notification.");hard=true;}
+    else r.push("Age and education appear within the stated rule for Peon/Orderly.");
+    r.push("Check official notification: Sweeper needs 2 years of experience and is SC only; handwritten offline form and documents must reach by 13 Jan 2027, 5:00 PM.");near=true;
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"ranchiapprentice",gov:"state",state:"JH",stateName:"Jharkhand",name:"Ranchi University Graduate Apprenticeship Training 2026",vacancy:"123 apprenticeship seats, one-year training, stipend Rs 13,650 per month; not a permanent job",edu:15,eduText:"Graduate from a recognised university/college of Jharkhand, passed in 2021-2025, with degree required for the chosen section",
+  ageText:"Check official notification",lastDate:"5 Jan 2027",expires:"2027-01-05T23:59:59+05:30",
+  link:"https://dhteapprenticeship.jharkhand.gov.in",linkText:"Apply on the official Jharkhand apprenticeship portal",physicalText:"No physical/typing test stated; NATS registration first, then Jharkhand portal application",
+  customSteps:[["Read the Ranchi University notice","Open Ranchi University notifications and read Memo No. RU/R/8345/26 dated 21 Dec 2026. Confirm section, degree required, passing year 2021-2025 and Jharkhand university/college condition."],["Register on NATS","Register on the National Apprenticeship Training Scheme portal and save your NATS ID, login details and profile information."],["Apply on Jharkhand portal","Open the DHTE Jharkhand apprenticeship portal between 22 Dec 2026 and 5 Jan 2027, log in/register as instructed, enter NATS ID and apply for Ranchi University Graduate Apprenticeship Training."],["Fill marks and documents","Enter graduation marks/percentage correctly and upload documents asked on the portal. Degree subject/section must match the seat you choose."],["Submit and save proof","Preview, submit before 5 Jan 2027 and save/print the application proof. This is one-year apprenticeship training and does not guarantee regular appointment."]],
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    else r.push("Graduate education matches the basic requirement.");
+    if(p.state!=="JH")r.push("Check official notification: graduation must be from a recognised university/college of Jharkhand and passing year must be 2021-2025; domicile alone is not the stated test.");
+    else r.push("Check official notification: your graduation must be from Jharkhand and passed in 2021-2025, with the degree required for the chosen section.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"eastsinguacct",gov:"state",state:"JH",stateName:"Jharkhand",name:"East Singhbhum Accountant-cum-Computer Operator 2026",vacancy:"2 vacancies (District Level 1; Block Level 1), contract under PMAY-Gramin",edu:12,eduText:"Intermediate in Commerce plus DCA, Hindi and English typing, and work experience",
+  ageText:"18-30 years as on 1 Jan 2026",lastDate:"31 Dec 2026",expires:"2026-12-31T23:59:59+05:30",
+  link:"http://applyrdd.jharkhand.gov.in",linkText:"Apply on the official Jharkhand Rural Development portal",physicalText:"Hindi and English typing skill mandatory; selection as per official notice",
+  check:function(p,age){var r=[],hard=false,near=true;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));
+    if(p.education<12){r.push("Education gap: Intermediate in Commerce is required.");hard=true;}
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2026; at least 18 is required.");near=true;}
+    else if(a>30){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026; maximum 30 is stated. Check official notification.");hard=true;}
+    else r.push("Age appears within 18-30 years on 1 Jan 2026.");
+    r.push("Check official notification: Commerce subject, DCA diploma, Hindi/English typing and experience (1 year District Level, 6 months Block Level) are not fully collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"upscalc",gov:"central",name:"UPSC Assistant Legislative Counsel 2026 (Advt. 15/2026)",vacancy:"8 vacancies (UR 4, EWS 1, OBC 2, SC 1)",edu:15,eduText:"Law qualification and experience as per Advertisement No. 15/2026: check official notification",
+  ageText:"Maximum 40 years as on 1 Jan 2027 (43 OBC, 45 SC)",physicalText:"No physical/typing test; selection as per notification",lastDate:"1 Jan 2027, 6:00 PM",expires:"2027-01-01T18:00:00+05:30",
+  link:"https://upsconline.nic.in",linkText:"Apply on the official UPSC Online website",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-01T00:00:00"));var max=p.category==="OBC"?43:p.category==="SC"?45:40;
+    if(p.education<15){r.push("Education gap: Graduate-level law qualification is required; check official notification.");hard=true;}
+    else r.push("Check official notification: exact law qualification and experience are not collected in this form.");
+    if(a>max){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2027, above the "+max+"-year limit for your category.");hard=true;}
+    else r.push("Age is within the "+max+"-year limit on 1 Jan 2027 for your category.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"barcoces",gov:"central",name:"BARC OCES / DGFS 2027 Scientific Officer Training",vacancy:"Vacancies: check official notification (number not stated in the advertisement)",edu:15,eduText:"B.E./B.Tech/B.Sc. (Engineering)/5-year integrated M.Tech or M.Sc. in a listed subject with at least 60% marks",
+  ageText:"18-26 years General on 1 Aug 2027; up to 29 OBC (NCL), up to 31 SC/ST",physicalText:"Medical fitness as per notification; screening by online examination or GATE, then interview",lastDate:"12 Jan 2027",expires:"2027-01-12T23:59:59+05:30",
+  link:"https://www.barcocesexam.in",linkText:"Apply on the official BARC OCES website",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-08-01T00:00:00"));var max=p.category==="OBC"?29:(p.category==="SC"||p.category==="ST")?31:26;
+    if(!(p.eduType==="btech"||p.education>=17)){r.push("Education gap: B.E./B.Tech or M.Sc. in a listed subject is required.");hard=true;} else r.push("Education level matches; branch/subject and 60% marks: check official notification.");
+    r.push("Check official notification: your exact degree name, subject and 60% marks are not collected in this form.");
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Aug 2027; at least 18 is required.");}
+    else if(a>max){r.push("Age is "+a.toFixed(1)+" years on 1 Aug 2027, above the "+max+"-year limit for your category.");hard=true;}
+    else r.push("Age is within the "+max+"-year limit on 1 Aug 2027 for your category.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"upasi",gov:"state",state:"UP",stateName:"Uttar Pradesh",name:"UP Police SI (Confidential) and ASI Clerk/Accounts 2026",vacancy:"151 vacancies (SI Confidential 29; ASI Clerk 104; ASI Accounts 18)",edu:15,eduText:"Graduate; ASI Accounts needs Commerce degree, postgraduate diploma in accountancy or recognised equivalent; NIELIT O Level or equivalent",
+  ageText:"Check official notification",physicalText:"Typing compulsory: SI Confidential Hindi 25 wpm, English 30 wpm, Hindi shorthand 80 wpm; ASI Clerk Hindi 25 wpm, English 30 wpm; ASI Accounts Hindi 15 wpm",lastDate:"17 Jan 2027",expires:"2027-01-17T23:59:59+05:30",
+  link:"https://uppbpb.gov.in/Home/Notice",linkText:"Apply on the official UP Police Recruitment Board website",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    else r.push("Graduate education matches the basic requirement; ASI Accounts subject and O Level certificate: check official notification.");
+    r.push("Check official notification: age limit, typing layout and shorthand requirement are not fully collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"uksi",gov:"state",state:"UK",stateName:"Uttarakhand",name:"UKSSSC Police Sub-Inspector and Other Uniformed Posts 2026",vacancy:"200 vacancies (SI Civil Police 93; SI Intelligence 19; Platoon Commander 81; Fire Station Second Officer 5; Sub Excise Inspector 2)",edu:15,eduText:"Graduate (B.Sc. for Fire Station Second Officer; Intermediate for Sub Excise Inspector)",
+  ageText:"21-35 years for SI Civil Police; other posts check official notification",physicalText:"Physical measurement and efficiency test as per advertisement; typing not required",lastDate:"31 Dec 2026",expires:"2026-12-31T23:59:59+05:30",
+  link:"https://sssc.uk.gov.in",linkText:"Apply on the official UKSSSC website",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<12){r.push("Education gap: at least Intermediate is required, Graduate for most posts.");hard=true;}
+    else if(p.education<15)r.push("Only Sub Excise Inspector (2 posts) accepts Intermediate; other posts need Graduate. Check official notification.");
+    else r.push("Graduate education matches most posts; B.Sc. is needed for Fire Station Second Officer.");
+    r.push("Check official notification: age cut-off, Uttarakhand domicile condition and physical standards are not fully collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"wbaudit",gov:"state",state:"WB",stateName:"West Bengal",name:"WBPSC West Bengal Audit and Accounts Service 2023",vacancy:"20 vacancies",edu:15,eduText:"Commerce Graduate, CA/CMA member or MBA in Finance as per notification",
+  ageText:"Up to 41 years as on 1 Jan 2023; check official notification for relaxation",physicalText:"Written examination as per notification; typing not required",lastDate:"22 Dec 2026, 3:00 PM",expires:"2026-12-22T15:00:00+05:30",
+  link:"https://psc.wb.gov.in",linkText:"Apply on the official WBPSC website",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2023-01-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: Commerce Graduate or prescribed finance qualification is required.");hard=true;}
+    else r.push("Check official notification: your degree subject must match; subject is not collected in this form.");
+    if(a>41)r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2023, above 41; check official notification for category relaxation.");
+    else r.push("Age is within 41 years on 1 Jan 2023.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"wbpharm",gov:"state",state:"WB",stateName:"West Bengal",name:"WBPSC Veterinary Pharmacist 2026",vacancy:"100 vacancies",edu:12,eduText:"Higher Secondary with Physics, Chemistry and Biology/Mathematics (45% together; 40% reserved) plus 2-year Diploma in Veterinary Pharmacy",
+  ageText:"18-44 years on 1 Jan 2026; West Bengal SC/ST 5 years, OBC (NCL) 3 years relaxation",physicalText:"Bengali or Nepali spoken and written knowledge as per notification; typing not required",lastDate:"28 Dec 2026, 3:00 PM",expires:"2026-12-28T15:00:00+05:30",
+  link:"https://psc.wb.gov.in",linkText:"Apply on the official WBPSC website",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));var relax=p.state==="WB"?(p.category==="SC"||p.category==="ST"?5:p.category==="OBC"?3:0):0;
+    if(p.education<12){r.push("Education gap: Higher Secondary with science subjects plus Veterinary Pharmacy diploma is required.");hard=true;}
+    else r.push("Check official notification: science subjects, percentage and 2-year Veterinary Pharmacy diploma are not collected in this form.");
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2026; at least 18 is required.");}
+    else if(a>44+relax){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, above the limit for your category/state.");hard=true;}
+    else r.push("Age is within the limit on 1 Jan 2026 for your category/state.");
+    return{status:hard?"no":"near",reasons:r};}}
+,
+ {id:"bpscassoc",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC Associate Professor (Physics, Chemistry, Mathematics) 2026",vacancy:"12 vacancies (Physics 5, Chemistry 4, Mathematics 3), Advt. 23/2026 to 25/2026",edu:19,eduText:"Ph.D. in the subject, First Class or equivalent at Bachelor's/Master's level, 6 research publications and 8 years experience",
+  ageText:"Check official notification",lastDate:"22 Jan 2027 (fee by 21 Jan 2027)",expires:"2027-01-22T23:59:59+05:30",
+  link:"https://bpsconline.bihar.gov.in",linkText:"Apply on the official BPSC website",physicalText:"Selection as per notification; no physical/typing test stated",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<19){r.push("Education gap: Ph.D. in Physics, Chemistry or Mathematics is required.");hard=true;} else r.push("PhD level matches; subject, publications and 8 years experience: check official notification.");
+    r.push("Check official notification: Ph.D. subject, publications, 8 years experience and age limit are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"howrahayush",gov:"state",state:"WB",stateName:"West Bengal",name:"DHFWS Howrah AYUSH Doctor and Multipurpose Worker 2026",vacancy:"10 contractual vacancies (AYUSH Doctor Homoeopathy 3; Ayurveda 2; Multipurpose Worker 5)",edu:15,eduText:"BHMS/BAMS with West Bengal council registration for AYUSH Doctor; Graduate plus 1-year computer diploma for Multipurpose Worker",
+  ageText:"21-50 years for AYUSH Doctor and 21-40 years for Multipurpose Worker as on 1 Jan 2026",lastDate:"6 Jan 2027, 11:59 PM (registration by 5 Jan 2027)",expires:"2027-01-06T23:59:59+05:30",
+  link:"https://www.wbhealth.gov.in",linkText:"Apply on the official West Bengal Health website",physicalText:"Selection on academic marks and experience as per notice; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: BHMS/BAMS degree or Graduate plus computer diploma is required.");hard=true;}
+    else r.push("Check official notification: exact degree, council registration, computer diploma, West Bengal permanent residence and Bengali knowledge are not collected in this form.");
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2026; at least 21 is required.");}
+    else if(a>50){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, above 50. Check official notification for relaxation.");hard=true;}
+    else if(a>40)r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026; only AYUSH Doctor posts go to 50, Multipurpose Worker closes at 40.");
+    else r.push("Age is within the stated limit on 1 Jan 2026.");
+    return{status:hard?"no":"near",reasons:r};}},
+
+ {id:"navybtech",gov:"central",name:"Indian Navy 10+2 (B.Tech) Cadet Entry July 2027",vacancy:"60 vacancies (tentative; Mechanical Engineering 30, Electronics and Communication Engineering 30)",edu:12,eduText:"12th pass with at least 70% aggregate in Physics, Chemistry and Mathematics, at least 50% in English in Class 10 or 12, and JEE (Main) 2026 B.E./B.Tech appearance compulsory",
+  ageText:"Unmarried male and female candidates born between 2 January 2008 and 1 July 2010 (both dates inclusive)",lastDate:"11 Jan 2027",expires:"2027-01-11T23:59:59+05:30",
+  link:"https://www.joinindiannavy.gov.in/",linkText:"Apply on the official Indian Navy website",physicalText:"Shortlisting on JEE (Main) 2026 CRL rank, then SSB interview and medical examination as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;var dob=new Date(p.dob+"T00:00:00");
+    if(p.education<12){r.push("Education gap: 12th pass is required.");hard=true;}
+    if(dob<new Date("2008-01-02T00:00:00")||dob>new Date("2010-07-01T00:00:00")){r.push("Date of birth is outside 2 January 2008 to 1 July 2010.");hard=true;}
+    else r.push("Date of birth is within the stated range.");
+    r.push("Check official notification: 70% PCM aggregate, 50% English, JEE (Main) 2026 CRL rank, unmarried status and medical standards are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"hpallied",gov:"state",state:"HP",stateName:"Himachal Pradesh",name:"HPPSC Subordinate Allied Services (Group-C) Examination 2026",vacancy:"52 vacancies (Assistant State Taxes and Excise Officer 42; Election Kanungo 10), Advt. 71/12-2026",edu:15,eduText:"Bachelor's degree from a recognised university; matriculation and 10+2 from Himachal Pradesh unless Bonafide Himachali",
+  ageText:"18-45 years as on 1 Jan 2026, with relaxation for specified Himachal Pradesh categories",lastDate:"18 Jan 2027, 11:59 PM (application and fee Rs 600)",expires:"2027-01-18T23:59:59+05:30",
+  link:"https://hppsc.hp.gov.in/",linkText:"Apply on the official HPPSC website",physicalText:"Preliminary and Main written examination and document verification as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: Bachelor's degree is required.");hard=true;}
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2026; at least 18 is required.");}
+    else if(a>45){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, above 45. Check official notification for category relaxation.");hard=true;}
+    else r.push("Age is within 18-45 on 1 Jan 2026.");
+    r.push("Check official notification: Himachal Pradesh matriculation/10+2 or Bonafide Himachali condition and category relaxation are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"lssssbgrad",gov:"state",state:"LA",stateName:"Ladakh (UT)",name:"LSSSSB Graduate and Above Level Posts 2026",vacancy:"300 vacancies across 40 post codes (LSB2601 to LSB2640), Advt. LSSSSB/2026/01; post-wise break-up in Appendix-W and X",edu:15,eduText:"Graduate or above in the subject prescribed for the post code; UT of Ladakh domicile certificate compulsory",
+  ageText:"18-40 years as on 1 Jan 2026, with relaxation for specified categories",lastDate:"22 Jan 2027, 6:00 PM (fee Rs 200 per post category by 23 Jan 2027, 6:00 PM)",expires:"2027-01-22T18:00:00+05:30",
+  link:"https://lssssb.ladakh.gov.in/",linkText:"Apply on the official LSSSSB website",physicalText:"Tablet-Based Test as per notification; typing only where prescribed for the post code",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: Graduate or above is required.");hard=true;}
+    if(p.state!=="LA"){r.push("Domicile gap: only UT of Ladakh domicile certificate holders can apply.");hard=true;}
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2026; at least 18 is required.");}
+    else if(a>40){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, above 40. Check official notification for category relaxation.");hard=true;}
+    else r.push("Age is within 18-40 on 1 Jan 2026.");
+    r.push("Check official notification: subject qualification for your post code and domicile certificate format are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"howrahnhm",gov:"state",state:"WB",stateName:"West Bengal",name:"DHFWS Howrah NHM Public Health Manager, Medical Officer AYUSH and Pharmacist 2026",vacancy:"28 contractual vacancies (Pharmacist RBSK 24; Public Health Manager NUHM 3; Medical Officer AYUSH RBSK 1), Notice DHFWS/HOW/2660",edu:12,eduText:"2-year D.Pharm with West Bengal Pharmacy Council registration for Pharmacist; Public Health Manager and Medical Officer AYUSH qualification as per notice; permanent West Bengal resident and Bengali knowledge required",
+  ageText:"Check official notification (Pharmacist 18-40 years as on 1 Jan 2026)",lastDate:"6 Jan 2027, 11:59 PM (registration by 5 Jan 2027)",expires:"2027-01-06T23:59:59+05:30",
+  link:"https://hr.wbhealth.gov.in/",linkText:"Apply on the official West Bengal Health portal",physicalText:"Selection on academic marks and experience as per notice; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<12){r.push("Education gap: D.Pharm or the prescribed degree for the post is required.");hard=true;}
+    else r.push("Check official notification: exact degree/diploma, council registration, West Bengal permanent residence, Bengali knowledge and age limit for your post are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"howrahnacp",gov:"state",state:"WB",stateName:"West Bengal",name:"DHFWS Howrah NACP Medical Officer, Counsellor, Pharmacist, Data Manager and Laboratory Technician 2026",vacancy:"8 contractual vacancies (Medical Officer ART 2; Counsellor ART 2; Data Manager ART 2; Pharmacist ART 1; Laboratory Technician ICTC 1), Notice DHFWS/HOW/2658",edu:12,eduText:"MBBS for Medical Officer; Graduate/Post-graduate in prescribed subject for Counsellor; Degree/Diploma in Pharmacy for Pharmacist; Graduate plus computer diploma/O Level for Data Manager; BMLT/DMLT for Laboratory Technician",
+  ageText:"Check official notification",lastDate:"6 Jan 2027, 11:59 PM (registration by 5 Jan 2027)",expires:"2027-01-06T23:59:59+05:30",
+  link:"https://hr.wbhealth.gov.in/",linkText:"Apply on the official West Bengal Health portal",physicalText:"Selection as per notice; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<12){r.push("Education gap: prescribed degree/diploma for the post is required.");hard=true;}
+    else r.push("Check official notification: exact degree, council registration, experience and age limit for your post are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"tgpsctech",gov:"state",state:"TG",stateName:"Telangana",name:"TGPSC Technical Assistant, Surveyor, Tracer and Other Technical Posts 2026",vacancy:"235 vacancies across 16 post codes, Notification No. 08/G/MS/2026; applications open 23 Dec 2026",edu:10,eduText:"ITI Trade Certificate in Draughtsman (Civil) for most posts; Diploma in Civil Engineering for Assistant Architectural Draughtsman; ITI Surveyor/Draughtsman with experience for Surveyor/Sub-Overseer; ITI Motor/Diesel Mechanism for Assistant Driller",
+  ageText:"18-44 years as on 1 July 2026",lastDate:"20 Jan 2027, 5:00 PM (applications open 23 Dec 2026)",expires:"2027-01-20T17:00:00+05:30",
+  link:"https://www.tgpsc.gov.in",linkText:"Apply on the official TGPSC website",physicalText:"Objective-type examination (OMR or computer-based) tentatively April 2027; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    if(p.education<10){r.push("Education gap: ITI trade certificate or diploma for the post code is required.");hard=true;}
+    else r.push("Check official notification: ITI trade/diploma and experience for your post code are not collected in this form. Applications open on 23 Dec 2026.");
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 18 is required.");}
+    else if(a>44){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above 44. Check official notification for relaxation.");hard=true;}
+    else r.push("Age is within 18-44 on 1 July 2026.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"rrcnrsports",gov:"central",name:"Northern Railway Sports Quota 2026-27",vacancy:"21 vacancies in Pay Levels 2 to 5, Employment Notice No. RRC/NR-04/2026-27/Sports Quota",edu:12,eduText:"12th pass or Graduate as prescribed for the pay level, with recognised sports achievement between 1 Apr 2024 and 25 Nov 2026",
+  ageText:"18-25 years, no age relaxation",lastDate:"30 Dec 2026, 11:59 PM",expires:"2026-12-30T23:59:59+05:30",
+  link:"https://www.rrcnr.org/",linkText:"Apply on the official RRC Northern Railway website",physicalText:"Sports trial (expected February 2027), document verification and medical examination as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<12){r.push("Education gap: 12th pass or Graduate for the pay level is required.");hard=true;}
+    if(age<18){r.push("Age gap: "+age.toFixed(1)+" years; at least 18 is required.");}
+    else if(age>25){r.push("Age is "+age.toFixed(1)+" years, above 25. No age relaxation is stated.");hard=true;}
+    else r.push("Age appears within 18-25; check official notification for the exact cut-off date.");
+    r.push("Check official notification: sports achievement, game/event and pay-level qualification are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"rrcsecrsports",gov:"central",name:"South East Central Railway Sports Quota 2026-27",vacancy:"46 vacancies (21 Group C; 25 erstwhile Group D), Employment Notice No. RRC/SECR/02/2026",edu:10,eduText:"10th pass, 12th pass, ITI or Graduate as prescribed for the pay level, with the prescribed sports achievement",
+  ageText:"18-25 years as on 1 Jan 2027",lastDate:"18 Jan 2027, 11:59 PM",expires:"2027-01-18T23:59:59+05:30",
+  link:"https://secr.indianrailways.gov.in/",linkText:"Apply on the official South East Central Railway website",physicalText:"Sports trial, document verification and medical examination as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-01T00:00:00"));
+    if(p.education<10){r.push("Education gap: at least 10th pass for the pay level is required.");hard=true;}
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2027; at least 18 is required.");}
+    else if(a>25){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2027, above 25. Check official notification for any relaxation.");hard=true;}
+    else r.push("Age is within 18-25 on 1 Jan 2027.");
+    r.push("Check official notification: sports achievement, discipline and pay-level qualification are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"nitjfaculty",gov:"central",name:"NIT Jalandhar Faculty Recruitment 2026",vacancy:"86 regular faculty vacancies (Assistant Professor Grade-II 43; Assistant Professor 17; Associate Professor 17; Professor 9), Advt. Nos. 54/2026 to 90/2026",edu:19,eduText:"Ph.D. with first class in the preceding degrees, with experience as prescribed for the post level",
+  ageText:"Check official notification",lastDate:"22 Jan 2027, 11:59 PM (fee Rs 2,000 General/OBC; Rs 1,000 SC/ST/EWS/PwD/women)",expires:"2027-01-22T23:59:59+05:30",
+  link:"https://www.nitj.ac.in/",linkText:"Apply on the official NIT Jalandhar website",physicalText:"Presentation/interview and document verification as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<19){r.push("Education gap: Ph.D. is required for faculty posts.");hard=true;} else r.push("PhD level matches; discipline, first-class record and experience for the post level: check official notification.");
+    r.push("Check official notification: Ph.D., first-class requirement, experience, department specialisation and age limit are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"bpscageqd",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC Assistant Government Examiner of Questioned Documents 2026",vacancy:"6 vacancies, Advertisement No. 22/2026",edu:17,eduText:"Master's degree in Chemistry, Physics, Mathematics or Forensic Science, or equivalent",
+  ageText:"Minimum 21 on 1 Aug 2026; maximum 37 unreserved men, 40 unreserved women and BC/EBC, 42 SC/ST",lastDate:"14 Jan 2027 (fee by 13 Jan 2027)",expires:"2027-01-14T23:59:59+05:30",
+  link:"https://bpsconline.bihar.gov.in",linkText:"Apply on the official BPSC website",physicalText:"Selection on academic marks and interview as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-08-01T00:00:00"));var max=(p.category==="SC"||p.category==="ST")?42:(p.category==="OBC"||p.gender==="F")?40:37;
+    if(p.education<17){r.push("Education gap: Master's degree in the prescribed subject is required.");hard=true;} else r.push("Master level matches; subject must be Chemistry, Physics, Mathematics or Forensic Science: check official notification.");
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 Aug 2026; at least 21 is required.");}
+    else if(a>max){r.push("Age is "+a.toFixed(1)+" years on 1 Aug 2026, above "+max+" for your category. Check official notification for the special age clause.");hard=true;}
+    else r.push("Age is within the limit on 1 Aug 2026.");
+    r.push("Check official notification: Master's subject/equivalent route is not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"hprcacoach",gov:"state",state:"HP",stateName:"Himachal Pradesh",name:"HPRCA Junior Coach (Job Trainee) 2026",vacancy:"14 vacancies, Advertisement No. 19/2026; Job Trainee, Rs 23,000 per month",edu:15,eduText:"Bachelor's degree plus one-year SAI coaching diploma in the concerned game (Strength Conditioning and Fitness diploma for Gym Fitness); matriculation and 10+2 from Himachal Pradesh unless Bonafide Himachali",
+  ageText:"18-45 years as on 1 Jan 2026, with relaxation as per advertisement",lastDate:"18 Jan 2027, 11:59 PM (fee Rs 800)",expires:"2027-01-18T23:59:59+05:30",
+  link:"https://hprca.hp.gov.in",linkText:"Apply on the official HPRCA website",physicalText:"Computer-based/written screening test and document verification as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: Bachelor's degree plus coaching diploma is required.");hard=true;}
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2026; at least 18 is required.");}
+    else if(a>45){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, above 45. Check official notification for category relaxation.");hard=true;}
+    else r.push("Age is within 18-45 on 1 Jan 2026.");
+    r.push("Check official notification: SAI coaching diploma, game and Himachal Pradesh schooling/Bonafide Himachali condition are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"apscaao",gov:"state",state:"AS",stateName:"Assam",name:"APSC Assistant Accounts Officer in APGCL 2026",vacancy:"12 vacancies, Advertisement No. 14/2026",edu:15,eduText:"B.Com with at least 55% marks, or B.Sc./B.A. with at least 55% marks and Mathematics or Statistics, plus computer application diploma of at least 3 months; permanent resident of Assam required",
+  ageText:"21-38 years as on 1 Jan 2026 (41 OBC/MOBC, 43 SC/ST)",lastDate:"20 Jan 2027 (fee by 22 Jan 2027)",expires:"2027-01-20T23:59:59+05:30",
+  link:"https://apscrecruitment.in",linkText:"Apply on the official APSC recruitment portal",physicalText:"Selection procedure to be notified by APSC as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));var max=(p.category==="SC"||p.category==="ST")?43:(p.category==="OBC"?41:38);
+    if(p.education<15){r.push("Education gap: Bachelor's degree with the prescribed marks/subject is required.");hard=true;}
+    if(p.state!=="AS"){r.push("Domicile gap: permanent resident of Assam is required.");hard=true;}
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2026; at least 21 is required.");}
+    else if(a>max){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, above "+max+" for your category.");hard=true;}
+    else r.push("Age is within the limit on 1 Jan 2026.");
+    r.push("Check official notification: degree marks/subject and computer diploma are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"npcta",gov:"central",name:"National Productivity Council Technical Assistant 2026",vacancy:"15 vacancies (Technical Assistant (Accounts) 10; Technical Assistant 5), Group B Pay Level-6, Advertisement No. NPC/TA/1/2026",edu:15,eduText:"Degree in Commerce for Technical Assistant (Accounts); degree in Arts, Science, Commerce or Management for Technical Assistant",
+  ageText:"Maximum 30 years as on 28 Dec 2026, relaxation as per advertisement",lastDate:"28 Dec 2026, 5:00 PM",expires:"2026-12-28T17:00:00+05:30",
+  link:"https://npcrecruitments.in",linkText:"Apply on the official NPC recruitment portal",physicalText:"Written examination (Phase-I tentatively 24 Jan 2027) and descriptive paper as per advertisement; typing not required. Fee: check official notification",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-28T00:00:00"));
+    if(p.education<15){r.push("Education gap: a Bachelor's degree in the prescribed stream is required.");hard=true;}
+    if(a>30){r.push("Age is "+a.toFixed(1)+" years on 28 Dec 2026, above 30; check relaxation in the advertisement.");}
+    else r.push("Age is within 30 years on 28 Dec 2026.");
+    r.push("Check the official advertisement for subject, experience and fee conditions.");
+    return{status:hard?"no":(r.length>1?"near":"yes"),reasons:r};}},
+ {id:"uptet",gov:"state",state:"UP",stateName:"Uttar Pradesh",name:"UPTET Uttar Pradesh Teacher Eligibility Test 2026",vacancy:"Eligibility test, Paper I (Classes 1-5) and Paper II (Classes 6-8), Advertisement No. 10/2026; not a vacancy",edu:15,eduText:"Teacher-training qualification as prescribed for the chosen paper; check official notification. One Time Registration (OTR) compulsory",
+  ageText:"Check official notification",lastDate:"23 Dec 2026 (form and fee; correction till 27 Dec 2026)",expires:"2026-12-23T23:59:59+05:30",
+  link:"https://upessc.up.gov.in",linkText:"Apply on the official UPESSC website",physicalText:"Written eligibility test on 26-27 Feb 2027; no physical or typing test",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<15){r.push("Education gap: graduation with the prescribed teacher-training qualification is generally required; check the official notification for your paper.");}
+    r.push("Check the official notification for exact qualification for Paper I or Paper II before paying the fee.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"bseidc",gov:"state",state:"BR",stateName:"Bihar",name:"BSEIDC Assistant Engineer and Junior Engineer (Civil) 2026",vacancy:"264 contractual vacancies (Assistant Engineer (Civil) 42; Junior Engineer (Civil) 222), Advertisement No. 04/2026",edu:12,eduText:"Civil engineering diploma with experience for Junior Engineer; civil engineering degree with experience for Assistant Engineer, as prescribed in the advertisement",
+  ageText:"Calculated as on 1 Dec 2026; check official notification for limits and relaxation",lastDate:"31 Dec 2026, 5:00 PM (fee Rs 1,000 per post)",expires:"2026-12-31T17:00:00+05:30",
+  link:"https://bseidc.bihar.gov.in",linkText:"Apply on the official BSEIDC website (Career Notice)",physicalText:"Selection as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<12){r.push("Education gap: civil engineering diploma or degree is required.");hard=true;}
+    r.push("Check the official advertisement for experience years, age limits and category conditions.");
+    return{status:hard?"no":"near",reasons:r};}}
+,
+ {id:"dunonteach",gov:"central",name:"University of Delhi Non-Teaching Technical Posts 2026",vacancy:"112 vacancies (Senior Technical Assistant 22; Technical Assistant 63; Laboratory Assistant 27), Advt. No. R&P/328/2026",edu:15,eduText:"Bachelor's or Master's degree in the relevant subject with prescribed laboratory/instrument experience (2-5 years by post)",
+  ageText:"Maximum 35 years (Senior Technical Assistant) and 32 years (other posts) as on closing date",lastDate:"23 Dec 2026 (or two weeks from Employment News publication, whichever is later)",expires:"2026-12-23T23:59:59+05:30",
+  link:"https://dunt.uod.ac.in",linkText:"Apply on the official University of Delhi recruitment portal",physicalText:"Selection as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<15){r.push("Education gap: a Bachelor's or Master's degree in the relevant subject is required.");hard=true;}
+    r.push("Check official notification: subject, experience years and age limit for your post code are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"nhpctrainee",gov:"central",name:"NHPC Trainee Engineer and Trainee Officer 2026 (GATE / UGC NET / CLAT PG)",vacancy:"291 vacancies (Trainee Engineer 205 Advt. 07/2026; Trainee Officer HR/PR/Law 41 Advt. 08/2026; E&C/Environment/IT/Geology/Geophysics 45 Advt. 09/2026)",edu:15,eduText:"B.E./B.Tech with at least 60% marks or prescribed PG qualification, with valid GATE 2025/2026, UGC NET or CLAT PG score as applicable",
+  ageText:"Maximum 30 years as on 26 Dec 2026, relaxation as per advertisement",lastDate:"26 Dec 2026, 5:00 PM",expires:"2026-12-26T17:00:00+05:30",
+  link:"https://nhpcindia.com/welcome/job",linkText:"Apply on the official NHPC careers page",physicalText:"Shortlisting on GATE/UGC NET/CLAT PG score, group discussion and interview; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-26T00:00:00"));
+    if(p.education<15){r.push("Education gap: an engineering degree or prescribed PG qualification is required.");hard=true;}
+    if(a>30){r.push("Age is "+a.toFixed(1)+" years on 26 Dec 2026, above 30; check relaxation in the advertisement.");}
+    else r.push("Age is within 30 years on 26 Dec 2026.");
+    r.push("Check official notification: GATE/UGC NET/CLAT PG score, discipline and marks are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"bobprof",gov:"central",name:"Bank of Baroda Professionals 2026 (Regular and Contract)",vacancy:"243 vacancies (105 regular Advt. 2026/22 including 103 Manager - AI Engineer; 138 contractual Advt. 2026/21)",edu:15,eduText:"Prescribed degree with post-wise experience; experienced professionals, not a fresher recruitment",
+  ageText:"Post-wise as on 1 Dec 2026; check official notification",lastDate:"28 Dec 2026",expires:"2026-12-28T23:59:59+05:30",
+  link:"https://bankofbaroda.bank.in/career/current-opportunities",linkText:"Apply on the official Bank of Baroda Current Opportunities page",physicalText:"Shortlisting and interview as per advertisement; typing not required. Fee Rs 850 General/OBC/EWS",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<15){r.push("Education gap: a prescribed degree with experience is required.");hard=true;}
+    r.push("Check official notification: post-wise qualification, experience years and age limit are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"asrbt3t4",gov:"central",name:"ASRB ICAR Technical Assistant (T-3) and Senior Technical Assistant (T-4) 2026",vacancy:"1,393 vacancies (T-3 in ICAR institutes 1,254; T-4 in KVKs 139), Notification F. No. 2(2)/2025-Exam, last date extended",edu:14,eduText:"Bachelor's degree in the prescribed subject for your functional group, or B.E./B.Tech/3-year diploma for engineering workshop groups",
+  ageText:"21-30 years as on 17 Dec 2026, relaxation as per notification",lastDate:"31 Dec 2026, 11:59 PM (extended)",expires:"2026-12-31T23:59:59+05:30",
+  link:"https://asrb.gov.in/",linkText:"Apply on the official ASRB website",physicalText:"Preliminary CBT tentatively February 2027, then Mains CBT; no interview; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-17T00:00:00"));
+    if(p.education<14){r.push("Education gap: a prescribed Bachelor's degree or engineering diploma/degree is required.");hard=true;}
+    if(a<21||a>30){r.push("Age is "+a.toFixed(1)+" years on 17 Dec 2026, outside 21-30; check relaxation in the notification.");}
+    else r.push("Age is within 21-30 years on 17 Dec 2026.");
+    r.push("Check official notification: functional group subject qualification is not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"jkssbjemech",gov:"state",state:"JK",stateName:"Jammu & Kashmir",name:"JKSSB Junior Engineer (Mechanical) 2026",vacancy:"127 vacancies, Public Works (R&B) Department, UT Cadre, Advertisement No. 10 of 2026; J&K domicile only",edu:14,eduText:"3-year Diploma in Mechanical Engineering, Mechanical Engineering degree or AMIE Section A and B; J&K domicile required",
+  ageText:"Check official notification",lastDate:"22 Dec 2026, 11:59 PM",expires:"2026-12-22T23:59:59+05:30",
+  link:"https://www.jkssb.nic.in/",linkText:"Apply on the official JKSSB website",physicalText:"Objective written examination and document verification; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<14){r.push("Education gap: mechanical engineering diploma or degree is required.");hard=true;}
+    r.push("Check official notification: J&K domicile, age limit and category conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"jkssbjecivil",gov:"state",state:"JK",stateName:"Jammu & Kashmir",name:"JKSSB Junior Engineer (Civil) 2026",vacancy:"458 vacancies (Jal Shakti 282; Public Works R&B 176), Advertisement No. 11 of 2026; J&K domicile only",edu:14,eduText:"3-year Diploma in Civil Engineering, Civil Engineering degree or AMIE Section A and B; J&K domicile certificate required",
+  ageText:"Maximum 40 years Open Merit, 43 years reserved categories, as on 1 Jan 2026",lastDate:"29 Dec 2026, 11:59 PM",expires:"2026-12-29T23:59:59+05:30",
+  link:"https://www.jkssb.nic.in/",linkText:"Apply on the official JKSSB website",physicalText:"Objective written examination and document verification; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));
+    if(p.education<14){r.push("Education gap: civil engineering diploma or degree is required.");hard=true;}
+    if(a>40){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, above 40; check reserved-category limit in the advertisement.");}
+    else r.push("Age is within 40 years on 1 Jan 2026.");
+    r.push("Check official notification: J&K domicile certificate condition is not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"ksfesfire",gov:"state",state:"KA",stateName:"Karnataka",name:"Karnataka Fire Fighter and Fire Station Officer (KSFES) 2026",vacancy:"490 vacancies (Fire Fighter 470; Fire Station Officer 20), Group-C, male candidates only",edu:10,eduText:"SSLC (10th) with Kannada as a subject or equivalent for Fire Fighter; prescribed higher qualification for Fire Station Officer",
+  ageText:"Maximum 31 years for Fire Fighter (33 years SC/ST and specified categories)",lastDate:"22 Dec 2026 (fee till 23 Dec 2026)",expires:"2026-12-22T23:59:59+05:30",
+  link:"https://cetonline.karnataka.gov.in/kea",linkText:"Apply on the official KEA website",physicalText:"Physical Standard Test, Physical Fitness Test, medical examination and document verification; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.gender!=="M"){r.push("Only male candidates can apply for these posts.");hard=true;}
+    if(p.education<10){r.push("Education gap: SSLC (10th) pass is required for Fire Fighter.");hard=true;}
+    r.push("Check official notification: Kannada subject condition, physical standards and age relaxation are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"keaaoaao",gov:"state",state:"KA",stateName:"Karnataka",name:"KEA Agriculture Officer and Assistant Agriculture Officer 2026",vacancy:"1,386 vacancies (RPC 1,082; Kalyana Karnataka 304), Group-B, revised notifications 17 Dec 2026; apply afresh",edu:15,eduText:"B.Sc. Agriculture / B.Sc. (Hons.) Agriculture (ICAR-recognised) for 85% posts; prescribed related degrees for 15% posts",
+  ageText:"18-40 years General Merit, 43 years Category 2A/2B/3A/3B, 45 years SC/ST/Category-1 as on last date",lastDate:"31 Dec 2026 (fee till 1 Jan 2027)",expires:"2026-12-31T23:59:59+05:30",
+  link:"https://cetonline.karnataka.gov.in/kea",linkText:"Apply on the official KEA website",physicalText:"Written examination and Kannada language test condition as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-31T00:00:00"));
+    if(p.education<15){r.push("Education gap: an agriculture or prescribed related degree is required.");hard=true;}
+    if(a<18||a>40){r.push("Age is "+a.toFixed(1)+" years on 31 Dec 2026, outside 18-40; check category limit in the notification.");}
+    else r.push("Age is within 18-40 years on 31 Dec 2026.");
+    r.push("Check official notification: ICAR-recognised degree, cadre and Kannada test condition are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"bomgeneralist",gov:"central",name:"Bank of Maharashtra Generalist Officer (Scale II) 2026-27",vacancy:"500 permanent vacancies, Project 2026-27, Notification AX1/HRM/Generalist Officer/Phase II/2026-27; experienced bank officers only",edu:15,eduText:"Graduate/CA as prescribed plus 3 years experience as an officer in a scheduled public or private sector bank",
+  ageText:"22-35 years as on 31 Oct 2026, relaxation as per notification",lastDate:"31 Dec 2026",expires:"2026-12-31T23:59:59+05:30",
+  link:"https://bankofmaharashtra.bank.in/current-openings",linkText:"Apply on the official Bank of Maharashtra Current Openings page",physicalText:"Online examination and interview as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-10-31T00:00:00"));
+    if(p.education<15){r.push("Education gap: "+"Graduate/CA as prescribed plus 3 years experience as an officer in a scheduled public or private sector bank");hard=true;}
+    if(a<22||a>35){r.push("Age is "+a.toFixed(1)+" years on 31 Oct 2026, outside 22-35; check relaxation in the notification.");}
+    else r.push("Age is within 22-35 years on 31 Oct 2026.");
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"nabardgradea",gov:"central",name:"NABARD Assistant Manager Grade A 2026 (RDBS / Rajbhasha / Protocol and Security)",vacancy:"158 vacancies (RDBS 150; Rajbhasha 4; Protocol and Security 4), short notification 20 Dec 2026; applications open 23 Dec 2026",edu:15,eduText:"Check detailed official notification (discipline-wise qualification will be in the detailed advertisement)",
+  ageText:"Check detailed official notification",lastDate:"11 Jan 2027 (applications open 23 Dec 2026)",expires:"2027-01-11T23:59:59+05:30",
+  link:"https://www.nabard.org/",linkText:"Apply on the official NABARD website from 23 Dec 2026",physicalText:"Preliminary and main examination and interview as per detailed notification; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"sjvnapprentice",gov:"central",name:"SJVN Apprentice Training 2026 (Himachal Pradesh Domicile Only)",vacancy:"100 apprenticeship seats (Graduate 40; Diploma 25; ITI 35), Advt. 128/2026; Himachal Pradesh domicile only; last date extended",edu:10,eduText:"Prescribed engineering degree, diploma, or Class 10 plus ITI for the chosen stream; Himachal Pradesh domicile required",
+  ageText:"18-30 years, relaxation as per advertisement",lastDate:"28 Dec 2026, 11:59 PM (extended)",expires:"2026-12-28T23:59:59+05:30",
+  link:"https://www.sjvn.nic.in",linkText:"Apply on the official SJVN website (Career section)",physicalText:"Selection by academic merit and document verification as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-17T00:00:00"));
+    if(p.education<10){r.push("Education gap: "+"Prescribed engineering degree, diploma, or Class 10 plus ITI for the chosen stream; Himachal Pradesh domicile required");hard=true;}
+    if(a<18||a>30){r.push("Age is "+a.toFixed(1)+" years on 17 Dec 2026, outside 18-30; check relaxation in the notification.");}
+    else r.push("Age is within 18-30 years on 17 Dec 2026.");
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"iimlyoga",gov:"central",name:"IIM Lucknow (Noida Campus) Yoga Instructor Part-Time 2026",vacancy:"1 contractual part-time vacancy, Advt. IIML/PERS/2026/125, Noida Campus",edu:15,eduText:"Graduation in Yoga, or Graduation in any discipline with 1-year Diploma in Yoga, plus 5 years relevant experience",
+  ageText:"Maximum 45 years as on 29 Dec 2026",lastDate:"29 Dec 2026, 5:00 PM",expires:"2026-12-29T17:00:00+05:30",
+  link:"https://www.iiml.ac.in",linkText:"Official IIM Lucknow website - read Advt. IIML/PERS/2026/125 and apply through its form link",physicalText:"Selection as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-29T00:00:00"));
+    if(p.education<15){r.push("Education gap: "+"Graduation in Yoga, or Graduation in any discipline with 1-year Diploma in Yoga, plus 5 years relevant experience");hard=true;}
+    if(a>45){r.push("Age is "+a.toFixed(1)+" years on 29 Dec 2026, outside maximum 45; check relaxation in the notification.");}
+    else r.push("Age is within maximum 45 years on 29 Dec 2026.");
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"iitkgpjrf104",gov:"central",name:"IIT Kharagpur Junior Research Fellow (Research) 2026, Advt. 104",vacancy:"1 temporary project vacancy, Advt. IIT/SRIC/R/WAA/2026/104, Advanced Manufacturing Technology",edu:15,eduText:"Post Graduate Degree in Basic Science or Graduate/Post Graduate Degree in a Professional Course through prescribed national tests; check official notification",
+  ageText:"Maximum 28 years as on 31 Dec 2026, relaxation as per notification",lastDate:"31 Dec 2026",expires:"2026-12-31T23:59:59+05:30",
+  link:"https://erp.iitkgp.ac.in/SricWeb/temporaryJobs.htm",linkText:"Apply on the official IIT Kharagpur SRIC temporary jobs page",physicalText:"Shortlisting and interview as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-31T00:00:00"));
+    if(p.education<15){r.push("Education gap: "+"Post Graduate Degree in Basic Science or Graduate/Post Graduate Degree in a Professional Course through prescribed national tests; check official notification");hard=true;}
+    if(a>28){r.push("Age is "+a.toFixed(1)+" years on 31 Dec 2026, outside maximum 28; check relaxation in the notification.");}
+    else r.push("Age is within maximum 28 years on 31 Dec 2026.");
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"nitkkrjrf41",gov:"central",name:"NIT Kurukshetra Junior Research Fellow 2026, Advt. 41/2026",vacancy:"1 temporary project vacancy, Advt. 41/2026, DST-NPNST project, Mechanical Engineering",edu:16,eduText:"M.Tech./M.E. in listed disciplines with 60% or CGPA 6.5, or B.E./B.Tech in listed disciplines with 75% or 8.0 CGPA",
+  ageText:"Check official notification",lastDate:"28 Dec 2026, 11:59 PM",expires:"2026-12-28T23:59:59+05:30",
+  link:"https://nitkkr.ac.in/wp-content/uploads/2026/12/Advt.-41.2026.pdf",linkText:"Official NIT Kurukshetra Advt. 41/2026 - apply through the form link in it",physicalText:"Shortlisting and interview as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<16){r.push("Education gap: "+"M.Tech./M.E. in listed disciplines with 60% or CGPA 6.5, or B.E./B.Tech in listed disciplines with 75% or 8.0 CGPA");hard=true;}
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"nitkkrjrf42",gov:"central",name:"NIT Kurukshetra Junior Research Fellow 2026, Advt. 42/2026 (UAV Crop Monitoring)",vacancy:"1 temporary project vacancy, Advt. 42/2026, ANRF PAIR SAKSHAM UAV crop monitoring project",edu:17,eduText:"Post-graduation in Engineering/Technology with 60% marks or CGPA 6.5 (General); check official notification for disciplines",
+  ageText:"Maximum 32 years as on 28 Dec 2026",lastDate:"28 Dec 2026, 11:59 PM",expires:"2026-12-28T23:59:59+05:30",
+  link:"https://nitkkr.ac.in",linkText:"Official NIT Kurukshetra website - read Advt. 42/2026 and apply through its form link",physicalText:"Shortlisting and interview as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-28T00:00:00"));
+    if(p.education<17){r.push("Education gap: "+"Post-graduation in Engineering/Technology with 60% marks or CGPA 6.5 (General); check official notification for disciplines");hard=true;}
+    if(a>32){r.push("Age is "+a.toFixed(1)+" years on 28 Dec 2026, outside maximum 32; check relaxation in the notification.");}
+    else r.push("Age is within maximum 32 years on 28 Dec 2026.");
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"tnrdpanchayat",gov:"state",state:"TN",stateName:"Tamil Nadu",name:"Tamil Nadu Village Panchayat Secretary 2026 (3 Districts Still Open)",vacancy:"257 vacancies still open in Chengalpattu 73, Kancheepuram 67, Tiruvallur 117 (of 2,060 in 37 districts; other districts closed)",edu:10,eduText:"SSLC (Class 10) pass and Tamil studied as a language at least up to Class 8",
+  ageText:"18-35 years General as on 1 July 2026 (37 BC/BCM/MBC-DNC; 40 SC/SCA/ST/destitute widows)",lastDate:"26 Dec 2026, 11:59 PM (3 districts only)",expires:"2026-12-26T23:59:59+05:30",
+  link:"https://tnrd.tn.gov.in",linkText:"Apply on the official TNRD website",physicalText:"Application scrutiny, shortlisting and interview as per district advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    if(p.education<10){r.push("Education gap: "+"SSLC (Class 10) pass and Tamil studied as a language at least up to Class 8");hard=true;}
+    if(a<18||a>35){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, outside 18-35; check relaxation in the notification.");}
+    else r.push("Age is within 18-35 years on 1 July 2026.");
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"kaaclpteacher",gov:"state",state:"AS",stateName:"Assam",name:"KAAC Assistant Teacher (Lower Primary) 2026, Karbi Anglong",vacancy:"131 vacancies, Advt. KAAC/CSB/Primary Education/TET/01/2026/01; offline application only",edu:12,eduText:"Higher Secondary plus D.El.Ed./B.El.Ed. and valid Special Sixth Schedule TET / Assam TET / Central TET (Lower Primary); check official notification",
+  ageText:"Check official notification",lastDate:"31 Dec 2026, 5:00 PM (offline, must reach)",expires:"2026-12-31T17:00:00+05:30",
+  link:"https://kaac.assam.gov.in",linkText:"Official KAAC website - download the advertisement",physicalText:"Viva-voce/interview and oral test as notified by CSB, KAAC; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<12){r.push("Education gap: "+"Higher Secondary plus D.El.Ed./B.El.Ed. and valid Special Sixth Schedule TET / Assam TET / Central TET (Lower Primary); check official notification");hard=true;}
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"gsscadvt5",gov:"state",state:"GA",stateName:"Goa",name:"Goa GSSC Group C Posts 2026, Advertisement No. 5 of 2026",vacancy:"676 Group C vacancies including MTS 507, Light Vehicle Driver 52, Sailor 42; Advt. No. 5 of 2026",edu:10,eduText:"Class 10 (SSC) or ITI in relevant trade for most posts (post-wise conditions apply); Konkani knowledge essential; 15 years Goa residence certificate and Goa Employment Exchange registration required",
+  ageText:"Not exceeding 45 years, relaxation as per advertisement",lastDate:"4 Jan 2027",expires:"2027-01-04T23:59:59+05:30",
+  link:"https://gssc.goa.gov.in",linkText:"Apply on the official Goa Staff Selection Commission website",physicalText:"Two-tier Computer Based Test and post-wise tests as per advertisement; typing only where applicable",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-04T00:00:00"));
+    if(p.education<10){r.push("Education gap: "+"Class 10 (SSC) or ITI in relevant trade for most posts (post-wise conditions apply); Konkani knowledge essential; 15 years Goa residence certificate and Goa Employment Exchange registration required");hard=true;}
+    if(a>45){r.push("Age is "+a.toFixed(1)+" years on 4 Jan 2027, outside maximum 45; check relaxation in the notification.");}
+    else r.push("Age is within maximum 45 years on 4 Jan 2027.");
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"gsscadvt6",gov:"state",state:"GA",stateName:"Goa",name:"Goa GSSC Food Safety Officer and Veterinary Assistant 2026, Advertisement No. 6 of 2026",vacancy:"32 Group C vacancies (Food Safety Officer 5; Veterinary Assistant 27), Advt. No. 6 of 2026",edu:12,eduText:"Prescribed degree for Food Safety Officer; Higher Secondary/technical diploma plus Stock Assistant training certificate for Veterinary Assistant; Konkani essential; 15 years Goa residence and Employment Exchange registration required",
+  ageText:"Not exceeding 45 years, relaxation as per advertisement",lastDate:"5 Jan 2027",expires:"2027-01-05T23:59:59+05:30",
+  link:"https://gssc.goa.gov.in",linkText:"Apply on the official Goa Staff Selection Commission website",physicalText:"Two-tier Computer Based Test and Computer Proficiency Test for Veterinary Assistant as per advertisement",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-05T00:00:00"));
+    if(p.education<12){r.push("Education gap: "+"Prescribed degree for Food Safety Officer; Higher Secondary/technical diploma plus Stock Assistant training certificate for Veterinary Assistant; Konkani essential; 15 years Goa residence and Employment Exchange registration required");hard=true;}
+    if(a>45){r.push("Age is "+a.toFixed(1)+" years on 5 Jan 2027, outside maximum 45; check relaxation in the notification.");}
+    else r.push("Age is within maximum 45 years on 5 Jan 2027.");
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"ossscophthalmic",gov:"state",state:"OD",stateName:"Odisha",name:"OSSSC Ophthalmic Officer 2026 (District Cadre, Group-C)",vacancy:"238 vacancies in 29 districts, Advt. IIE-103/2026-3282/OSSSC; registration till 27 Dec, submission till 31 Dec 2026 (extended)",edu:12,eduText:"+2 Science plus 2-year Certified Ophthalmic Assistant / Surgical Assistant course, valid Odisha Ophthalmic Officers Council registration, and Odia reading/writing/speaking",
+  ageText:"21-42 years as on 5 Nov 2026, relaxation as per rules",lastDate:"31 Dec 2026 (register by 27 Dec 2026, extended)",expires:"2026-12-31T23:59:59+05:30",
+  link:"https://www.osssc.gov.in",linkText:"Apply on the official OSSSC website",physicalText:"Written examination and document verification as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-11-05T00:00:00"));
+    if(p.education<12){r.push("Education gap: "+"+2 Science plus 2-year Certified Ophthalmic Assistant / Surgical Assistant course, valid Odisha Ophthalmic Officers Council registration, and Odia reading/writing/speaking");hard=true;}
+    if(a<21||a>42){r.push("Age is "+a.toFixed(1)+" years on 5 Nov 2026, outside 21-42; check relaxation in the notification.");}
+    else r.push("Age is within 21-42 years on 5 Nov 2026.");
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"gujarattet1",gov:"state",state:"GJ",stateName:"Gujarat",name:"Gujarat Teacher Eligibility Test-I (TET-I) 2027, Classes 1 to 5",vacancy:"Eligibility test for Classes 1 to 5 primary teachers (not a direct appointment); OJAS Advt. SEB/202627/51, 52, 53",edu:12,eduText:"HSC plus PTC/D.El.Ed./B.El.Ed./D.Ed. (Special Education) as prescribed; check official notification",
+  ageText:"Check official notification",lastDate:"25 Dec 2026, 11:59 PM (fee till 26 Dec 2026)",expires:"2026-12-25T23:59:59+05:30",
+  link:"https://ojas.gujarat.gov.in",linkText:"Apply on the official OJAS Gujarat website",physicalText:"Offline OMR-based objective examination tentatively on 14 Feb 2027; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<12){r.push("Education gap: "+"HSC plus PTC/D.El.Ed./B.El.Ed./D.Ed. (Special Education) as prescribed; check official notification");hard=true;}
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"dnhddteacher",gov:"state",state:"DNH",stateName:"Dadra and Nagar Haveli and Daman and Diu (UT)",name:"DNH and DD Samagra Shiksha Primary and Upper Primary Teacher 2026 (Contract)",vacancy:"221 short-term contract vacancies (Primary 101; Upper Primary 120), Samagra Shiksha; offline hard-copy application; last date extended",edu:12,eduText:"Check official notification for post-wise teacher qualification and TET/CTET conditions",
+  ageText:"Check official notification (maximum 30 years as per advertisement summary)",lastDate:"31 Dec 2026 (offline, must reach; extended)",expires:"2026-12-31T23:59:59+05:30",
+  link:"https://ddd.gov.in",linkText:"Official UT Administration website - download the advertisement and form",physicalText:"Document scrutiny/verification and contract engagement as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"hwbmedical",gov:"central",name:"Heavy Water Board Medical Officer and Nurse (A) 2026",vacancy:"15 vacancies (Scientific Officer/C General Duty Medical Officer 6; Nurse (A) 9), Advertisement No. HWB/1/2026, Department of Atomic Energy",edu:14,eduText:"MBBS with registration and 1 year institutional experience for Medical Officer; B.Sc. Nursing with registration, or 12th plus GNM, registration and 1 year staff-nurse experience for Nurse (A)",
+  ageText:"18-35 years for Medical Officer and 18-30 years for Nurse (A) as on 6 Jan 2027",lastDate:"6 Jan 2027",expires:"2027-01-06T23:59:59+05:30",
+  link:"https://recruit.barc.gov.in",linkText:"Apply on the official BARC recruitment portal for HWB Advt. HWB/1/2026",physicalText:"Selection and medical fitness as per advertisement; typing not required. HWB vacancies only, not BARC",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-06T00:00:00"));
+    if(p.education<14){r.push("Education gap: MBBS for Medical Officer, or B.Sc. Nursing / 12th plus GNM for Nurse (A), with registration and experience as stated.");hard=true;}
+    if(a<18||a>35){r.push("Age is "+a.toFixed(1)+" years on 6 Jan 2027, outside 18-35; Nurse (A) closes at 30, check relaxation in the advertisement.");}
+    else r.push("Age is within 18-35 years on 6 Jan 2027; Nurse (A) closes at 30.");
+    r.push("Check official notification: exact qualification, registration, experience, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"rampurmts",gov:"central",name:"Rampur Raza Library Multi-Tasking Staff (MTS) 2026",vacancy:"1 vacancy, Pay Level-1 Rs 18,000-56,900, direct recruitment, Ministry of Culture; offline typed application only",edu:10,eduText:"10th pass or equivalent from a recognised board",
+  ageText:"18-25 years, relaxation and cut-off date as per notification",lastDate:"11 Jan 2027 (offline, must reach)",expires:"2027-01-11T23:59:59+05:30",
+  link:"https://culture.gov.in/offering/vacancies",linkText:"Official Ministry of Culture vacancies page - download notification and form",physicalText:"Offline typed application by Speed/Registered Post; selection as per notification",
+  customSteps:[["Download the official notification and form","Open the Ministry of Culture vacancies page, download the Rampur Raza Library MTS advertisement and prescribed format. Read age cut-off, category, documents and last date carefully; the listing shows due date 11 Jan 2027."],["Confirm eligibility","10th pass or equivalent and age 18-25 years as per notification. Only one post is advertised, so check category/reservation in the notification before posting."],["Type the application","Fill the prescribed format by typing only. Handwritten applications are not accepted. Write name, date of birth, category, address and mobile number exactly as in your documents."],["Attach documents","Attach copies asked in the notification, such as 10th certificate/marksheet, age proof, category certificate if applicable and passport-size photographs in the stated number."],["Post it early","Send by Speed Post or Registered Post to The Director, Rampur Raza Library, Hamid Manzil, Qila, Rampur - 244901, Uttar Pradesh, so it reaches by 11 Jan 2027. Post early; late applications are not accepted."],["Keep proof","Keep the postal receipt and a photocopy of the full application, and check the official website for the selection process and result."]],
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-11T00:00:00"));
+    if(p.education<10){r.push("Education gap: 10th pass or equivalent is required.");hard=true;}
+    if(a<18||a>25){r.push("Age is "+a.toFixed(1)+" years, outside 18-25; check the cut-off date and relaxation in the notification.");}
+    else r.push("Age is within 18-25 years; confirm the cut-off date in the notification.");
+    r.push("Offline only: typed application by Speed/Registered Post must reach Rampur Raza Library by 11 Jan 2027.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"appsi",gov:"state",state:"AP",stateName:"Andhra Pradesh",name:"AP Police Sub-Inspector 2026 (Civil, AR and Special Protection Force)",vacancy:"378 vacancies (SI Civil 253; Reserve SI AR 116; SI Special Protection Force 9, men only), Rc.No.81/SLPRB/Rect.1/2026; last date extended",edu:15,eduText:"Degree from a recognised university as on 1 July 2026 (SC/ST: Intermediate pass and studied a degree course)",
+  ageText:"21 to under 29 years as on 1 July 2026 after 16 Dec 2026 amendment",lastDate:"26 Dec 2026, 5:00 PM (extended)",expires:"2026-12-26T17:00:00+05:30",
+  link:"https://slprb.ap.gov.in",linkText:"Apply on the official AP SLPRB website",physicalText:"Preliminary written test, physical measurement/efficiency tests, medical and document verification as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: Degree is required (SC/ST: Intermediate pass and studied a degree course).");hard=true;}
+    if(a<21||a>=29){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, outside 21 to under 29; check relaxation in the notification.");}
+    else r.push("Age is within 21 to under 29 years on 1 July 2026.");
+    r.push("Check official notification: physical standards, category, domicile and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"appconstable",gov:"state",state:"AP",stateName:"Andhra Pradesh",name:"AP Police Constable, Firemen and Warder 2026",vacancy:"1,156 vacancies (Constable Civil 542; Constable AR 285; Firemen 158 men only; Warder Men 150; Warder Women 21), Rc.No.91/SLPRB/Rect.2/2026; last date extended",edu:12,eduText:"Intermediate (12th) pass; check official notification for SC/ST condition",
+  ageText:"Constable 18 to under 26 and Firemen/Warder 18 to under 34 years as on 1 July 2026 after 16 Dec 2026 amendment",lastDate:"26 Dec 2026, 5:00 PM (extended)",expires:"2026-12-26T17:00:00+05:30",
+  link:"https://slprb.ap.gov.in",linkText:"Apply on the official AP SLPRB website",physicalText:"Preliminary written test, physical measurement/efficiency tests, medical and document verification as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    if(p.education<12){r.push("Education gap: Intermediate (12th) pass is required.");hard=true;}
+    if(a<18||a>=34){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, outside 18 to under 34; Constable closes at under 26, check relaxation in the notification.");}
+    else r.push("Age is within 18 to under 34 years on 1 July 2026; Constable closes at under 26.");
+    r.push("Check official notification: physical standards, category, domicile and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"appscendow",gov:"state",state:"AP",stateName:"Andhra Pradesh",name:"APPSC Deputy Commissioner of Endowments 2026",vacancy:"6 vacancies (state-wide post), Notification No. 29/2026 dated 27 Nov 2026",edu:15,eduText:"At least 5 years of practice as an Advocate in the High Court of Andhra Pradesh or Supreme Court of India as on 27 Nov 2026; candidate must profess the Hindu religion as per notification",
+  ageText:"28-44 years as on 1 July 2026",lastDate:"28 Dec 2026, 11:59 PM",expires:"2026-12-28T23:59:59+05:30",
+  link:"https://psc.ap.gov.in",linkText:"Apply on the official APPSC website after OTPR",physicalText:"Written examination and document verification as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: law degree with 5 years advocate practice as stated is required.");hard=true;}
+    if(a<28||a>44){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, outside 28-44; check relaxation in the notification.");}
+    else r.push("Age is within 28-44 years on 1 July 2026.");
+    r.push("Check official notification: advocate practice, religion condition, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"keralapsc193",gov:"state",state:"KL",stateName:"Kerala",name:"Kerala PSC Category Nos. 193/2026 to 220/2026",vacancy:"62 confirmed vacancies plus anticipated vacancies, Extraordinary Gazette 30 Nov 2026; Cat. 202-220 are NCA community-restricted",edu:10,eduText:"Post-wise qualification for your category number; check official notification",
+  ageText:"Post-wise age limit for your category number; check official notification",lastDate:"30 Dec 2026, 12:00 midnight",expires:"2026-12-30T23:59:59+05:30",
+  link:"https://www.keralapsc.gov.in",linkText:"Apply through One Time Registration on the official Kerala PSC website",physicalText:"Written/physical/skill test only where prescribed for the category; no application fee",
+  check:function(p,age){var r=[],hard=false;
+    r.push("Check official notification: qualification, age, community (NCA categories 202-220), district and document conditions differ by category number and are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"sribs",gov:"state",state:"KL",stateName:"Kerala",name:"KSCSTE-SRIBS Principal Scientist and Junior Scientist 2026",vacancy:"4 vacancies (Principal Scientist 1; Junior Scientist Chemistry 1, Physics 1, Mathematics 1), KSCSTE-SRIBS Kottayam",edu:19,eduText:"Ph.D. in the prescribed discipline for every post; Principal Scientist also needs 7 years post-Ph.D. research experience",
+  ageText:"Maximum 35 years Junior Scientist and 45 years Principal Scientist as on 3 Dec 2026",lastDate:"7 Jan 2027, 5:30 PM",expires:"2027-01-07T17:30:00+05:30",
+  link:"https://www.sribs.res.in",linkText:"Apply through the form link on the official SRIBS website",physicalText:"Shortlisting and interview as per notification; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-03T00:00:00"));
+    if(p.education<19){r.push("Education gap: Ph.D. in the prescribed discipline is required for every post.");hard=true;}
+    if(a>45){r.push("Age is "+a.toFixed(1)+" years on 3 Dec 2026, above maximum 45; Junior Scientist closes at 35, check relaxation in the notification.");}
+    else r.push("Age is within maximum 45 years on 3 Dec 2026; Junior Scientist closes at 35.");
+    r.push("Check official notification: exact Ph.D. discipline, experience, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"mpscsteno",gov:"state",state:"ML",stateName:"Meghalaya",name:"Meghalaya PSC Stenographer Grade III 2026",vacancy:"18 vacancies (8 fresh; 10 unfilled in Meghalaya Secretariat), Advertisement No. 02/2026-2027",edu:15,eduText:"Graduate in any discipline with shorthand speed of at least 80 words per minute",
+  ageText:"18-32 years as on 1 Jan 2026",lastDate:"26 Dec 2026, 5:00 PM",expires:"2026-12-26T17:00:00+05:30",
+  link:"https://mpsc.meghalaya.gov.in",linkText:"Apply on the official Meghalaya PSC website",physicalText:"Shorthand skill test at 80 wpm and written examination as per advertisement",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: Graduate with shorthand speed of at least 80 wpm is required.");hard=true;}
+    if(a<18||a>32){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, outside 18-32; check relaxation in the advertisement.");}
+    else r.push("Age is within 18-32 years on 1 Jan 2026.");
+    r.push("Check official notification: shorthand skill, category/reservation, domicile and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}}
+
+];
+
+var APPLY_STAGES={
+ ramgarhpeon:"Screening test and interview as per Civil Court Ramgarh notification; admit card by post in the self-addressed envelope.",
+ ranchiapprentice:"Merit/selection and document verification as per Ranchi University notice; one-year apprenticeship training only.",
+ eastsinguacct:"Selection as per East Singhbhum official notice, including computer/typing skill and document verification if stated.",
+ nda:"Written examination, SSB interview, medical examination and final merit as per notification.",
+ cds:"Written examination, SSB interview, medical examination and final merit as per academy notification.",
+ rbi:"Online examinations and interview as per notification, followed by document verification and medical examination if applicable.",
+ bhel:"Computer-based examination, document verification and medical examination as per advertisement; interview only if stated for the post.",
+ icg:"Preliminary selection, final selection, medical examination and final merit as per notification.",
+ upsi:"Written examination, document verification, physical standard test, physical efficiency test and medical examination as per notification.",
+ mdl:"Selection by qualification marks and interview as per notice, followed by document verification and medical fitness.",
+ nsc:"Computer-based test, document verification and medical examination as per advertisement; interview only if stated for the post.",
+ rrcsports:"Sports achievement assessment, field trial, document verification and medical examination as per notification.",
+ upconstable:"Written examination, document verification, physical standard test, physical efficiency test and medical examination as per notification.",
+ erapprentice:"Merit based on prescribed marks, document verification and medical fitness as per notice. This is apprenticeship training, not a permanent job.",
+ sscgd:"Computer-based examination, physical efficiency/standard tests, detailed medical examination and document verification as per notification.",
+ uppolice:"Written examination, document verification, physical standard test, physical efficiency test and medical examination as per notification.",
+ chsl:"Computer-based examinations, typing/skill test where applicable, document verification and medical examination as per notification.",
+ ntpc:"Computer-based tests, typing/aptitude test where applicable for the post, document verification and medical examination as per CEN.",
+ cgl:"Computer-based examinations, DEST/typing or physical standards only where applicable for the post, document verification and medical examination as per notification.",
+ mts:"Computer-based examination, physical test for Havaldar where applicable, document verification and medical examination as per notification.",
+ steno:"Computer-based examination, stenography skill test, document verification and medical examination as per notification.",
+ ibpspo:"Preliminary examination, main examination, interview, document verification and medical examination as per notification.",
+ ibpsclerk:"Preliminary examination, main examination, local language proficiency where applicable, document verification and medical examination as per notification.",
+ groupd:"Computer-based test, physical efficiency test, document verification and medical examination as per CEN.",
+ alp:"Computer-based tests, aptitude test, document verification and medical examination as per CEN.",
+ gds:"Merit list based on Class 10 marks as per notification, document verification and medical fitness where applicable.",
+ upsi2:"Written examination, document verification, physical standard test, physical efficiency test and medical examination as per notification.",
+ bpscaedo:"Written examination and document verification as per notification; interview only if stated in the notification.",
+ bpscagri:"Written examination, document verification and medical examination as per notification; interview only if stated for the post.",
+ ukconstable:"Written examination, physical measurement/efficiency test, document verification and medical examination as per advertisement.",
+ ukgraduate:"Written examination, physical test for Patwari/Lekhpal where applicable, typing/computer test where applicable, document verification and medical examination as per advertisement.",
+ wblda:"Written examination, interview/document verification and medical fitness as per notification.",
+ wbvet:"Selection process, document verification and medical examination as per notification.",
+ tncts:"Written examination, certificate verification and counselling as per notification.",
+ upscalc:"Selection process, document verification and medical examination as per Advertisement No. 15/2026.",
+ barcoces:"Screening by online examination or GATE score, selection interview, document verification and medical examination as per notification.",
+ upasi:"Written examination, typing/shorthand test, document verification and medical examination as per notification.",
+ uksi:"Physical measurement and efficiency test, written examination, document verification and medical examination as per advertisement.",
+ wbaudit:"Preliminary and main written examination, document verification and medical examination as per notification.",
+ wbpharm:"Written examination, document verification and medical examination as per notification.",
+ bpscassoc:"Shortlisting/interview, document verification and medical examination as per Advertisement Nos. 23/2026 to 25/2026.",
+ hpallied:"Preliminary examination, Main examination and document verification as per Advertisement No. 71/12-2026.",
+ lssssbgrad:"Tablet-Based Test, document verification and medical examination as per Advertisement No. LSSSSB/2026/01.",
+ navybtech:"Shortlisting on JEE (Main) 2026 All India Common Rank List (CRL) rank, SSB interview, medical examination and final merit as per notification.",
+ howrahayush:"Merit on academic marks and experience, document verification as per Notice No. DHFWS/HOW/2659; contractual posts.",
+ howrahnhm:"Merit on academic marks and experience, document verification as per Notice No. DHFWS/HOW/2660; contractual posts.",
+ howrahnacp:"Merit/selection and document verification as per Notice No. DHFWS/HOW/2658; contractual posts.",
+ tgpsctech:"Objective-type examination (OMR or computer-based), certificate verification and medical examination as per Notification No. 08/G/MS/2026.",
+ rrcnrsports:"Sports trial (expected February 2027), document verification and medical examination as per Employment Notice No. RRC/NR-04/2026-27/Sports Quota.",
+ rrcsecrsports:"Sports trial, document verification and medical examination as per Employment Notice No. RRC/SECR/02/2026.",
+ nitjfaculty:"Shortlisting, presentation/interview and document verification as per Advertisement Nos. 54/2026 to 90/2026.",
+ bpscageqd:"Selection on academic marks and interview, document verification and medical examination as per Advertisement No. 22/2026.",
+ hprcacoach:"Computer-based/written screening test and document verification as per Advertisement No. 19/2026; Job Trainee engagement.",
+ apscaao:"Selection procedure as notified by APSC, document verification and medical examination as per Advertisement No. 14/2026.",
+ npcta:"Phase-I written examination (tentatively 24 Jan 2027), Phase-II descriptive paper and document verification as per Advertisement No. NPC/TA/1/2026.",
+ uptet:"Written eligibility test on 26-27 Feb 2027; qualifying UPTET makes you eligible to apply for teacher recruitment, it is not itself an appointment.",
+ bseidc:"Selection, document verification and contract engagement as per BSEIDC Advertisement No. 04/2026.",
+ dunonteach:"Selection, document verification and medical examination as per Advertisement No. R&P/328/2026.",
+ nhpctrainee:"Shortlisting on GATE/UGC NET/CLAT PG score, group discussion, interview, document verification and medical examination as per Advt. Nos. 07/2026, 08/2026 and 09/2026.",
+ bobprof:"Shortlisting, interview, document verification and medical examination as per Advt. Nos. BOB/HRM/REC/ADVT/2026/21 and 2026/22.",
+ asrbt3t4:"Preliminary CBT (tentatively February 2027), Mains CBT, document verification and medical examination as per ASRB Notification F. No. 2(2)/2025-Exam; no interview.",
+ jkssbjemech:"Objective written examination, document verification and medical examination as per JKSSB Advertisement No. 10 of 2026.",
+ jkssbjecivil:"Objective written examination, document verification and medical examination as per JKSSB Advertisement No. 11 of 2026.",
+ ksfesfire:"Physical Standard Test, Physical Fitness Test, medical examination and document verification as per KSFES notification dated 19 Nov 2026.",
+ keaaoaao:"Written examination, Kannada language test where applicable, document verification and medical examination as per KEA revised notifications dated 17 Dec 2026.",
+ bomgeneralist:"Online examination, interview, document verification and medical examination as per Bank of Maharashtra Notification AX1/HRM/Generalist Officer/Phase II/2026-27 and its corrigendum.",
+ nabardgradea:"Preliminary examination, main examination, interview, document verification and medical examination as per the detailed NABARD Grade A notification.",
+ sjvnapprentice:"Merit-based shortlisting, document verification and medical fitness as per SJVN Advertisement No. 128/2026; one-year apprenticeship training only.",
+ iimlyoga:"Shortlisting/interview and document verification as per IIM Lucknow Advt. No. IIML/PERS/2026/125; contractual part-time engagement.",
+ iitkgpjrf104:"Shortlisting, interview and document verification as per IIT Kharagpur Advertisement No. IIT/SRIC/R/WAA/2026/104; temporary project appointment.",
+ nitkkrjrf41:"Shortlisting, interview and document verification as per NIT Kurukshetra Advt. 41/2026; temporary project appointment.",
+ nitkkrjrf42:"Shortlisting, interview and document verification as per NIT Kurukshetra Advt. 42/2026; temporary project appointment.",
+ tnrdpanchayat:"Application scrutiny, shortlisting, interview and document verification as per the Tamil Nadu district advertisement.",
+ kaaclpteacher:"Document scrutiny, viva-voce/interview and oral test as notified by the Central Selection Board, KAAC.",
+ gsscadvt5:"Two-tier CBT, post-wise skill/physical tests where applicable, document verification and medical examination as per GSSC Advertisement No. 5 of 2026.",
+ gsscadvt6:"Two-tier CBT, Computer Proficiency Test for Veterinary Assistant, document verification and medical examination as per GSSC Advertisement No. 6 of 2026.",
+ ossscophthalmic:"Written examination, document verification and medical examination as per OSSSC Advertisement No. IIE-103/2026-3282/OSSSC.",
+ gujarattet1:"Written Teacher Eligibility Test (tentatively 14 Feb 2027) as per State Examination Board, Gujarat notification; qualifying TET makes you eligible for later primary teacher recruitment, it is not itself an appointment.",
+ dnhddteacher:"Document scrutiny/verification and short-term contract engagement as per the DNH and DD Samagra Shiksha advertisement.",
+ hwbmedical:"Selection as per HWB Advertisement No. HWB/1/2026, document verification and medical examination. Vacancies are for Heavy Water Board only.",
+ rampurmts:"Offline typed application by Speed/Registered Post, then selection as per Rampur Raza Library notification. Keep postal proof.",
+ appsi:"Preliminary written test, physical measurement and efficiency tests, medical examination and document verification as per AP SLPRB notification.",
+ appconstable:"Preliminary written test, physical measurement and efficiency tests, medical examination and document verification as per AP SLPRB notification.",
+ appscendow:"Written examination, document verification and medical examination as per APPSC Notification No. 29/2026.",
+ keralapsc193:"Written test, physical/skill test and document verification only where prescribed for your Kerala PSC category number; submit examination confirmation if a test is held.",
+ sribs:"Shortlisting, interview and document verification as per KSCSTE-SRIBS notification.",
+ mpscsteno:"Shorthand/stenography skill test at 80 wpm, written examination and document verification as per Meghalaya PSC Advertisement No. 02/2026-2027.",
+ ukdraftsman:"Written examination, document verification and medical examination as per UKSSSC Advertisement No. 86/UKSSSC/2026."
+};
+function escHtml(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function applyGuideData(id){
+ var o=OPENINGS.filter(function(x){return x.id===id;})[0];
+ if(o)return{id:o.id,name:o.name,gov:o.gov,stateName:o.stateName||"",post:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,link:o.link,linkText:o.linkText||"",customSteps:o.customSteps||null,current:true};
+ var e=EXAMS.filter(function(x){return x.id===id;})[0];
+ if(e)return{id:e.id,name:e.name,gov:e.gov,post:e.post,vacancy:e.vacancyText,eduText:e.eduText,ageText:e.ageText,physicalText:e.physicalText,lastDate:"As per latest official notification",link:e.link,current:false};
+ return null;
+}
+function applyGuideHtml(id){
+ var g=applyGuideData(id);if(!g)return "";
+ var stages=APPLY_STAGES[g.id]||"Examination, document verification and medical examination as per official notification.";
+ var steps=g.customSteps||[
+  ["Read the official notification first","Open the official link below and download the full notification/advertisement PDF. Read post name, vacancy, qualification, age cut-off date, category relaxation, physical/typing standard, fee, last date and correction dates. Check official notification for anything not shown on this page."],
+  ["Confirm your eligibility before paying","Match your date of birth with the cut-off date, education, subject/branch, percentage, category, domicile, height, chest, running, typing layout and medical standard. If any rule is unclear, check official notification; do not depend on a video, agent or social-media post."],
+  ["Keep documents ready","Keep the document checklist below ready before starting. Use your own active mobile number and email ID; admit card, OTP and result messages usually come there."],
+  ["Register on the official website","Click Direct Apply, choose New Registration / Apply Online for this exact post, and enter name, date of birth, mobile number and email exactly as in your Class 10 certificate. Verify OTP if asked and save the registration number, user ID and password safely."],
+  ["Log in and select the correct post","Log in with the registration details. Select the correct examination/post, category, domicile/state, examination centre choices and post preferences carefully. Check official notification before locking preferences."],
+  ["Fill the application form","Fill personal details, parents' details if asked, address, education, percentage, category certificate details and experience/sports/ITI details only where applicable. Spell your name and date of birth exactly as in official documents."],
+  ["Upload photo and signature","Upload a recent clear photograph and signature in the exact size, format and background stated in the notification. Photo size, signature size and file format: check official notification. Do not upload a blurred, old or edited photo."],
+  ["Upload documents if asked","Upload education, category, domicile, ITI, sports or other certificates only in the fields provided. Document format and size: check official notification. Keep originals ready for verification."],
+  ["Preview the full form","Use Preview before payment. Check name, date of birth, gender, category, education, marks, mobile, email, centre choices, post preference and uploaded photo/signature one by one. Correct mistakes before final submission."],
+  ["Pay the fee only on the official gateway","Application fee, fee exemption and payment modes: check official notification. Pay only through the official website payment gateway. Never pay an agent or a personal UPI number. Save the payment receipt and transaction ID."],
+  ["Final submit and lock the form","Submit finally only after preview and successful fee payment, if fee applies. If the portal asks to lock/submit again, complete it. An incomplete or unpaid form can be rejected."],
+  ["Print and save proof","Download/print the final application form, fee receipt and registration details. Save PDF copies on your phone and email/cloud. Note the last date, correction window and admit-card dates."],
+  ["Use the correction window if needed","Correction dates, editable fields and correction fee: check official notification. If correction opens, log in early, correct only genuine mistakes, pay correction fee if applicable and print the corrected form again."],
+  ["Download the admit card","Admit-card date and exam date: check official notification / official website. Download only from the official website, check name, photo, centre, date and reporting time, and carry the required original photo ID."],
+  ["Appear in every selection stage",stages+" Carry admit card, original ID and documents asked in the call letter. Reach early and follow centre instructions."],
+  ["Document verification, medical and joining","After result, carry original documents with photocopies as instructed. Category, domicile, education and other certificates must be valid and in the prescribed format. Final selection is only by the official authority; no agent can guarantee a job."]
+ ];
+ var docs=["Class 10 certificate/marksheet for name and date of birth","Class 12 / Graduation / Diploma / ITI marksheet and certificate as applicable","Recent passport-size photograph","Signature on white paper","Aadhaar card or other government photo ID asked in the notification","Category certificate (OBC/SC/ST/EWS) in prescribed format, if claiming relaxation","Domicile certificate, if required for the post/state","PwBD/ex-serviceman/sports certificate, only if applicable","Active mobile number and email ID","Bank/UPI/card for official online fee payment, if fee applies"];
+ var html='<div class="guideHero"><p class="eyebrow">How to Apply A-Z</p><h2 id="applyGuideTitle">'+escHtml(g.name)+'</h2><p>'+(g.gov==="central"?"Central Government":"State Government"+(g.stateName?" · "+escHtml(g.stateName):""))+' &middot; Last date: <b>'+escHtml(g.lastDate)+'</b></p><div class="applyRow"><a class="apply" href="'+escHtml(g.link)+'" rel="noopener" target="_blank">'+escHtml(g.linkText||"Direct Apply - Official Website")+'</a></div>'+(g.current?'':'<p class="small" style="color:#d7e8e3">If applications are not open yet, use the official website to check the latest notification and apply only when the official link is active.</p>')+'</div>';
+ html+='<div class="card"><h3>Job Details</h3><div class="details"><div><b>Post:</b> '+escHtml(g.post)+'</div><div><b>Vacancy:</b> '+escHtml(g.vacancy)+'</div><div><b>Qualification:</b> '+escHtml(g.eduText)+'</div><div><b>Age:</b> '+escHtml(g.ageText)+'</div><div><b>Physical / Typing:</b> '+escHtml(g.physicalText)+'</div><div><b>Last date:</b> '+escHtml(g.lastDate)+'</div></div></div>';
+ html+='<div class="card"><h3>Full A-Z Apply Process</h3><ol class="steps">'+steps.map(function(st){return '<li><b>'+escHtml(st[0])+'</b>'+escHtml(st[1])+'</li>';}).join("")+'</ol></div>';
+ html+='<div class="card"><h3>Document Checklist</h3><ul class="checkGrid">'+docs.map(function(d){return '<li>'+escHtml(d)+'</li>';}).join("")+'</ul><p class="small">Exact document list, certificate format, photo/signature size, fee and dates: check official notification.</p></div>';
+ html+='<div class="trust"><span><b>Warning:</b> apply only through the official website.</span><span>Never pay an agent.</span><span>No job is guaranteed.</span></div>';
+ html+='<div class="applyRow"><a class="apply" href="'+escHtml(g.link)+'" rel="noopener" target="_blank">Direct Apply - Official Website</a></div>';
+ return html;
+}
+function matchOpenings(p,today){
+  today=today||new Date();var age=ageYears(p.dob,today);
+  var order={ok:0,near:1,no:2};
+  return OPENINGS.filter(function(o){return new Date(o.expires)>today;}).map(function(o){
+    var m=o.check(p,age);
+    return {id:o.id,gov:o.gov,state:o.state||"",stateName:o.stateName||"",name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:m.status,reasons:m.reasons};
+  }).sort(function(a,b){var govOrder={central:0,state:1};return govOrder[a.gov]-govOrder[b.gov]||order[a.status]-order[b.status]||((a.state==="JH"?0:1)-(b.state==="JH"?0:1))||new Date(a.expires)-new Date(b.expires);});
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS,OPENINGS:OPENINGS,matchOpenings:matchOpenings,resultSummary:resultSummary,profileLabels:profileLabels,applyGuideData:applyGuideData,applyGuideHtml:applyGuideHtml,APPLY_STAGES:APPLY_STAGES};}
+
+function resultSummary(p,res,matched){
+  var counts={ok:0,near:0,no:0};
+  matched.forEach(function(o){counts[o.status]++;});
+  var top=matched.filter(function(o){return o.status!=="no";}).slice(0,3);
+  var gaps=[];
+  matched.filter(function(o){return o.status!=="no";}).forEach(function(o){o.reasons.forEach(function(r){
+    if(/gap|short|outside|above|below|check official|enter your/i.test(r)&&gaps.length<5)gaps.push(o.name+": "+r);
+  });});
+  if(!gaps.length)res.forEach(function(r){if(r.status!=="ok"&&gaps.length<3)gaps.push(r.name+": "+r.next);});
+  if(!gaps.length)gaps.push("Apply through the official website before the deadline and start preparing.");
+  return {counts:counts,top:top,gaps:gaps};
+}
+function profileLabels(p){
+  var edu={"9":"Below 10th","10":"10th Pass","12":"12th Pass","13:iti":"ITI","14:diploma":"Diploma","15":"Graduate","16:btech":"B.Tech / B.E.","16:mbbs":"MBBS / BDS","16:bed":"B.Ed","17:ca":"CA / CMA / CS","17":"Post Graduate / Master","18":"M.Phil","19":"PhD"};
+  var states={UP:"Uttar Pradesh",JH:"Jharkhand",BR:"Bihar",MP:"Madhya Pradesh",RJ:"Rajasthan",DL:"Delhi",UK:"Uttarakhand",WB:"West Bengal",TN:"Tamil Nadu",HP:"Himachal Pradesh",TG:"Telangana",LA:"Ladakh (UT)",AS:"Assam",GA:"Goa",OD:"Odisha",GJ:"Gujarat",DNH:"Dadra and Nagar Haveli and Daman and Diu (UT)",JK:"Jammu & Kashmir (UT)",KA:"Karnataka",OTHER:"Other State"};
+  var layouts={none:"Typing: learning",mangal:"Hindi Mangal",krutidev:"Hindi KrutiDev",remington:"Hindi Remington",english:"English typing"};
+  var out=[p.gender==="M"?"Male":"Female","Age "+ageYears(p.dob,new Date()).toFixed(1)+" years",p.category,edu[p.eduKey||String(p.education)]||"Graduate",states[p.state]];
+  if(p.height)out.push("Height "+p.height+" cm");
+  if(p.gender==="M"&&p.chest)out.push("Chest "+p.chest+" cm");
+  out.push(layouts[p.typingLayout]+(p.typingWpm?" "+p.typingWpm+" wpm":""));
+  return out;
+}

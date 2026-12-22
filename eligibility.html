@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eligibility Checker | Which Government Job Are You Eligible For?</title><meta name="description" content="Check eligibility by Male/Female, age, education including Master and PhD, height, chest and typing. Get matched openings and direct official apply links.">
+<link rel="canonical" href="https://kantajohn7-crypto.github.io/eligibility.html"><meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Government Job Eligibility Checker">
+<meta property="og:title" content="Eligibility Checker | Which Government Job Are You Eligible For?"><meta property="og:description" content="Check eligibility by Male/Female, age, education including Master and PhD, height, chest and typing. Get matched openings and direct official apply links.">
+<meta property="og:url" content="https://kantajohn7-crypto.github.io/eligibility.html"><meta property="og:image" content="https://kantajohn7-crypto.github.io/og-image.png">
+<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="styles.css"></head>
+<body><div class="topbar">Official links only &nbsp;·&nbsp; No login &nbsp;·&nbsp; Your data stays in your browser</div>
+<header class="compactHero"><p class="eyebrow">Government Job Eligibility Checker</p><h1>Eligibility Checker</h1><p>One profile, matched openings, gaps and next steps.</p>
+<div class="chips"><span id="openingsCount">Current openings</span><span id="centralChip">Central Government</span><span id="stateChip">State Government</span><span id="jharkhandChip">Jharkhand focus</span><span>Updated 22 Dec 2026</span></div></header>
+<nav class="topNav" aria-label="Main pages"><div class="navInner"><a href="index.html" class="">Home</a><a href="central.html" class="">Central Openings</a><a href="jharkhand.html" class="">Jharkhand Openings</a><a href="state-wise.html" class="">State-wise Openings</a><a href="eligibility.html" class="active">Eligibility Checker</a><a href="guides.html" class="">Guides</a></div></nav>
+<main><div class="trust"><span><b>Please note:</b> this is not a government website.</span><span>Apply only through the official website.</span><span>No job is guaranteed.</span></div>
+<section class="card" id="checker">
+<h2 style="margin-top:0">Eligibility Checker</h2>
+<p class="small">Fill your details to see your eligible list and exactly where you fall short.</p>
+<div class="row">
+<div><label for="gender">Gender</label>
+<select id="gender"><option value="M">Male</option><option value="F">Female</option></select></div>
+<div><label for="dob">Date of Birth</label><input type="date" id="dob"></div>
+</div>
+<div class="row">
+<div><label for="category">Category</label>
+<select id="category"><option value="GEN">General / EWS</option><option value="OBC">OBC</option><option value="SC">SC</option><option value="ST">ST</option></select></div>
+<div><label for="education">Education</label>
+<select id="education"><option value="9">Below 10th</option><option value="10">10th Pass</option><option value="12" selected>12th Pass</option><option value="13:iti">ITI</option><option value="14:diploma">Diploma</option><option value="15">Graduate</option><option value="16:btech">B.Tech / B.E.</option><option value="16:mbbs">MBBS / BDS</option><option value="16:bed">B.Ed</option><option value="17:ca">CA / CMA / CS</option><option value="17">Post Graduate / Master</option><option value="18">M.Phil</option><option value="19">PhD</option></select></div>
+</div>
+<div class="row">
+<div><label for="height">Height (cm)</label><input type="number" id="height" inputmode="decimal" placeholder="e.g. 168"></div>
+<div><label for="chest">Chest, unexpanded (cm, Male only)</label><input type="number" id="chest" inputmode="decimal" placeholder="e.g. 79"></div>
+</div>
+<div class="row">
+<div><label for="state">State (Domicile)</label>
+<select id="state"><option value="JH">Jharkhand</option><option value="UP">Uttar Pradesh</option><option value="BR">Bihar</option><option value="MP">Madhya Pradesh</option><option value="RJ">Rajasthan</option><option value="DL">Delhi</option><option value="UK">Uttarakhand</option><option value="WB">West Bengal</option><option value="TN">Tamil Nadu</option><option value="HP">Himachal Pradesh</option><option value="TG">Telangana</option><option value="LA">Ladakh (UT)</option><option value="AS">Assam</option><option value="GA">Goa</option><option value="OD">Odisha</option><option value="GJ">Gujarat</option><option value="DNH">Dadra and Nagar Haveli and Daman and Diu (UT)</option><option value="JK">Jammu &amp; Kashmir (UT)</option><option value="KA">Karnataka</option><option value="AP">Andhra Pradesh</option><option value="KL">Kerala</option><option value="ML">Meghalaya</option><option value="OTHER">Other State</option></select></div>
+<div><label for="typingWpm">Typing Speed (words per minute)</label><input type="number" id="typingWpm" inputmode="numeric" placeholder="e.g. 22"></div>
+</div>
+<label for="typingLayout">Typing Layout</label>
+<select id="typingLayout">
+<option value="none">No typing / learning</option>
+<option value="mangal">Hindi Mangal (InScript)</option>
+<option value="krutidev">Hindi KrutiDev</option>
+<option value="remington">Hindi Remington</option>
+<option value="english">English</option>
+</select>
+<button id="checkBtn" type="button">Check My Eligibility</button>
+<p class="small">Your details are not sent to any server. The calculation happens in this phone/browser.</p>
+</section>
+
+<div class="ad"><b>Check before the application deadline passes.</b><br><span class="small">Current openings with official links are listed above. <a href="central.html">View openings</a></span></div>
+
+<section id="results" aria-live="polite"></section>
+
+<section class="card" id="shareCard" hidden>
+<div class="shareHead"><div><h2>Save or Share Your Result</h2>
+<p class="small">Send your matched openings, deadlines and next steps to a friend, or keep a copy for yourself.</p></div></div>
+<div class="actionGrid">
+<button class="alt" id="waBtn" type="button">Share on WhatsApp</button>
+<button id="nativeShareBtn" type="button">Share Result</button>
+<button class="ghost" id="copyBtn" type="button">Copy Result</button>
+<button class="ghost" id="downloadBtn" type="button">Download Result Card</button>
+<button class="ghost" id="printBtn" type="button">Print / Save as PDF</button>
+</div>
+<p class="toast" id="shareToast" aria-live="polite"></p>
+<details><summary>Preview share text</summary><textarea id="shareText" readonly></textarea></details>
+</section>
+
+
+<section id="applyGuide" class="guideView" hidden aria-labelledby="applyGuideTitle">
+<div class="guideInner">
+<button type="button" class="backBtn" id="guideBackBtn">&larr; Back to Results</button>
+<div id="applyGuideContent"></div>
+<button type="button" class="backBtn" id="guideBackBtn2">&larr; Back to Results</button>
+</div>
+</section>
+
+
+<div class="footerNav"><a href="index.html" class="">Home</a><a href="central.html" class="">Central Openings</a><a href="jharkhand.html" class="">Jharkhand Openings</a><a href="state-wise.html" class="">State-wise Openings</a><a href="eligibility.html" class="active">Eligibility Checker</a><a href="guides.html" class="">Guides</a></div><footer><p><b>Government Job Eligibility Checker</b></p><p>Built so that not even one year is wasted on the wrong exam. Verify information against the official notification and apply only through the official website.</p><p class="small">Last updated: 22 December 2026</p></footer>
+
+</main>
+<script src="data.js"></script><script src="app.js"></script></body></html>
