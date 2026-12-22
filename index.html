@@ -46,6 +46,22 @@ textarea{width:100%;min-height:110px;padding:10px;border:1px solid #c4cfda;borde
 .lastdate{display:inline-block;background:#fdf0ec;color:#9a2a1c;border:1px solid #f3c6ba;font-weight:700;border-radius:8px;padding:4px 11px;margin:4px 0;font-size:.9rem}
 .apply{display:inline-block;margin-top:10px;padding:10px 17px;background:var(--brand);color:#fff;border-radius:9px;text-decoration:none;font-weight:700}
 .apply:hover{background:#0c3d4a}
+
+.dashboard{background:linear-gradient(145deg,#0b2530,#0f4c5c 65%,#0e7c66 135%);color:#fff;border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 12px 30px rgba(11,37,48,.22)}
+.dashboard h2{color:#fff;margin:0 0 4px}.dashboard .sub{color:#d7e8e3;margin:0 0 16px;font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:13px;padding:13px;text-align:center}
+.stat b{display:block;font-size:1.65rem;line-height:1}.stat span{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:#d7e8e3}
+.profileChips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.profileChips span{background:#fff;color:#0f4c5c;border-radius:99px;padding:5px 11px;font-size:.82rem;font-weight:700}
+.dashGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.dashPanel{background:#fff;color:var(--ink);border-radius:13px;padding:15px}.dashPanel h3{margin:0 0 9px;color:#0f4c5c}
+.dashPanel ul{margin:0;padding-left:18px}.dashPanel li{margin:6px 0}.dashPanel .deadline{color:#9a2a1c;font-weight:700}
+.actionGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actionGrid button{margin-top:0}
+.shareHead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.shareHead h2{margin:0}.shareHead p{margin:4px 0 14px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand)}details textarea{margin-top:9px}
+.toast{min-height:22px;color:var(--brand2);font-weight:700;font-size:.9rem;margin:10px 0 0}
+@media(max-width:640px){.stats{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:10px 5px}.stat b{font-size:1.35rem}.dashGrid,.actionGrid{grid-template-columns:1fr}.dashboard{padding:17px}}
+@media print{body{background:#fff}.topbar,header,nav,.trust,#openings,.opening,#checker,.ad,#shareCard,footer{display:none!important}main{max-width:none;padding:0}.dashboard{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{break-inside:avoid}}
 .heroBtns{margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.heroBtns a{padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700}.heroBtns .primary{background:#fff;color:var(--brand)}.heroBtns .secondary{border:1px solid rgba(255,255,255,.6);color:#fff}
 </style>
 </head>
@@ -145,10 +161,17 @@ textarea{width:100%;min-height:110px;padding:10px;border:1px solid #c4cfda;borde
 <section id="results" aria-live="polite"></section>
 
 <section class="card" id="shareCard" hidden>
-<h2 style="margin-top:0">Share Your Result</h2>
-<textarea id="shareText" readonly></textarea>
-<button class="alt" id="waBtn" type="button">Send on WhatsApp</button>
-<button class="ghost" id="copyBtn" type="button">Copy Text</button>
+<div class="shareHead"><div><h2>Save or Share Your Result</h2>
+<p class="small">Send your matched openings, deadlines and next steps to a friend, or keep a copy for yourself.</p></div></div>
+<div class="actionGrid">
+<button class="alt" id="waBtn" type="button">Share on WhatsApp</button>
+<button id="nativeShareBtn" type="button">Share Result</button>
+<button class="ghost" id="copyBtn" type="button">Copy Result</button>
+<button class="ghost" id="downloadBtn" type="button">Download Result Card</button>
+<button class="ghost" id="printBtn" type="button">Print / Save as PDF</button>
+</div>
+<p class="toast" id="shareToast" aria-live="polite"></p>
+<details><summary>Preview share text</summary><textarea id="shareText" readonly></textarea></details>
 </section>
 
 
@@ -374,7 +397,30 @@ function matchOpenings(p,today){
     return {id:o.id,name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:m.status,reasons:m.reasons};
   }).sort(function(a,b){return order[a.status]-order[b.status]||new Date(a.expires)-new Date(b.expires);});
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS,OPENINGS:OPENINGS,matchOpenings:matchOpenings};}
+if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS,OPENINGS:OPENINGS,matchOpenings:matchOpenings,resultSummary:resultSummary,profileLabels:profileLabels};}
+
+function resultSummary(p,res,matched){
+  var counts={ok:0,near:0,no:0};
+  matched.forEach(function(o){counts[o.status]++;});
+  var top=matched.filter(function(o){return o.status!=="no";}).slice(0,3);
+  var gaps=[];
+  matched.filter(function(o){return o.status!=="no";}).forEach(function(o){o.reasons.forEach(function(r){
+    if(/gap|short|outside|above|below|check official|enter your/i.test(r)&&gaps.length<5)gaps.push(o.name+": "+r);
+  });});
+  if(!gaps.length)res.forEach(function(r){if(r.status!=="ok"&&gaps.length<3)gaps.push(r.name+": "+r.next);});
+  if(!gaps.length)gaps.push("Apply through the official website before the deadline and start preparing.");
+  return {counts:counts,top:top,gaps:gaps};
+}
+function profileLabels(p){
+  var edu={9:"Below 10th",10:"10th Pass",12:"12th Pass",15:"Graduate"};
+  var states={UP:"Uttar Pradesh",JH:"Jharkhand",BR:"Bihar",MP:"Madhya Pradesh",RJ:"Rajasthan",DL:"Delhi",OTHER:"Other State"};
+  var layouts={none:"Typing: learning",mangal:"Hindi Mangal",krutidev:"Hindi KrutiDev",remington:"Hindi Remington",english:"English typing"};
+  var out=[p.gender==="M"?"Male":"Female","Age "+ageYears(p.dob,new Date()).toFixed(1)+" years",p.category,edu[p.education],states[p.state]];
+  if(p.height)out.push("Height "+p.height+" cm");
+  if(p.gender==="M"&&p.chest)out.push("Chest "+p.chest+" cm");
+  out.push(layouts[p.typingLayout]+(p.typingWpm?" "+p.typingWpm+" wpm":""));
+  return out;
+}
 if(typeof document!=="undefined"){
   var $=function(id){return document.getElementById(id);};
   $("checkBtn").addEventListener("click",function(){
@@ -387,7 +433,16 @@ if(typeof document!=="undefined"){
     var matched=matchOpenings(p,new Date());
     var label={ok:"You appear eligible",near:"Close, but there is a shortfall",no:"Not eligible for this exam"};
     var matchLabel={ok:"Eligible",near:"Close - gap / check official notification",no:"Not eligible"};
-    var html="<h2>Current Openings Matched to Your Profile</h2><p class=\"small\">Automatically matched from your details above. Apply only through the official website before the last date.</p>";
+    var summary=resultSummary(p,res,matched);
+    var html='<section class="dashboard"><p class="eyebrow">Your Result Dashboard</p><h2>'+(summary.counts.ok?summary.counts.ok+" opening"+(summary.counts.ok===1?"":"s")+" matched for you":summary.counts.near?"You are close to "+summary.counts.near+" opening"+(summary.counts.near===1?"":"s"):"No current opening matches yet")+'</h2>';
+    html+='<p class="sub">Based on the details you entered. Final eligibility is decided only by the official notification.</p>';
+    html+='<div class="profileChips">'+profileLabels(p).map(function(x){return "<span>"+x+"</span>";}).join("")+"</div>";
+    html+='<div class="stats"><div class="stat"><b>'+summary.counts.ok+'</b><span>Eligible</span></div><div class="stat"><b>'+summary.counts.near+'</b><span>Close</span></div><div class="stat"><b>'+summary.counts.no+'</b><span>Not eligible</span></div></div>';
+    html+='<div class="dashGrid"><div class="dashPanel"><h3>Top Matched Openings</h3>';
+    if(summary.top.length){html+="<ul>"+summary.top.map(function(o){return "<li><b>"+o.name+'</b> <span class="badge '+o.status+'">'+matchLabel[o.status]+'</span><br><span class="deadline">Last date: '+o.lastDate+"</span></li>";}).join("")+"</ul>";}
+    else html+="<p>No eligible or close opening right now. Review the gaps and check again when a new notification arrives.</p>";
+    html+='</div><div class="dashPanel"><h3>Gaps and Next Steps</h3><ul>'+summary.gaps.map(function(g){return "<li>"+g+"</li>";}).join("")+"</ul></div></div></section>";
+    html+="<h2>Current Openings Matched to Your Profile</h2><p class=\"small\">Automatically matched from your details above. Apply only through the official website before the last date.</p>";
     if(!matched.length)html+='<div class="card"><p>No current opening is open right now. Check again when a new notification comes.</p></div>';
     matched.forEach(function(o){
       html+='<div class="card match"><h3>'+o.name+' <span class="badge '+o.status+'">'+matchLabel[o.status]+"</span></h3>";
@@ -403,11 +458,17 @@ if(typeof document!=="undefined"){
       html+="</ul><p><b>"+r.next+'</b></p><p class="small">'+r.note+" Check the official notification before applying.</p></div>";
     });
     $("results").innerHTML=html;
-    var lines=["My government job eligibility check:","Matched current openings:"];
-    matched.forEach(function(o){lines.push(o.name+": "+matchLabel[o.status]+" (last date "+o.lastDate+")");});
-    res.forEach(function(r){lines.push(r.name+": "+label[r.status]);});
-    lines.push("Check which government job you are eligible for and where you fall short: https://kantajohn7-crypto.github.io/sarkari-eligibility-checker/");
+    var lines=["Government Job Eligibility Result","Profile: "+profileLabels(p).join(" | "),
+      "Matched openings: "+summary.counts.ok+" eligible, "+summary.counts.near+" close, "+summary.counts.no+" not eligible","","Top matched openings:"];
+    if(summary.top.length)summary.top.forEach(function(o){lines.push("- "+o.name+": "+matchLabel[o.status]+" | Last date: "+o.lastDate);});
+    else lines.push("- No eligible or close current opening right now.");
+    lines.push("","Gaps and next steps:");
+    summary.gaps.forEach(function(g){lines.push("- "+g);});
+    lines.push("","Exam eligibility:");
+    res.forEach(function(r){lines.push("- "+r.name+": "+label[r.status]);});
+    lines.push("","Check your eligibility and matched current openings: https://kantajohn7-crypto.github.io/sarkari-eligibility-checker/","Apply only through the official website. No job is guaranteed.");
     $("shareText").value=lines.join("\n");
+    window.__lastResult={profile:profileLabels(p),summary:summary,matched:matched,res:res,text:$("shareText").value};
     $("shareCard").hidden=false;
     $("results").scrollIntoView({behavior:"smooth"});
   });
@@ -423,10 +484,31 @@ if(typeof document!=="undefined"){
     var chip=$("openingsCount");
     if(chip)chip.textContent=open+" current openings";
   })();
-  $("copyBtn").addEventListener("click",function(){
-    $("shareText").select();
-    if(navigator.clipboard)navigator.clipboard.writeText($("shareText").value);
+  function toast(msg){$("shareToast").textContent=msg;}
+  function copyResult(){
+    var text=$("shareText").value;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){toast("Result copied.");});
+    }
+    $("shareText").select();document.execCommand("copy");toast("Result copied.");return Promise.resolve();
+  }
+  $("copyBtn").addEventListener("click",function(){copyResult().catch(function(){toast("Copy failed. Open the preview and copy manually.");});});
+  $("nativeShareBtn").addEventListener("click",function(){
+    var data={title:"Government Job Eligibility Result",text:$("shareText").value,url:"https://kantajohn7-crypto.github.io/sarkari-eligibility-checker/"};
+    if(navigator.share){navigator.share(data).then(function(){toast("Result shared.");}).catch(function(){});}
+    else copyResult().then(function(){toast("Sharing is not available here, so the result was copied.");});
   });
+  $("downloadBtn").addEventListener("click",function(){
+    var esc=function(x){return String(x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+    var d=window.__lastResult||{text:$("shareText").value,profile:[],summary:{counts:{ok:0,near:0,no:0},top:[],gaps:[]}};
+    var top=d.summary.top.map(function(o){return "<li><b>"+esc(o.name)+"</b> - "+esc(o.lastDate)+"</li>";}).join("")||"<li>No eligible or close opening right now.</li>";
+    var gaps=d.summary.gaps.map(function(g){return "<li>"+esc(g)+"</li>";}).join("");
+    var card="<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Government Job Eligibility Result</title><style>body{font-family:Arial,sans-serif;background:#eef3f5;margin:0;padding:24px;color:#16202e}.card{max-width:720px;margin:auto;background:#fff;border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(0,0,0,.12)}h1{color:#0f4c5c}.stats{display:flex;gap:10px}.stats div{flex:1;background:#eaf4f1;border-radius:12px;padding:14px;text-align:center}.stats b{font-size:28px;display:block}a{color:#0f4c5c;font-weight:bold}</style></head><body><main class=\"card\"><h1>Government Job Eligibility Result</h1><p>"+esc(d.profile.join(" | "))+"</p><div class=\"stats\"><div><b>"+d.summary.counts.ok+"</b>Eligible</div><div><b>"+d.summary.counts.near+"</b>Close</div><div><b>"+d.summary.counts.no+"</b>Not eligible</div></div><h2>Top Matched Openings</h2><ul>"+top+"</ul><h2>Gaps and Next Steps</h2><ul>"+gaps+"</ul><p><a href=\"https://kantajohn7-crypto.github.io/sarkari-eligibility-checker/\">Check again or share with a friend</a></p><p>Apply only through the official website. No job is guaranteed.</p></main></body></html>";
+    var blob=new Blob([card],{type:"text/html"});var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download="government-job-eligibility-result.html";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);toast("Result card downloaded.");
+  });
+  $("printBtn").addEventListener("click",function(){window.print();});
 }
 </script>
 </body>
