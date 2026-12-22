@@ -85,7 +85,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 <h1>Which government job are you eligible for?</h1>
 <p>Age, height, chest, running and typing. One profile, a clear answer, and exactly where you fall short.</p>
 <div class="heroBtns"><a class="primary" href="#central-openings">View Central Government Openings</a><a class="secondary" href="#jharkhand-openings">View Jharkhand Openings</a><a class="secondary" href="#checker">Check Eligibility</a></div>
-<div class="chips"><span>13 exams checked</span><span id="openingsCount">43 current openings</span><span id="centralChip">16 Central Government openings</span><span id="stateChip">27 State Government openings</span><span>Jharkhand focus: 3 openings</span><span>Updated 22 Dec 2026</span></div>
+<div class="chips"><span>13 exams checked</span><span id="openingsCount">42 current openings</span><span id="centralChip">14 Central Government openings</span><span id="stateChip">28 State Government openings</span><span>Jharkhand focus: 3 openings</span><span>Updated 22 Dec 2026</span></div>
 </header>
 <nav class="topNav" aria-label="Main sections">
 <div class="navInner">
@@ -95,7 +95,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 <main>
 <div class="trust"><span><b>Please note:</b> this is not a government website.</span><span>Apply only through the official website.</span><span>No job is guaranteed.</span></div>
 
-<h2 id="openings">Current Openings (checked on 22 December 2026, 5:30 PM IST)</h2>
+<h2 id="openings">Current Openings (checked on 22 December 2026, 6:04 PM IST)</h2>
 <p class="small">Only openings whose last date has not passed are listed here. <b>Apply only through the official website.</b> Never pay an agent, and no job is guaranteed. Dates and vacancies can change; the official notification is final.</p>
 <div class="filters" role="group" aria-label="Filter openings by government">
 <button type="button" data-filter="all" class="active">All Openings</button>
@@ -279,7 +279,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 <span class="lastdate">Last date: 31 Dec 2026, 5:00 PM</span><br>
 <div class="applyRow"><a class="apply" href="https://bseidc.bihar.gov.in" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="bseidc">How to Apply A-Z</button></div></div>
 </div>
-<div class="stateGroup" data-state-group="UK"><div class="stateGroupHead"><h4>Uttarakhand</h4><span data-state-count="UK">3 openings</span></div>
+<div class="stateGroup" data-state-group="UK"><div class="stateGroupHead"><h4>Uttarakhand</h4><span data-state-count="UK">4 openings</span></div>
 <div class="card opening" data-gov="state" data-state="UK" data-expires="2026-12-30T23:59:59+05:30"><span class="gov state">State Government · Uttarakhand</span><h3>UKSSSC Uniformed Constable and Other Posts 2026</h3>
 <p><b>1,694 vacancies.</b> Education: 12th pass. Age: 18-25 years on 1 July 2026 for Police Constable, PAC/IRB, Fireman, Forest Guard and Special Tiger Guard; other posts up to 30 or 35 years as per advertisement.</p>
 <p class="small"><b>Physical / Typing:</b> Police height Male 165 cm, Female 152 cm (relaxation for ST/hill area); chest Male 78.8 cm unexpanded. Physical test as per advertisement; typing not required.</p>
@@ -295,6 +295,11 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 <p class="small"><b>Physical / Typing:</b> Physical test for Patwari/Lekhpal and typing/computer requirement for specified posts: check official notification. Uttarakhand domicile, employment registration or schooling condition applies.</p>
 <span class="lastdate">Last date: 10 Jan 2027</span><br>
 <div class="applyRow"><a class="apply" href="https://sssc.uk.gov.in" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="ukgraduate">How to Apply A-Z</button></div></div>
+<div class="card opening" data-gov="state" data-state="UK" data-expires="2027-01-07T23:59:59+05:30"><span class="gov state">State Government · Uttarakhand</span><h3>UKSSSC Draftsman, Surveyor, Cartographer and Technical Posts 2026</h3>
+<p><b>186 vacancies</b> (Draftsman, Surveyor, Cartographer, Technical Manager and related Group C posts), Advertisement No. 86/UKSSSC/2026 dated 30 Nov 2026. Education: prescribed technical qualification for the post, such as Civil Engineering diploma, Draftsman/Surveyor/Cartographer diploma or ITI certificate; check official notification for your post. Age: 18-42 years on 1 July 2026 for most posts (21-42 for some posts).</p>
+<p class="small"><b>Physical / Typing:</b> Written examination as per advertisement; typing not required. Fee: check official notification. Correction window 11-13 Jan 2027.</p>
+<span class="lastdate">Last date: 7 Jan 2027</span><br>
+<div class="applyRow"><a class="apply" href="https://sssc.uk.gov.in" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="ukdraftsman">How to Apply A-Z</button></div></div>
 </div>
 <div class="stateGroup" data-state-group="WB"><div class="stateGroupHead"><h4>West Bengal</h4><span data-state-count="WB">6 openings</span></div>
 <div class="card opening" data-gov="state" data-state="WB" data-expires="2026-12-22T15:00:00+05:30"><span class="gov state">State Government · West Bengal</span><h3>WBPSC West Bengal Audit and Accounts Service 2023</h3>
@@ -762,6 +767,17 @@ var OPENINGS=[
     else if(a>28)r.push("Age is "+a.toFixed(1)+" years on 1 July 2026; Patwari closes at 28 and Lekhpal at 35, other posts go to 42. Check post-wise age in the official notification.");
     else r.push("Age is within 21-42 on 1 July 2026.");
     r.push("Check official notification: Uttarakhand domicile/employment registration/schooling condition, subject, typing and computer certificate differ by post.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"ukdraftsman",gov:"state",state:"UK",stateName:"Uttarakhand",name:"UKSSSC Draftsman, Surveyor, Cartographer and Technical Posts 2026",vacancy:"186 vacancies (Advertisement No. 86/UKSSSC/2026)",edu:10,eduText:"Prescribed technical qualification for the post: Civil Engineering diploma, Draftsman/Surveyor/Cartographer diploma or ITI certificate as per advertisement",
+  ageText:"18-42 years on 1 July 2026 for most posts; 21-42 for some posts",lastDate:"7 Jan 2027",expires:"2027-01-07T23:59:59+05:30",
+  link:"https://sssc.uk.gov.in",linkText:"Apply on the official UKSSSC website",physicalText:"Written examination as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    if(p.education<10){r.push("Education gap: at least High School plus the prescribed technical diploma/certificate is required.");hard=true;}
+    else r.push("Check official notification: the exact diploma/ITI certificate for your post is compulsory and is not collected in this form.");
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 18 is required (21 for some posts).");}
+    else if(a>42){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above the 42-year limit. Check official notification for category relaxation.");hard=true;}
+    else r.push("Age is within 18-42 on 1 July 2026; some posts need minimum 21, check post-wise age.");
+    r.push("Check official notification: Uttarakhand domicile/employment registration/schooling condition and fee are not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}},
  {id:"wblda",gov:"state",state:"WB",stateName:"West Bengal",name:"WBPSC Livestock Development Assistant 2026",vacancy:"270 vacancies",edu:10,eduText:"Madhyamik (10th) plus one-year Prani Sampad Bikash Prashikshan certificate recognised by the Board of Veterinary Education, West Bengal",
   ageText:"18-45 years on 1 Jan 2024; West Bengal SC/ST 5 years, OBC (NCL) 3 years relaxation",lastDate:"27 Dec 2026, 3:00 PM",expires:"2026-12-27T15:00:00+05:30",
