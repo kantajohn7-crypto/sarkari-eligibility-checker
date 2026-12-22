@@ -789,6 +789,57 @@ var OPENINGS=[
     else r.push("Age is within 18-32 years on 1 Jan 2026.");
     r.push("Check official notification: shorthand skill, category/reservation, domicile and document conditions are not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}}
+ ,{id:"jkssbadvt4",gov:"state",state:"JK",stateName:"Jammu & Kashmir",name:"JKSSB Various Department Posts 2026, Advertisement No. 04 of 2026 (130 Posts)",vacancy:"130 UT/Divisional/District cadre vacancies in 6 departments (ARI and Trainings 42; Industries and Commerce 34; Home 21; Agriculture Production 17; Higher Education 15; Law 1), Advt. No. 04 of 2026; applications reopened 16 Dec 2026",edu:10,eduText:"Post-wise qualification for your Item No. 45 to 91 in Annexure-A; valid Jammu & Kashmir domicile certificate required; check official notification",
+  ageText:"18-40 years Open Merit as on 1 Jan 2026 (43 SC/ST/RBA/ALC-IB/EWS/OBC; 42 PwBD; 48 ex-servicemen)",lastDate:"14 Jan 2027, 11:59 PM (form and fee)",expires:"2027-01-14T23:59:59+05:30",
+  link:"https://jkssb.nic.in",linkText:"Apply on the official JKSSB website - live face capture is mandatory",
+  physicalText:"Objective written/OMR examination as per advertisement; live face capture through camera is mandatory, uploaded photograph/screenshot is not allowed; fee Rs 600 (Rs 500 SC/ST-1/ST-2/EWS/PwBD)",
+  customSteps:[["Read Advertisement No. 04 of 2026","Download the advertisement and the 15 Dec 2026 instructions notice from jkssb.nic.in. Find your Item No. 45 to 91 in Annexure-A and check qualification, cadre, category and domicile conditions."],["Confirm domicile and age","Valid Jammu & Kashmir domicile certificate is compulsory. Age is counted as on 1 Jan 2026: up to 40 Open Merit, 43 reserved categories stated in the advertisement."],["Register on JKSSB portal","Apply online only on jkssb.nic.in between 16 Dec 2026 and 14 Jan 2027, 11:59 PM. Use your own mobile number and email."],["Live face capture - no photo upload","Live face capture through laptop webcam or phone camera is mandatory for this advertisement. Uploaded photographs and screenshots are not allowed. Use latest Chrome/Edge/Firefox, even light, plain background, face centred and uncovered, and do not refresh during capture."],["Fill form and pay fee","Select the correct item number and cadre, fill details exactly as in documents, preview, and pay fee online: Rs 600, or Rs 500 for SC/ST-1/ST-2/EWS/PwBD. Fee last date is also 14 Jan 2027, 11:59 PM."],["Submit and save proof","Final-submit, download/print the application and fee receipt, and check jkssb.nic.in for syllabus, exam date and admit card."]],
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));
+    if(a<18||a>40){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, outside 18-40 Open Merit; check category relaxation (up to 43) in the advertisement.");}
+    else r.push("Age is within 18-40 years on 1 Jan 2026.");
+    r.push("Check official notification: post-wise qualification by item number, J&K domicile certificate, category and document conditions are not collected in this form. Live face capture is mandatory; photo upload is not allowed.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"wapcos184",gov:"central",name:"WAPCOS Field Supervisor, Field Engineer and Expert Posts 2026 (184 Consultant Posts)",vacancy:"184 temporary consultant vacancies for TPI and RDSS projects (Field Supervisor 107; Field Engineer 26; Team Leader and other experts), Advt. WAPCOS/HR/TPI & RDSS/TECH/2026; not permanent appointment",edu:14,eduText:"Diploma/B.E./B.Tech in prescribed engineering discipline for most posts (some expert posts MCA/MBA/CA/CMA); relevant experience required, generally 2 years or more; check official notification",
+  ageText:"Maximum 58 years; age and experience counted as on 1 Dec 2026",lastDate:"3 Jan 2027",expires:"2027-01-03T23:59:59+05:30",
+  link:"https://rep.wapcos.co.in/careers/",linkText:"Apply on the official WAPCOS Recruitment and Empanelment Portal",
+  physicalText:"Shortlisting/interview as per advertisement; temporary project consultant engagement only, no claim to permanent absorption; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-01T00:00:00"));
+    if(p.education<14){r.push("Education gap: Diploma/B.E./B.Tech in the prescribed discipline (or MCA/MBA/CA/CMA for expert posts) is required.");hard=true;}
+    if(a>58){r.push("Age is "+a.toFixed(1)+" years on 1 Dec 2026, above maximum 58.");}
+    else r.push("Age is within maximum 58 years on 1 Dec 2026.");
+    r.push("Check official notification: exact discipline, years of experience and project location differ by post and are not collected in this form. Temporary consultant posts only.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"mizoramhst",gov:"state",state:"MZ",stateName:"Mizoram",name:"Mizoram PSC High School Teacher 2026 (57 Posts)",vacancy:"57 vacancies (General 19; Mathematics 18; Science 20), Advertisement No. 27 of 2026-2027, School Education Department",edu:16,eduText:"Graduate with B.Ed. in the prescribed subject stream; separate application for each eligible stream; check official notification for language/computer conditions",
+  ageText:"21-35 years as on 1 Aug 2026, relaxation as per advertisement",lastDate:"4 Feb 2027, 4:00 PM",expires:"2027-02-04T16:00:00+05:30",
+  link:"https://mpsconline.mizoram.gov.in/",linkText:"Apply on the official Mizoram PSC online portal",
+  physicalText:"Direct recruitment examination and interview as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-08-01T00:00:00"));
+    if(p.education<16){r.push("Education gap: Graduate with B.Ed. in the prescribed subject stream is required.");hard=true;}
+    if(a<21||a>35){r.push("Age is "+a.toFixed(1)+" years on 1 Aug 2026, outside 21-35; check relaxation in the advertisement.");}
+    else r.push("Age is within 21-35 years on 1 Aug 2026.");
+    r.push("Check official notification: subject stream, language, computer, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"mizoraminformatics",gov:"state",state:"MZ",stateName:"Mizoram",name:"Mizoram PSC Informatics Officer 2026 (4 Posts)",vacancy:"4 Group A (Gazetted) vacancies, Advertisement No. 28 of 2026-2027, Information & Communication Technology Department",edu:16,eduText:"B.E./B.Tech (CS/IT/Electronics), M.Sc. (CS/IT), MCA or MBA with IT specialisation as prescribed; check official notification",
+  ageText:"18-35 years, relaxation and cut-off date as per advertisement",lastDate:"21 Jan 2027, 4:00 PM",expires:"2027-01-21T16:00:00+05:30",
+  link:"https://mpsconline.mizoram.gov.in/",linkText:"Apply on the official Mizoram PSC online portal",
+  physicalText:"Direct recruitment examination and interview as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-21T00:00:00"));
+    if(p.education<16){r.push("Education gap: prescribed B.E./B.Tech, M.Sc., MCA or MBA (IT) qualification is required.");hard=true;}
+    if(a<18||a>35){r.push("Age is "+a.toFixed(1)+" years, outside 18-35; check cut-off date and relaxation in the advertisement.");}
+    else r.push("Age is within 18-35 years; confirm the cut-off date in the advertisement.");
+    r.push("Check official notification: exact qualification, language, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"sikkimaeagri",gov:"state",state:"SK",stateName:"Sikkim",name:"Sikkim PSC Assistant Engineer (Agriculture) 2026 (7 Posts)",vacancy:"7 Junior Grade vacancies, Advertisement No. 24/SPSC/EXAM/2026, Sikkim State Agriculture Engineering Service; local candidates only",edu:16,eduText:"B.E./B.Tech in Agricultural Engineering; Sikkim Subject Certificate or Certificate of Identification required; check official notification",
+  ageText:"21-40 years as on 31 Jan 2027",lastDate:"31 Jan 2027 (fee Rs 500 online)",expires:"2027-01-31T23:59:59+05:30",
+  link:"https://spsc.sikkim.gov.in",linkText:"Apply on the official Sikkim PSC website",
+  physicalText:"Written examination, document scrutiny and interview as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-31T00:00:00"));
+    if(p.education<16){r.push("Education gap: B.E./B.Tech in Agricultural Engineering is required.");hard=true;}
+    if(a<21||a>40){r.push("Age is "+a.toFixed(1)+" years on 31 Jan 2027, outside 21-40; check relaxation in the advertisement.");}
+    else r.push("Age is within 21-40 years on 31 Jan 2027.");
+    r.push("Check official notification: only local Sikkim candidates with Subject Certificate/Certificate of Identification can apply; category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}}
+
 
 ];
 
@@ -880,7 +931,12 @@ var APPLY_STAGES={
  keralapsc193:"Written test, physical/skill test and document verification only where prescribed for your Kerala PSC category number; submit examination confirmation if a test is held.",
  sribs:"Shortlisting, interview and document verification as per KSCSTE-SRIBS notification.",
  mpscsteno:"Shorthand/stenography skill test at 80 wpm, written examination and document verification as per Meghalaya PSC Advertisement No. 02/2026-2027.",
- ukdraftsman:"Written examination, document verification and medical examination as per UKSSSC Advertisement No. 86/UKSSSC/2026."
+ ukdraftsman:"Written examination, document verification and medical examination as per UKSSSC Advertisement No. 86/UKSSSC/2026.",
+ jkssbadvt4:"Objective written/OMR examination, document verification and medical examination as per JKSSB Advertisement No. 04 of 2026. Live face capture is mandatory in the application; uploaded photograph is not allowed.",
+ wapcos184:"Shortlisting/interview and document verification as per WAPCOS Advt. WAPCOS/HR/TPI & RDSS/TECH/2026; temporary consultant engagement only.",
+ mizoramhst:"Direct recruitment examination, interview and document verification as per Mizoram PSC Advertisement No. 27 of 2026-2027.",
+ mizoraminformatics:"Direct recruitment examination, interview and document verification as per Mizoram PSC Advertisement No. 28 of 2026-2027.",
+ sikkimaeagri:"Written examination, document scrutiny, interview and medical examination as per Sikkim PSC Advertisement No. 24/SPSC/EXAM/2026; local candidates only."
 };
 function escHtml(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function applyGuideData(id){
@@ -944,7 +1000,7 @@ function resultSummary(p,res,matched){
 }
 function profileLabels(p){
   var edu={"9":"Below 10th","10":"10th Pass","12":"12th Pass","13:iti":"ITI","14:diploma":"Diploma","15":"Graduate","16:btech":"B.Tech / B.E.","16:mbbs":"MBBS / BDS","16:bed":"B.Ed","17:ca":"CA / CMA / CS","17":"Post Graduate / Master","18":"M.Phil","19":"PhD"};
-  var states={UP:"Uttar Pradesh",JH:"Jharkhand",BR:"Bihar",MP:"Madhya Pradesh",RJ:"Rajasthan",DL:"Delhi",UK:"Uttarakhand",WB:"West Bengal",TN:"Tamil Nadu",HP:"Himachal Pradesh",TG:"Telangana",LA:"Ladakh (UT)",AS:"Assam",GA:"Goa",OD:"Odisha",GJ:"Gujarat",DNH:"Dadra and Nagar Haveli and Daman and Diu (UT)",JK:"Jammu & Kashmir (UT)",KA:"Karnataka",OTHER:"Other State"};
+  var states={UP:"Uttar Pradesh",JH:"Jharkhand",BR:"Bihar",MP:"Madhya Pradesh",RJ:"Rajasthan",DL:"Delhi",UK:"Uttarakhand",WB:"West Bengal",TN:"Tamil Nadu",HP:"Himachal Pradesh",TG:"Telangana",LA:"Ladakh (UT)",AS:"Assam",GA:"Goa",OD:"Odisha",GJ:"Gujarat",DNH:"Dadra and Nagar Haveli and Daman and Diu (UT)",JK:"Jammu & Kashmir (UT)",KA:"Karnataka",AP:"Andhra Pradesh",KL:"Kerala",ML:"Meghalaya",MZ:"Mizoram",SK:"Sikkim",OTHER:"Other State"};
   var layouts={none:"Typing: learning",mangal:"Hindi Mangal",krutidev:"Hindi KrutiDev",remington:"Hindi Remington",english:"English typing"};
   var out=[p.gender==="M"?"Male":"Female","Age "+ageYears(p.dob,new Date()).toFixed(1)+" years",p.category,edu[p.eduKey||String(p.education)]||"Graduate",states[p.state]];
   if(p.height)out.push("Height "+p.height+" cm");
