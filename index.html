@@ -42,7 +42,7 @@ button:hover{background:#0c3d4a}button.alt{background:#128c4b}button.ghost{backg
 h2{font-size:1.28rem;margin:30px 0 8px;color:#102a38}h3{font-size:1.05rem}
 footer{font-size:.86rem;color:var(--muted);border-top:1px solid var(--line);margin-top:30px;padding:18px 4px 0;text-align:center}
 textarea{width:100%;min-height:110px;padding:10px;border:1px solid #c4cfda;border-radius:9px;font-size:.92rem}
-.opening{border-left:4px solid var(--brand2)}.opening h3{margin:0 0 6px}
+.opening{border-left:4px solid var(--brand2)}.opening h3{margin:0 0 6px}.match{border-left:4px solid var(--accent)}.match h3{margin:0 0 6px}.match .meta{margin:6px 0}.match ul{margin:8px 0;padding-left:20px}
 .lastdate{display:inline-block;background:#fdf0ec;color:#9a2a1c;border:1px solid #f3c6ba;font-weight:700;border-radius:8px;padding:4px 11px;margin:4px 0;font-size:.9rem}
 .apply{display:inline-block;margin-top:10px;padding:10px 17px;background:var(--brand);color:#fff;border-radius:9px;text-decoration:none;font-weight:700}
 .apply:hover{background:#0c3d4a}
@@ -284,7 +284,97 @@ function evaluate(p, today){
     return {name:ex.name,status:status,gaps:gaps,next:next,note:ex.note,yearsLeft:yearsLeft};
   });
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS};}
+
+var OPENINGS=[
+ {id:"nda",name:"UPSC NDA and Naval Academy (I) 2027",vacancy:"394 vacancies (tentative)",edu:12,eduText:"12th pass; Physics, Chemistry and Mathematics for Air Force/Navy",
+  ageText:"Unmarried candidates born between 1 July 2008 and 1 July 2011",lastDate:"22 Dec 2026, 6:00 PM",expires:"2026-12-22T18:00:00+05:30",
+  link:"https://upsconline.nic.in",linkText:"Apply on the official website",
+  check:function(p,age){var r=[],hard=false,near=false;var dob=new Date(p.dob+"T00:00:00");
+    if(p.education<12){r.push("Education gap: 12th pass is required.");hard=true;}
+    if(dob<new Date("2008-07-01T00:00:00")||dob>new Date("2011-07-01T00:00:00")){r.push("Date of birth is outside 1 July 2008 to 1 July 2011.");hard=true;}
+    else r.push("Date of birth is within the stated range.");
+    r.push("Check official notification: unmarried status, subject requirement for your wing, and medical/physical standards are not collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"cds",name:"UPSC CDS (I) 2027",vacancy:"451 vacancies (tentative)",edu:15,eduText:"Graduate (subject requirements vary by academy)",
+  ageText:"Varies by academy, generally born between 2003 and 2009",lastDate:"22 Dec 2026, 6:00 PM",expires:"2026-12-22T18:00:00+05:30",
+  link:"https://upsconline.nic.in",linkText:"Apply on the official website",
+  check:function(p,age){var r=[],hard=false;var y=new Date(p.dob+"T00:00:00").getFullYear();
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(y<2003||y>2009){r.push("Birth year is outside the general 2003-2009 range stated for academies.");hard=true;}
+    else r.push("Birth year is within the general range stated.");
+    r.push("Check official notification: exact date-of-birth range, subject requirement and marital status differ by academy.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"rbi",name:"RBI Grade A Officer (General) 2026",vacancy:"40 vacancies",edu:15,eduText:"Graduate with at least 55% marks (45% for SC/ST/PwBD) or a Post-Graduate degree",
+  ageText:"21 years completed and under 28 as on 1 Dec 2026",lastDate:"24 Dec 2026, 6:00 PM",expires:"2026-12-24T18:00:00+05:30",
+  link:"https://www.rbi.org.in/scripts/Bs_viewcontent.aspx?Id=5241",linkText:"Read the official RBI notification",
+  check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-12-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 Dec 2026; 21 years completed is required.");near=true;}
+    else if(a>=28){r.push("Age is "+a.toFixed(1)+" years on 1 Dec 2026; under 28 is required. Check official notification for any category relaxation.");hard=true;}
+    else r.push("Age is within 21 to under 28 on 1 Dec 2026.");
+    r.push("Check official notification: your percentage of marks is not collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"icg",name:"Indian Coast Guard Assistant Commandant 2028 Course",vacancy:"170 vacancies (tentative)",edu:15,eduText:"Graduate; Mathematics and Physics in 12th for General Duty",
+  ageText:"21-25 years as on 1 July 2027",lastDate:"3 Jan 2027 (confirm the date on the portal)",expires:"2027-01-03T23:59:59+05:30",
+  link:"https://joinindiancoastguard.cdac.in",linkText:"Apply on the official website",
+  check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2027-07-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2027; at least 21 is required.");near=true;}
+    else if(a>=26){r.push("Age is "+a.toFixed(1)+" years on 1 July 2027, above the 21-25 range. Check official notification for any category relaxation.");hard=true;}
+    else r.push("Age is within the 21-25 range on 1 July 2027.");
+    r.push("Check official notification: 12th subjects, branch eligibility and physical/medical standards are not collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"upsi",name:"UP Police Sub-Inspector 2026",vacancy:"1,668 vacancies",edu:15,eduText:"Graduate",
+  ageText:"21-28 years as on 1 July 2026 (5 years relaxation for UP SC/ST/OBC candidates)",lastDate:"4 Jan 2027",expires:"2027-01-04T23:59:59+05:30",
+  link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",linkText:"Apply on the official website",
+  check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    var relax=(p.state==="UP"&&p.category!=="GEN")?5:0;var max=29+relax;
+    if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 21 is required.");near=true;}
+    else if(a>=max){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above the limit for your category/state.");hard=true;}
+    else r.push("Age is within the limit on 1 July 2026"+(relax?" with UP category relaxation":"")+".");
+    r.push("Check official notification: physical standards for Sub-Inspector are not verified on this page.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"upconstable",name:"UP Police Constable 2026",vacancy:"2,954 vacancies (Civil Police 2,060; Special Security Force 894, Male only)",edu:12,eduText:"12th pass",
+  ageText:"As on 1 July 2026, Male 18-22 and Female 18-25 (5 years relaxation for UP SC/ST/OBC candidates)",lastDate:"10 Jan 2027",expires:"2027-01-10T23:59:59+05:30",
+  link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",linkText:"Apply on the official website",
+  check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
+    var relax=(p.state==="UP"&&p.category!=="GEN")?5:0;var max=(p.gender==="M"?22:25)+relax;
+    if(p.education<12){r.push("Education gap: 12th pass is required.");hard=true;}
+    if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 18 is required.");near=true;}
+    else if(a>=max){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above the "+(p.gender==="M"?"Male":"Female")+" limit for your category/state.");hard=true;}
+    else r.push("Age is within the limit on 1 July 2026"+(relax?" with UP category relaxation":"")+".");
+    var hReq=(p.category==="ST"?{M:160,F:147}:{M:168,F:152})[p.gender];
+    if(!p.height){r.push("Enter your height; at least "+hReq+" cm is required as per the standards on this page.");near=true;}
+    else if(p.height<hReq){r.push("Height gap: "+(hReq-p.height).toFixed(1)+" cm short ("+hReq+" cm is required).");hard=true;}
+    else r.push("Height is sufficient ("+p.height+" cm; "+hReq+" cm is required).");
+    if(p.gender==="M"){var cReq=p.category==="ST"?77:79;
+      if(!p.chest){r.push("Enter your chest measurement; at least "+cReq+" cm unexpanded is required.");near=true;}
+      else if(p.chest<cReq){r.push("Chest gap: "+(cReq-p.chest).toFixed(1)+" cm short ("+cReq+" cm is required).");near=true;}
+      else r.push("Chest is sufficient ("+p.chest+" cm; "+cReq+" cm is required).");
+    }else r.push("Civil Police posts are open to Female candidates; Special Security Force posts are Male only.");
+    r.push("Running target: "+(p.gender==="M"?"4.8 km in 25 minutes":"2.4 km in 14 minutes")+". Confirm physical standards in the official notification.");
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
+ {id:"erapprentice",name:"Railway Eastern Railway Act Apprentice 2026-27",vacancy:"3,304 training slots (training, not a permanent railway job)",edu:10,eduText:"10th with at least 50% marks plus an ITI certificate",
+  ageText:"15 years completed and under 24",lastDate:"21 Jan 2027, 6:00 PM",expires:"2027-01-21T18:00:00+05:30",
+  link:"https://www.rrcer.org/notice_board.html",linkText:"View the official notice board",
+  check:function(p,age){var r=[],hard=false,near=false;
+    if(p.education<10){r.push("Education gap: 10th pass plus ITI certificate is required.");hard=true;}
+    if(age<15){r.push("Age gap: "+age.toFixed(1)+" years; 15 years completed is required.");near=true;}
+    else if(age>=24){r.push("Age is "+age.toFixed(1)+" years; under 24 is required. Check official notification for the exact cut-off date and any relaxation.");hard=true;}
+    else r.push("Age appears within 15 to under 24; check official notification for the exact cut-off date.");
+    r.push("Check official notification: 10th percentage and ITI trade/certificate are not collected in this form.");near=true;
+    return{status:hard?"no":(near?"near":"ok"),reasons:r};}}
+];
+function matchOpenings(p,today){
+  today=today||new Date();var age=ageYears(p.dob,today);
+  var order={ok:0,near:1,no:2};
+  return OPENINGS.filter(function(o){return new Date(o.expires)>today;}).map(function(o){
+    var m=o.check(p,age);
+    return {id:o.id,name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:m.status,reasons:m.reasons};
+  }).sort(function(a,b){return order[a.status]-order[b.status]||new Date(a.expires)-new Date(b.expires);});
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS,OPENINGS:OPENINGS,matchOpenings:matchOpenings};}
 if(typeof document!=="undefined"){
   var $=function(id){return document.getElementById(id);};
   $("checkBtn").addEventListener("click",function(){
@@ -294,15 +384,27 @@ if(typeof document!=="undefined"){
       typingWpm:parseFloat($("typingWpm").value)||0,typingLayout:$("typingLayout").value};
     if(!p.dob){alert("Please fill your Date of Birth first.");return;}
     var res=evaluate(p,new Date());
+    var matched=matchOpenings(p,new Date());
     var label={ok:"You appear eligible",near:"Close, but there is a shortfall",no:"Not eligible for this exam"};
-    var html="<h2>Your Result</h2>";
+    var matchLabel={ok:"Eligible",near:"Close - gap / check official notification",no:"Not eligible"};
+    var html="<h2>Current Openings Matched to Your Profile</h2><p class=\"small\">Automatically matched from your details above. Apply only through the official website before the last date.</p>";
+    if(!matched.length)html+='<div class="card"><p>No current opening is open right now. Check again when a new notification comes.</p></div>';
+    matched.forEach(function(o){
+      html+='<div class="card match"><h3>'+o.name+' <span class="badge '+o.status+'">'+matchLabel[o.status]+"</span></h3>";
+      html+='<p class="meta"><b>'+o.vacancy+"</b><br>Qualification: "+o.eduText+"<br>Age: "+o.ageText+"</p>";
+      html+='<span class="lastdate">Last date: '+o.lastDate+"</span><ul>";
+      o.reasons.forEach(function(k){html+="<li>"+k+"</li>";});
+      html+='</ul><a class="apply" href="'+o.link+'" rel="noopener">'+o.linkText+"</a></div>";
+    });
+    html+="<h2>Your Exam Eligibility Result</h2>";
     res.forEach(function(r){
       html+='<div class="card exam"><h3>'+r.name+' <span class="badge '+r.status+'">'+label[r.status]+"</span></h3><ul>";
       r.gaps.forEach(function(k){html+="<li>"+k+"</li>";});
       html+="</ul><p><b>"+r.next+'</b></p><p class="small">'+r.note+" Check the official notification before applying.</p></div>";
     });
     $("results").innerHTML=html;
-    var lines=["My government job eligibility check:"];
+    var lines=["My government job eligibility check:","Matched current openings:"];
+    matched.forEach(function(o){lines.push(o.name+": "+matchLabel[o.status]+" (last date "+o.lastDate+")");});
     res.forEach(function(r){lines.push(r.name+": "+label[r.status]);});
     lines.push("Check which government job you are eligible for and where you fall short: https://kantajohn7-crypto.github.io/sarkari-eligibility-checker/");
     $("shareText").value=lines.join("\n");
