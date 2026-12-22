@@ -1021,12 +1021,26 @@ var OPENINGS=[
     else if(a>42+relax){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above the limit for your category/state.");hard=true;}
     else r.push("Age is within the limit on 1 July 2026 for your category/state.");
     r.push("Check official notification: Uttarakhand domicile, employment exchange registration or schooling condition applies as per advertisement.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"keralapsc221",gov:"state",state:"KL",stateName:"Kerala",name:"Kerala PSC Category Nos. 221/2026 to 253/2026",vacancy:"Vacancies as per category notification, Extraordinary Gazette 16 Dec 2026; includes Police Constable (Trainee) Cat. 227 and Woman Police Constable Cat. 242; many categories are NCA community-restricted or Society Category",edu:10,eduText:"Post-wise qualification for your category number; check official notification",
+  ageText:"Post-wise age limit for your category number; check official notification",lastDate:"20 Jan 2027, 12:00 midnight",expires:"2027-01-20T23:59:59+05:30",
+  link:"https://www.keralapsc.gov.in/notifications",linkText:"Apply through One Time Registration on the official Kerala PSC website",physicalText:"Written/physical/skill test only where prescribed for the category; check official notification for fee",
+  check:function(p,age){var r=[],hard=false;
+    r.push("Check official notification: qualification, age, community (NCA categories), district and document conditions differ by category number and are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"goatet",gov:"state",state:"GA",stateName:"Goa",name:"Goa Teacher Eligibility Test (GTET) January 2027",vacancy:"Eligibility test, Paper I (Classes 1-5) and Paper II (Classes 6-8); not a vacancy. Exam rescheduled: Paper I 23 Jan 2027, Paper II 24 Jan 2027 (Circular No. 97 dated 21 Dec 2026)",edu:12,eduText:"Teacher-training qualification as prescribed for the chosen paper in the official information bulletin; final-year NCTE/RCI teacher-education candidates also eligible as per bulletin",
+  ageText:"Check official information bulletin",lastDate:"31 Dec 2026 (extended by Circular No. 95 dated 17 Dec 2026; fee Rs 1,800 one paper / Rs 3,000 both papers General-OBC, Rs 900 / Rs 1,500 SC-ST, PwD exempt)",expires:"2026-12-31T23:59:59+05:30",
+  link:"https://www.gbshse.in",linkText:"Apply through Services on the official Goa Board (GBSHSE) website",physicalText:"Written eligibility test only; biometric capture and training 4-6 Jan 2027 as per bulletin; no physical or typing test",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<12){r.push("Education gap: Senior Secondary with the prescribed teacher-training qualification is generally required for Paper I; graduation with B.Ed. type qualification for Paper II. Check official information bulletin.");hard=true;}
+    else r.push("Check official information bulletin: exact qualification combination and percentage for Paper I or Paper II are not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}}
-
 
 ];
 
 var APPLY_STAGES={
+ keralapsc221:"Written test, physical/skill test and document verification only where prescribed for your Kerala PSC category number; submit examination confirmation if a test is held.",
+ goatet:"Written eligibility test, Paper I on 23 Jan 2027 and Paper II on 24 Jan 2027; qualifying GTET makes you eligible to apply for teacher recruitment in Goa, it is not itself an appointment.",
  itpogroupc:"Shortlisting through SSC 2024 / GATE score as per post, document verification and medical examination as per ITPO advertisement. Only SSC 2024 / GATE candidates who were not finally recommended can apply.",
  nlcapprentice:"Selection by percentage of marks in degree/diploma, document verification and joining as per advertisement. One-year apprenticeship training only, no claim to permanent employment.",
  ukmssbtutor:"Objective-type offline written examination, document verification and medical examination as per UKMSSB advertisement.",
