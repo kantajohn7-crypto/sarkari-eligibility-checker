@@ -1035,12 +1035,24 @@ var OPENINGS=[
     if(p.education<12){r.push("Education gap: Senior Secondary with the prescribed teacher-training qualification is generally required for Paper I; graduation with B.Ed. type qualification for Paper II. Check official information bulletin.");hard=true;}
     else r.push("Check official information bulletin: exact qualification combination and percentage for Paper I or Paper II are not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}}
+,
+ {id:"ipaalhwje",gov:"central",name:"IPA ALHW Junior Engineer Civil and Mechanical 2026 (28 Posts)",vacancy:"28 vacancies (Junior Engineer Civil 20; Junior Engineer Mechanical 8), Advertisement No. 2026/ALHW/01 dated 27 Nov 2026, Andaman Lakshadweep Harbour Works, Pay Level 6",edu:14,eduText:"Diploma in Civil Engineering for JE Civil or Diploma in Mechanical Engineering for JE Mechanical from a recognised institution; higher B.E./B.Tech./M.E./M.Tech. in the same discipline also eligible",
+  ageText:"Maximum 30 years on the closing date, relaxation as per Government of India norms (SC/ST 5 years, OBC 3 years, PwBD 10 years)",lastDate:"7 Jan 2027 (tentative closing date in advertisement; fee Rs 400 UR, Rs 300 OBC/EWS, nil SC/ST/Women/PwBD/Ex-Servicemen)",expires:"2027-01-07T23:59:59+05:30",
+  link:"https://jobapply.in/IPA2026ALHW/",linkText:"Apply on the official IPA ALHW application portal - Advt. 2026/ALHW/01",
+  physicalText:"Computer Based Test (100 questions, 120 minutes, 1/4 negative marking; minimum 60% in Technical section to shortlist), document verification and medical examination; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-07T00:00:00"));
+    if(p.education<14){r.push("Education gap: Diploma in Civil or Mechanical Engineering (or higher same-discipline degree) is required.");hard=true;}
+    if(a>30){r.push("Age is "+a.toFixed(1)+" years on 7 Jan 2027, above maximum 30; check relaxation in the advertisement.");}
+    else r.push("Age is within maximum 30 years on 7 Jan 2027.");
+    r.push("Check official notification: your diploma discipline must match Civil or Mechanical post; category and document conditions are not collected in this form. Closing date is marked tentative in the advertisement.");
+    return{status:hard?"no":"near",reasons:r};}}
 
 ];
 
 var APPLY_STAGES={
  keralapsc221:"Written test, physical/skill test and document verification only where prescribed for your Kerala PSC category number; submit examination confirmation if a test is held.",
  goatet:"Written eligibility test, Paper I on 23 Jan 2027 and Paper II on 24 Jan 2027; qualifying GTET makes you eligible to apply for teacher recruitment in Goa, it is not itself an appointment.",
+ ipaalhwje:"Computer Based Test, document verification and medical examination as per IPA Advertisement No. 2026/ALHW/01. Minimum 60% in the Technical section is needed to shortlist.",
  itpogroupc:"Shortlisting through SSC 2024 / GATE score as per post, document verification and medical examination as per ITPO advertisement. Only SSC 2024 / GATE candidates who were not finally recommended can apply.",
  nlcapprentice:"Selection by percentage of marks in degree/diploma, document verification and joining as per advertisement. One-year apprenticeship training only, no claim to permanent employment.",
  ukmssbtutor:"Objective-type offline written examination, document verification and medical examination as per UKMSSB advertisement.",
