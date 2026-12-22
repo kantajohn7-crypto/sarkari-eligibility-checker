@@ -83,7 +83,7 @@ function evaluate(p, today){
 
 var OPENINGS=[
  {id:"nda",gov:"central",name:"UPSC NDA and Naval Academy (I) 2027",vacancy:"394 vacancies (tentative)",edu:12,eduText:"12th pass; Physics, Chemistry and Mathematics for Air Force/Navy",
-  ageText:"Unmarried candidates born between 1 July 2008 and 1 July 2011",lastDate:"22 Dec 2026, 6:00 PM",expires:"2026-12-22T18:00:00+05:30",
+  ageText:"Unmarried candidates born between 1 July 2008 and 1 July 2011",lastDate:"24 Dec 2026, 6:00 PM (extended)",expires:"2026-12-24T18:00:00+05:30",
   link:"https://upsconline.nic.in",linkText:"Apply on the official website",physicalText:"SSB, medical and physical standards as per notification; typing not required",
   check:function(p,age){var r=[],hard=false,near=false;var dob=new Date(p.dob+"T00:00:00");
     if(p.education<12){r.push("Education gap: 12th pass is required.");hard=true;}
@@ -92,7 +92,7 @@ var OPENINGS=[
     r.push("Check official notification: unmarried status, subject requirement for your wing, and medical/physical standards are not collected in this form.");near=true;
     return{status:hard?"no":(near?"near":"ok"),reasons:r};}},
  {id:"cds",gov:"central",name:"UPSC CDS (I) 2027",vacancy:"451 vacancies (tentative)",edu:15,eduText:"Graduate (subject requirements vary by academy)",
-  ageText:"Varies by academy, generally born between 2003 and 2009",lastDate:"22 Dec 2026, 6:00 PM",expires:"2026-12-22T18:00:00+05:30",
+  ageText:"Varies by academy, generally born between 2003 and 2009",lastDate:"24 Dec 2026, 6:00 PM (extended)",expires:"2026-12-24T18:00:00+05:30",
   link:"https://upsconline.nic.in",linkText:"Apply on the official website",physicalText:"SSB, medical and physical standards as per academy; typing not required",
   check:function(p,age){var r=[],hard=false;var y=new Date(p.dob+"T00:00:00").getFullYear();
     if(p.education<15){r.push("Education gap: Graduate is required.");hard=true;}
