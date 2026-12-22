@@ -614,11 +614,14 @@ var OPENINGS=[
     else r.push("Age is within 22-35 years on 31 Oct 2026.");
     r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}},
- {id:"nabardgradea",gov:"central",name:"NABARD Assistant Manager Grade A 2026 (RDBS / Rajbhasha / Protocol and Security)",vacancy:"158 vacancies (RDBS 150; Rajbhasha 4; Protocol and Security 4), short notification 20 Dec 2026; applications open 23 Dec 2026",edu:15,eduText:"Check detailed official notification (discipline-wise qualification will be in the detailed advertisement)",
-  ageText:"Check detailed official notification",lastDate:"11 Jan 2027 (applications open 23 Dec 2026)",expires:"2027-01-11T23:59:59+05:30",
-  link:"https://www.nabard.org/",linkText:"Apply on the official NABARD website from 23 Dec 2026",physicalText:"Preliminary and main examination and interview as per detailed notification; typing not required",
-  check:function(p,age){var r=[],hard=false;
-    r.push("Check official notification: exact qualification, domicile/language, category and document conditions are not collected in this form.");
+ {id:"nabardgradea",gov:"central",name:"NABARD Assistant Manager Grade A 2026 (RDBS / Rajbhasha / Protocol and Security)",vacancy:"158 vacancies (RDBS 150; Rajbhasha 4; Protocol and Security 4), Advertisement No. 06 / Grade A / 2026-27; applications open 23 Dec 2026",edu:15,eduText:"Bachelor degree with 60% marks (55% SC/ST/PwBD), or Post Graduate/MBA/PGDM with 55% (50% SC/ST/PwBD), or prescribed professional qualification; discipline-wise conditions in detailed notification",
+  ageText:"21-30 years for RDBS and Rajbhasha, 25-40 years for Protocol and Security, as on 1 Dec 2026",lastDate:"11 Jan 2027 (applications open 23 Dec 2026; Phase I 1 Feb 2027)",expires:"2027-01-11T23:59:59+05:30",
+  link:"https://www.nabard.org/",linkText:"Apply on the official NABARD website from 23 Dec 2026",physicalText:"Phase I preliminary examination 1 Feb 2027, Phase II main examination and interview as per detailed notification; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-01T00:00:00"));
+    if(p.education<15){r.push("Education gap: Bachelor degree or prescribed professional qualification is required.");hard=true;}
+    if(a<21||a>40){r.push("Age is "+a.toFixed(1)+" years on 1 Dec 2026, outside 21-40; RDBS/Rajbhasha close at 30 and Protocol and Security is 25-40, check relaxation in the notification.");}
+    else r.push("Age is within 21-40 years on 1 Dec 2026; RDBS/Rajbhasha close at 30.");
+    r.push("Check official notification: discipline, marks percentage, experience for Protocol and Security, category and document conditions are not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}},
  {id:"sjvnapprentice",gov:"central",name:"SJVN Apprentice Training 2026 (Himachal Pradesh Domicile Only)",vacancy:"100 apprenticeship seats (Graduate 40; Diploma 25; ITI 35), Advt. 128/2026; Himachal Pradesh domicile only; last date extended",edu:10,eduText:"Prescribed engineering degree, diploma, or Class 10 plus ITI for the chosen stream; Himachal Pradesh domicile required",
   ageText:"18-30 years, relaxation as per advertisement",lastDate:"28 Dec 2026, 11:59 PM (extended)",expires:"2026-12-28T23:59:59+05:30",
@@ -927,6 +930,46 @@ var OPENINGS=[
     if(a>40){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, above 40 Open Merit; check category relaxation (up to 43) in the advertisement.");}
     else r.push("Age is within maximum 40 years on 1 Jan 2026.");
     r.push("Check official notification: post-wise qualification in Annexure-A, J&K domicile certificate and category conditions are not collected in this form. Applications open 19 Jan 2027.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"bpscart26",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC District Art and Culture Officer 2026 (4 Posts)",vacancy:"4 vacancies, Advertisement No. 26/2026 dated 7 Dec 2026, Bihar Art and Culture Service; applications open 23 Dec 2026",edu:17,eduText:"Graduation plus PG Diploma in Dramatic Arts, or PG in Theatre/Dramatics, Dance, Music, Fine Arts or Art History",
+  ageText:"21-37 years UR male, up to 40 BC/EBC and UR female, up to 42 SC/ST, as on 1 Aug 2026",lastDate:"22 Jan 2027 (fee by 21 Jan 2027; applications open 23 Dec 2026)",expires:"2027-01-22T23:59:59+05:30",
+  link:"https://bpsconline.bihar.gov.in",linkText:"Apply on the official BPSC online portal after OTR - Advt. 26/2026",
+  physicalText:"Preliminary examination, main examination and interview as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-08-01T00:00:00"));
+    if(p.education<17){r.push("Education gap: Graduation plus prescribed PG/PG Diploma in Dramatic Arts, Theatre, Dance, Music, Fine Arts or Art History is required.");hard=true;}
+    if(a<21||a>42){r.push("Age is "+a.toFixed(1)+" years on 1 Aug 2026, outside 21-42; UR male closes at 37, check category limit in the advertisement.");}
+    else r.push("Age is within 21-42 years on 1 Aug 2026; UR male closes at 37.");
+    r.push("Check official notification: exact art subject, category/reservation and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"bpscexcav27",gov:"state",state:"BR",stateName:"Bihar",name:"BPSC Exploration and Excavation Officer 2026 (2 Posts)",vacancy:"2 vacancies (UR 1, BC 1), Advertisement No. 27/2026 dated 7 Dec 2026, Bihar Archaeology Service; applications open 23 Dec 2026",edu:17,eduText:"Master degree in Ancient Indian History and Culture, Archaeology, Ancient Indian and Asiatic Studies, or Ancient Indian History and Art History, plus PG Diploma in Museology/Archaeology with 55% or 3 years excavation/conservation/museum experience",
+  ageText:"21-37 years UR male, up to 40 BC/EBC and UR female, up to 42 SC/ST, as on 1 Aug 2026",lastDate:"22 Jan 2027 (fee by 21 Jan 2027; applications open 23 Dec 2026)",expires:"2027-01-22T23:59:59+05:30",
+  link:"https://bpsconline.bihar.gov.in",linkText:"Apply on the official BPSC online portal after OTR - Advt. 27/2026",
+  physicalText:"Objective written examination and interview as per advertisement; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-08-01T00:00:00"));
+    if(p.education<17){r.push("Education gap: prescribed Master degree plus PG Diploma/experience as stated is required.");hard=true;}
+    if(a<21||a>42){r.push("Age is "+a.toFixed(1)+" years on 1 Aug 2026, outside 21-42; UR male closes at 37, check category limit in the advertisement.");}
+    else r.push("Age is within 21-42 years on 1 Aug 2026; UR male closes at 37.");
+    r.push("Check official notification: exact subject, diploma marks/experience, category and document conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"csirnmltech",gov:"central",name:"CSIR-NML Jamshedpur Technician-I 2026 (28 Posts, Jharkhand)",vacancy:"28 Technician (1) / Group II (1) vacancies in 12 ITI trades at CSIR-National Metallurgical Laboratory, Jamshedpur, Advertisement No. 01/2026 dated 27 Nov 2026",edu:10,eduText:"10th with Science (55%) plus ITI / National or State Trade Certificate in the prescribed trade, or prescribed apprenticeship/experience route; check official notification for your trade",
+  ageText:"18-28 years as on 8 Jan 2027, relaxation as per advertisement",lastDate:"8 Jan 2027, 5:00 PM",expires:"2027-01-08T17:00:00+05:30",
+  link:"https://www.nml.res.in/notification",linkText:"Apply through the official CSIR-NML notification page - Advt. 01/2026",
+  physicalText:"Trade test and written examination as per advertisement; typing not required except trade requirement",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-08T00:00:00"));
+    if(p.education<10){r.push("Education gap: 10th with Science plus ITI in the prescribed trade is required.");hard=true;}
+    if(a<18||a>28){r.push("Age is "+a.toFixed(1)+" years on 8 Jan 2027, outside 18-28; check relaxation in the advertisement.");}
+    else r.push("Age is within 18-28 years on 8 Jan 2027.");
+    r.push("Check official notification: your ITI trade must match one of the 12 notified trades; marks, apprenticeship/experience and category conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"ncltmember",gov:"central",name:"NCLT Judicial and Technical Member 2026 (18 Posts)",vacancy:"18 tentative vacancies (Judicial Member 8; Technical Member 10), Ministry of Corporate Affairs Advertisement No. A-12023/3/2024-Ad.IV dated 9 Dec 2026, Pay Level 15",edu:15,eduText:"Prescribed senior judicial/legal route for Judicial Member, or prescribed senior technical/professional route (including CA/CS routes) for Technical Member under Companies Act 2013; check official notification",
+  ageText:"Minimum 50 years completed on 21 Jan 2027; maximum age 65 years for the office",lastDate:"21 Jan 2027, 5:30 PM online (signed printout must reach MCA by 31 Jan 2027)",expires:"2027-01-21T17:30:00+05:30",
+  link:"https://apptrbmembermca.gov.in",linkText:"Apply on the official MCA tribunal member portal",
+  physicalText:"Selection as per Ministry of Corporate Affairs notification; online application plus signed printout by post; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-21T00:00:00"));
+    if(p.education<15){r.push("Education gap: prescribed senior judicial/legal or technical/professional qualification is required.");hard=true;}
+    if(a<50){r.push("Age is "+a.toFixed(1)+" years on 21 Jan 2027; minimum 50 years completed is required.");hard=true;}
+    else r.push("Age is at least 50 years on 21 Jan 2027.");
+    r.push("Check official notification: senior experience route, employer certificate and document conditions are not collected in this form. Send signed printout to reach MCA by 31 Jan 2027.");
     return{status:hard?"no":"near",reasons:r};}}
 
 ];
@@ -1033,7 +1076,11 @@ var APPLY_STAGES={
  iitkgpjrf102:"Shortlisting, interview and document verification as per IIT Kharagpur Advt. IIT/SRIC/R/TCC/2026/102; temporary DRDO project appointment only.",
  iimkassoc:"Screening of applications, interview of shortlisted candidates and document verification as per IIM Kozhikode Advt. No. C-95/2026-IIMK.HR; contract engagement.",
  rpcausms:"Scorecard of academic/professional record (80 marks), interview (20 marks) and document verification as per RPCAU Advt. No. RPCAU/04/2026. Email the signed application PDF by 18 Jan 2027 also.",
- jkssbadvt12:"Objective written examination, document verification and medical examination as per JKSSB Advertisement No. 12 of 2026. Applications open 19 Jan 2027."
+ jkssbadvt12:"Objective written examination, document verification and medical examination as per JKSSB Advertisement No. 12 of 2026. Applications open 19 Jan 2027.",
+ bpscart26:"Preliminary examination, main examination, interview and document verification as per BPSC Advertisement No. 26/2026. Pay fee by 21 Jan 2027.",
+ bpscexcav27:"Objective written examination, interview and document verification as per BPSC Advertisement No. 27/2026. Pay fee by 21 Jan 2027.",
+ csirnmltech:"Trade test, written examination and document verification as per CSIR-NML Advertisement No. 01/2026.",
+ ncltmember:"Selection as per Ministry of Corporate Affairs notification. Online form by 21 Jan 2027 and signed printout must reach MCA by 31 Jan 2027."
 };
 function escHtml(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function applyGuideData(id){
