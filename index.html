@@ -293,7 +293,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;color:var(--brand
 </div>
 <div class="stateGroup" data-state-group="UK"><div class="stateGroupHead"><h4>Uttarakhand</h4><span data-state-count="UK">4 openings</span></div>
 <div class="card opening" data-gov="state" data-state="UK" data-expires="2026-12-30T23:59:59+05:30"><span class="gov state">State Government · Uttarakhand</span><h3>UKSSSC Uniformed Constable and Other Posts 2026</h3>
-<p><b>1,694 vacancies.</b> Education: 12th pass. Age: 18-25 years on 1 July 2026 for Police Constable, PAC/IRB, Fireman, Forest Guard and Special Tiger Guard; other posts up to 30 or 35 years as per advertisement.</p>
+<p><b>1,684 vacancies</b> (revised by corrigendum dated 16 Dec 2026: Secretariat Guard reduced from 54 to 44 posts). Education: 12th pass. Age: 18-25 years on 1 July 2026 for Police Constable, PAC/IRB and Fireman; 18-28 years for Forest Guard and Special Tiger Guard (corrigendum dated 4 Dec 2026); other posts up to 30 or 35 years as per advertisement.</p>
 <p class="small"><b>Physical / Typing:</b> Police height Male 165 cm, Female 152 cm (relaxation for ST/hill area); chest Male 78.8 cm unexpanded. Physical test as per advertisement; typing not required.</p>
 <span class="lastdate">Last date: 30 Dec 2026</span><br>
 <div class="applyRow"><a class="apply" href="https://sssc.uk.gov.in" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="ukconstable">How to Apply A-Z</button></div></div>
@@ -749,14 +749,14 @@ var OPENINGS=[
     else if(a>max){r.push("Age is "+a.toFixed(1)+" years on 1 Aug 2026, above the "+max+"-year limit for your category/gender. Check official notification for earlier qualifying date or relaxation.");hard=true;}
     else r.push("Age is within the stated limit for your category/gender.");
     return{status:hard?"no":"near",reasons:r};}},
- {id:"ukconstable",gov:"state",state:"UK",stateName:"Uttarakhand",name:"UKSSSC Uniformed Constable and Other Posts 2026",vacancy:"1,694 vacancies",edu:12,eduText:"12th pass",
-  ageText:"18-25 years on 1 July 2026 for Police Constable, PAC/IRB, Fireman, Forest Guard and Special Tiger Guard; other posts up to 30 or 35 years",lastDate:"30 Dec 2026",expires:"2026-12-30T23:59:59+05:30",
+ {id:"ukconstable",gov:"state",state:"UK",stateName:"Uttarakhand",name:"UKSSSC Uniformed Constable and Other Posts 2026",vacancy:"1,684 vacancies (revised 16 Dec 2026)",edu:12,eduText:"12th pass",
+  ageText:"18-25 years on 1 July 2026 for Police Constable, PAC/IRB and Fireman; 18-28 years for Forest Guard and Special Tiger Guard; other posts up to 30 or 35 years",lastDate:"30 Dec 2026",expires:"2026-12-30T23:59:59+05:30",
   link:"https://sssc.uk.gov.in",linkText:"Apply on the official UKSSSC website",physicalText:"Police height Male 165 cm, Female 152 cm (ST/hill relaxation); chest Male 78.8 cm unexpanded; physical test as per advertisement",
   check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
     if(p.education<12){r.push("Education gap: 12th pass is required.");hard=true;}
     if(a<18){r.push("Age gap: "+a.toFixed(1)+" years on 1 July 2026; at least 18 is required.");near=true;}
     else if(a>35){r.push("Age is "+a.toFixed(1)+" years on 1 July 2026, above even the 35-year post limit. Check official notification for category relaxation.");hard=true;}
-    else if(a>25)r.push("Age is "+a.toFixed(1)+" years on 1 July 2026; Police/Fireman/Forest posts close at 25, only specified other posts may fit. Check official notification.");
+    else if(a>25)r.push("Age is "+a.toFixed(1)+" years on 1 July 2026; Police/Fireman posts close at 25, Forest Guard and Special Tiger Guard are open up to 28, and specified other posts may fit. Check official notification.");
     else r.push("Age is within 18-25 on 1 July 2026 for the main constable posts.");
     var hReq=(p.category==="ST"?{M:157.5,F:147}:{M:165,F:152})[p.gender];
     if(!p.height){r.push("Enter your height; police posts require at least "+hReq+" cm for your category/gender, hill-area relaxation may apply.");near=true;}
