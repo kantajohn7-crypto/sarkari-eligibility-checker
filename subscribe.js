@@ -37,11 +37,14 @@ window.NEWSLETTER_CONFIG = {
         "Police", "Defence", "SSC", "Railway", "Banking", "Teaching",
         "Health", "Engineering", "Court", "PSU", "Other"
       ],
+      // Exact same education list as the Eligibility Checker. The Google
+      // Form Education options must match these texts exactly.
       education: [
-        "10th Pass", "12th Pass", "Diploma / ITI", "Graduate",
-        "Post Graduate", "Other"
+        "Below 10th", "10th Pass", "12th Pass", "ITI", "Diploma",
+        "Graduate", "B.Tech / B.E.", "MBBS / BDS", "B.Ed",
+        "CA / CMA / CS", "Post Graduate / Master", "M.Phil", "PhD"
       ],
-      gender: ["Male", "Female", "Other", "Prefer not to say"],
+      gender: ["Male", "Female"],
       consent: "I agree to receive Government Job Eligibility Checker job alert emails and understand I can unsubscribe at any time."
     }
   }
@@ -122,8 +125,8 @@ window.NEWSLETTER_CONFIG = {
       governmentType: gov,
       preferredStates: saved.preferredStates || ["Jharkhand"],
       jobDomains: domains,
-      education: EDUCATION_OPTIONS.indexOf(saved.education) !== -1 ? saved.education : "",
-      gender: GENDER_OPTIONS.indexOf(saved.gender) !== -1 ? saved.gender : ""
+      education: mapEducation(saved.education),
+      gender: mapGender(saved.gender)
     };
   }
 
@@ -243,23 +246,14 @@ window.NEWSLETTER_CONFIG = {
     return "";
   }
 
-  // Eligibility-page education labels -> exact Google Form Education options.
+  // Education is the exact Eligibility Checker list, sent as-is to the
+  // Google Form. Only old saved values are migrated; ambiguous old values
+  // ("Diploma / ITI", "Other") are cleared so the visitor chooses again.
   function mapEducation(value) {
     var text = String(value || "").trim();
     if (EDUCATION_OPTIONS.indexOf(text) !== -1) return text;
-    var map = {
-      "Below 10th": "Other",
-      "ITI": "Diploma / ITI",
-      "Diploma": "Diploma / ITI",
-      "B.Tech / B.E.": "Graduate",
-      "MBBS / BDS": "Graduate",
-      "B.Ed": "Graduate",
-      "CA / CMA / CS": "Post Graduate",
-      "Post Graduate / Master": "Post Graduate",
-      "M.Phil": "Post Graduate",
-      "PhD": "Post Graduate"
-    };
-    return map[text] || "";
+    if (text === "Post Graduate") return "Post Graduate / Master";
+    return "";
   }
 
   function mapGender(value) {
