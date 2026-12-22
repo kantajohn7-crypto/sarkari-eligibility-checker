@@ -285,7 +285,7 @@ if(typeof document!=="undefined"){
     if(page==="")page="index.html";
     var items=[
       ["index.html","Home","\u2302"],["central.html","Central","\u2605"],["jharkhand.html","Jharkhand","\u25C9"],
-      ["state-wise.html","States","\u25A6"],["eligibility.html","Check","\u2713"],["guides.html","Guides","\u2630"]
+      ["state-wise.html","States","\u25A6"],["eligibility.html","Check","\u2713"],["guides.html","Guides","\u2630"],["subscribe.html","Subscribe","\u2709"]
     ];
     var nav=document.createElement("nav");
     nav.className="bottomNav";nav.setAttribute("aria-label","Main pages");
