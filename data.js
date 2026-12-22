@@ -841,6 +841,56 @@ var OPENINGS=[
     return{status:hard?"no":"near",reasons:r};}}
 
 
+ ,{id:"sbisco37",gov:"central",name:"SBI Specialist Cadre Officer Market Research and Process Analyst 2026",vacancy:"4 fixed-term vacancies (Market Research Analyst 2; Process Analyst 2), Advt. CRPD/SCO/2026-27/37, Mumbai posting suggested",edu:17,eduText:"MBA/PGDM/PGDBM or Post-Graduate degree in prescribed subject with at least 60% marks, plus 3 years relevant experience",
+  ageText:"27-35 years as on 30 Nov 2026",lastDate:"11 Jan 2027",expires:"2027-01-11T23:59:59+05:30",
+  link:"https://sbi.bank.in/web/careers/current-openings",linkText:"Apply on the official SBI Current Openings page - Advt. CRPD/SCO/2026-27/37",
+  physicalText:"Shortlisting and interview as per advertisement; fixed-term engagement, not permanent appointment; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-11-30T00:00:00"));
+    if(p.education<17){r.push("Education gap: prescribed MBA/PGDM or Post-Graduate degree with 60% marks and 3 years experience is required.");hard=true;}
+    if(a<27||a>35){r.push("Age is "+a.toFixed(1)+" years on 30 Nov 2026, outside 27-35; check relaxation in the advertisement.");}
+    else r.push("Age is within 27-35 years on 30 Nov 2026.");
+    r.push("Check official notification: exact subject, 60% marks, 3 years experience and category conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"sbirajbhasha",gov:"central",name:"SBI Rajbhasha Adhikari (Specialist Cadre Officer) 2026",vacancy:"21 regular vacancies, Advt. CRPD/SCO/2026-27/32; last date extended",edu:17,eduText:"Master's degree in Hindi/English combination as prescribed, plus at least 1 year full-time English-Hindi translation experience",
+  ageText:"23-32 years as on 31 Oct 2026, relaxation as per advertisement",lastDate:"30 Dec 2026 (extended)",expires:"2026-12-30T23:59:59+05:30",
+  link:"https://sbi.bank.in/web/careers/current-openings",linkText:"Apply on the official SBI Current Openings page - Advt. CRPD/SCO/2026-27/32",
+  physicalText:"Online written test (tentatively January 2027) and interview; Hindi typing knowledge of Inscript or Remington (GAIL) layout needed",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-10-31T00:00:00"));
+    if(p.education<17){r.push("Education gap: prescribed Master's degree plus 1 year translation experience is required.");hard=true;}
+    if(a<23||a>32){r.push("Age is "+a.toFixed(1)+" years on 31 Oct 2026, outside 23-32; check relaxation in the advertisement.");}
+    else r.push("Age is within 23-32 years on 31 Oct 2026.");
+    r.push("Check official notification: Hindi/English subject combination, translation experience certificate and Hindi typing layout are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"sbisco3335",gov:"central",name:"SBI Specialist Cadre Officer DGM and Advisor Posts 2026",vacancy:"3 fixed-term vacancies (DGM Incident Response 1 Advt. CRPD/SCO/2026-27/35; Circle Defence Banking Advisor 1 and Circle Advisor CAPF 1 Advt. CRPD/SCO/2026-27/33)",edu:15,eduText:"DGM: B.E./B.Tech/MCA/M.E./M.Tech/M.Sc. in prescribed computing subject plus 15 years information-security experience; Advisors: retired Major General/Brigadier or IG-rank CAPF officer as prescribed",
+  ageText:"Check official notification; eligibility counted as on 30 Nov 2026",lastDate:"31 Dec 2026",expires:"2026-12-31T23:59:59+05:30",
+  link:"https://sbi.bank.in/web/careers/current-openings",linkText:"Apply on the official SBI Current Openings page - Advt. CRPD/SCO/2026-27/33 and 35",
+  physicalText:"Shortlisting and interview as per advertisement; fixed-term engagement for experienced/retired officers only; typing not required",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<15){r.push("Education gap: prescribed degree for DGM post, or retired senior-officer rank for Advisor posts, is required.");hard=true;}
+    r.push("Check official notification: 15 years experience for DGM, or retired rank condition for Advisor posts, age limit and category conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"aiimspatnafaculty",gov:"central",name:"AIIMS Patna Faculty Recruitment 2026 (42 Posts)",vacancy:"42 faculty vacancies including backlog (Professor, Additional Professor, Associate Professor and Assistant Professor), Advt. No. 2026/2 dated 22 Dec 2026",edu:17,eduText:"MD/MS/DM/M.Ch. in the concerned department, or Master degree plus Ph.D. for non-medical posts, with teaching/research experience as prescribed for the grade",
+  ageText:"Maximum 50 years as on 5 Feb 2027, relaxation as per Government of India rules and not beyond 55 years",lastDate:"5 Feb 2027",expires:"2027-02-05T23:59:59+05:30",
+  link:"https://www.aiimspatna.edu.in/",linkText:"Apply on the official AIIMS Patna website - Advt. No. 2026/2",
+  physicalText:"Shortlisting, interview and document verification as per advertisement; separate application and fee for each post; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-02-05T00:00:00"));
+    if(p.education<17){r.push("Education gap: MD/MS/DM/M.Ch. or Master plus Ph.D. with prescribed experience is required.");hard=true;}
+    if(a>50){r.push("Age is "+a.toFixed(1)+" years on 5 Feb 2027, above 50; check relaxation in the advertisement (not beyond 55).");}
+    else r.push("Age is within maximum 50 years on 5 Feb 2027.");
+    r.push("Check official notification: department, exact qualification, experience years for your grade and category conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"iitkgpra101",gov:"central",name:"IIT Kharagpur Research Associate (Geology and Geophysics) 2026",vacancy:"1 temporary project vacancy, Advt. IIT/SRIC/R/POB/2026/101, DST-sponsored project; maximum 2 months or project termination, whichever is earlier",edu:17,eduText:"Ph.D./MD/MS/MDS or equivalent, or 3 years research/teaching/design experience after MVSc/M.Pharm/M.E./M.Tech with at least one SCI journal paper",
+  ageText:"Maximum 35 years as on 5 Jan 2027, relaxation as per sponsor rules if applicable",lastDate:"5 Jan 2027",expires:"2027-01-05T23:59:59+05:30",
+  link:"https://erp.iitkgp.ac.in/SricWeb/temporaryJobs.htm",linkText:"Apply on the official IIT Kharagpur SRIC temporary jobs page",
+  physicalText:"Shortlisting and interview as per advertisement; temporary project assignment only; typing not required",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-05T00:00:00"));
+    if(p.education<17){r.push("Education gap: Ph.D./MD/MS/MDS, or M.Tech-level qualification with 3 years experience and SCI paper as stated, is required.");hard=true;}
+    if(a>35){r.push("Age is "+a.toFixed(1)+" years on 5 Jan 2027, above maximum 35; check sponsor relaxation in the advertisement.");}
+    else r.push("Age is within maximum 35 years on 5 Jan 2027.");
+    r.push("Check official notification: exact qualification route, SCI paper and desired Electromagnetics/Magnetotellurics experience are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}}
+
+
 ];
 
 var APPLY_STAGES={
@@ -936,7 +986,12 @@ var APPLY_STAGES={
  wapcos184:"Shortlisting/interview and document verification as per WAPCOS Advt. WAPCOS/HR/TPI & RDSS/TECH/2026; temporary consultant engagement only.",
  mizoramhst:"Direct recruitment examination, interview and document verification as per Mizoram PSC Advertisement No. 27 of 2026-2027.",
  mizoraminformatics:"Direct recruitment examination, interview and document verification as per Mizoram PSC Advertisement No. 28 of 2026-2027.",
- sikkimaeagri:"Written examination, document scrutiny, interview and medical examination as per Sikkim PSC Advertisement No. 24/SPSC/EXAM/2026; local candidates only."
+ sikkimaeagri:"Written examination, document scrutiny, interview and medical examination as per Sikkim PSC Advertisement No. 24/SPSC/EXAM/2026; local candidates only.",
+ sbisco37:"Shortlisting, interview and document verification as per SBI Advt. CRPD/SCO/2026-27/37; fixed-term engagement only.",
+ sbirajbhasha:"Online written test (tentatively January 2027), interview and document verification as per SBI Advt. CRPD/SCO/2026-27/32.",
+ sbisco3335:"Shortlisting, interview and document verification as per SBI Advt. CRPD/SCO/2026-27/33 and 35; fixed-term engagement only.",
+ aiimspatnafaculty:"Shortlisting, interview, document verification and medical examination as per AIIMS Patna Advt. No. 2026/2.",
+ iitkgpra101:"Shortlisting, interview and document verification as per IIT Kharagpur Advt. IIT/SRIC/R/POB/2026/101; temporary project assignment only."
 };
 function escHtml(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function applyGuideData(id){
