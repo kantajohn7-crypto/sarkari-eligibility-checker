@@ -49,8 +49,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
 <section id="changeBox" class="card hide" style="max-width:430px;margin:8vh auto">
   <h2>Change password (required)</h2>
   <p class="small">You logged in with the default password. Set a new password first, then the dashboard will open.</p>
-  <label>New password (min 8 characters)</label><input id="newPwd" type="password">
-  <label>Confirm new password</label><input id="newPwd2" type="password">
+  <label>New password (min 8 characters)</label><input id="newPwd" type="password" autocomplete="new-password">
+  <label>Confirm new password</label><input id="newPwd2" type="password" autocomplete="new-password">
   <button id="changeBtn" style="width:100%">Set new password &amp; open dashboard</button>
   <p id="changeErr" class="small" style="color:#fca5a5"></p>
 </section>
@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
     <table><thead><tr><th>Role</th><th>User ID</th><th>Password state</th><th>Actions</th></tr></thead><tbody id="userRows"></tbody></table>
     <h3>Change a password</h3>
     <div class="row"><select id="u_role"><option value="admin">Admin</option><option value="manager">Manager</option></select>
-    <input id="u_new" type="password" placeholder="New password (min 8)"></div>
+    <input id="u_new" type="password" autocomplete="new-password" placeholder="New password (min 8)"></div>
     <button id="u_setBtn" class="ok">Set password</button>
     <button id="u_resetBtn" class="danger">Reset both to default</button>
     <div class="note" style="margin-top:12px">⚠️ Static public source risk: the default password hash is in this page code, and anyone who knows this link can view the code. That is why a password change is forced on first login. Do not share this link with anyone. The changed password is saved hashed in this device browser, the default will still work on another device until it is changed there too.</div>
@@ -243,25 +243,30 @@ function initData(){
 function roleForUid(uid){uid=String(uid||"").trim().toLowerCase();
  for(var r in DEFAULTS){if(DEFAULTS[r].uid===uid)return r}return null}
 $("uid").addEventListener("input",function(){var r=roleForUid($("uid").value);if(r)$("roleSel").value=r});
-$("roleSel").addEventListener("change",function(){
- /* Auto-fill the ID when the role changes, to avoid wrong-ID confusion */
- var cur=roleForUid($("uid").value);
- if(!cur||cur!==$("roleSel").value)$("uid").value=DEFAULTS[$("roleSel").value].uid;
- $("loginErr").textContent=""});
+$("roleSel").addEventListener("change",function(){$("loginErr").textContent=""});
 ["uid","pwd"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter")$("loginBtn").click()})});
+var LOCK_KEY="gj_desk_lock_v1";
+function lockState(){try{return JSON.parse(localStorage.getItem(LOCK_KEY))||{fails:0,until:0}}catch(e){return{fails:0,until:0}}}
+function saveLock(v){try{localStorage.setItem(LOCK_KEY,JSON.stringify(v))}catch(e){}}
+function genericFail(){
+ var l=lockState();l.fails=(l.fails||0)+1;
+ if(l.fails>=5){l.until=Date.now()+5*60*1000;l.fails=0;saveLock(l);
+  $("loginErr").textContent="Too many failed attempts. Login is locked for 5 minutes.";return}
+ saveLock(l);
+ $("loginErr").textContent="Invalid User ID or password.";
+}
 $("loginBtn").onclick=async function(){
- var uid=$("uid").value.trim().toLowerCase(),pwd=$("pwd").value.trim();
- var role=roleForUid(uid)||$("roleSel").value;
- if(uid!==DEFAULTS[role].uid){$("loginErr").textContent="Wrong User ID. Admin: ranvir.admin / Manager: ranvir.manager";return}
+ var l=lockState();
+ if(l.until&&Date.now()<l.until){
+  $("loginErr").textContent="Too many failed attempts. Try again in "+Math.ceil((l.until-Date.now())/60000)+" minute(s).";return}
+ var uid=$("uid").value.trim().toLowerCase(),pwd=$("pwd").value;
+ var role=roleForUid(uid);
+ if(!role){genericFail();return}
  $("roleSel").value=role;
  var h=await sha(role+":"+pwd),st=userState(role);
- if(h!==st.hash){
-   /* If the default password was tried after a change on this device, say so clearly */
-   var dh=await sha(role+":"+(role==="admin"?"Admin@2026#Desk":"Manager@2026#Desk"));
-   $("loginErr").textContent=(st.changed&&h===dh)
-     ?"The password was already changed on this device. Use the new password, the default will not work here."
-     :"Wrong password. Note: the Manager password is Manager@2026#Desk, the Admin password is different.";
-   return}
+ $("pwd").value="";
+ if(h!==st.hash){genericFail();return}
+ saveLock({fails:0,until:0});
  session={role:role,uid:uid};sessionStorage.setItem(LS.session,JSON.stringify(session));
  if(!st.changed){$("loginBox").classList.add("hide");$("changeBox").classList.remove("hide");return}
  openDash();
@@ -271,7 +276,7 @@ $("changeBtn").onclick=async function(){
  if(a.length<8){$("changeErr").textContent="Password must be at least 8 characters.";return}
  if(a!==b){$("changeErr").textContent="Both passwords do not match.";return}
  var u=loadUsers();u[session.role]={hash:await sha(session.role+":"+a),changed:true};saveUsers(u);
- $("changeBox").classList.add("hide");openDash();toast("Password changed ✓");
+ $("newPwd").value="";$("newPwd2").value="";$("changeBox").classList.add("hide");openDash();toast("Password changed ✓");
 };
 $("logoutBtn").onclick=function(){sessionStorage.removeItem(LS.session);location.reload()};
 function openDash(){
