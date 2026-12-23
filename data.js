@@ -1276,7 +1276,9 @@ function matchOpenings(p,today){
     if(!m||["ok","near","no"].indexOf(m.status)<0)m={status:"near",reasons:["Check official notification."]};
     if(!Array.isArray(m.reasons))m.reasons=[String(m.reasons||"Check official notification.")];
     var verifyOnly=m.status==="near"&&!hasRealGap(m.reasons);
-    return {id:o.id,gov:o.gov,state:o.state||"",stateName:o.stateName||"",name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:m.status,verifyOnly:verifyOnly,reasons:m.reasons};
+    var finalStatus=verifyOnly?"ok":m.status;
+    var reasons=verifyOnly?m.reasons.concat(["Eligible on the details entered. Verify subject, marks, experience and documents in the official notification before applying."]):m.reasons;
+    return {id:o.id,gov:o.gov,state:o.state||"",stateName:o.stateName||"",name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:finalStatus,verifyOnly:verifyOnly,reasons:reasons};
   }).sort(function(a,b){var govOrder={central:0,state:1};return govOrder[a.gov]-govOrder[b.gov]||order[a.status]-order[b.status]||((a.state==="JH"?0:1)-(b.state==="JH"?0:1))||new Date(a.expires)-new Date(b.expires);});
 }
 if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS,OPENINGS:OPENINGS,matchOpenings:matchOpenings,resultSummary:resultSummary,profileLabels:profileLabels,applyGuideData:applyGuideData,applyGuideHtml:applyGuideHtml,openingDetailHtml:openingDetailHtml,SITE_META:SITE_META,APPLY_STAGES:APPLY_STAGES};}
@@ -1288,15 +1290,15 @@ function resultSummary(p,res,matched){
     if(o.verifyOnly)counts.verifyOnly++;
     else if(o.status==="near")counts.closeGap++;
   });
-  counts.matched=counts.ok+counts.verifyOnly;
-  var rank=function(o){return o.status==="ok"?0:o.verifyOnly?1:o.status==="near"?2:3;};
+  counts.matched=counts.ok;
+  var rank=function(o){return o.status==="ok"?(o.verifyOnly?1:0):o.status==="near"?2:3;};
   var top=matched.filter(function(o){return o.status!=="no";}).slice()
     .sort(function(a,b){return rank(a)-rank(b)||new Date(a.expires)-new Date(b.expires);}).slice(0,3);
   var gaps=[];
-  matched.filter(function(o){return o.status==="near"&&!o.verifyOnly;}).forEach(function(o){o.reasons.forEach(function(r){
+  matched.filter(function(o){return o.status==="near";}).forEach(function(o){o.reasons.forEach(function(r){
     if(hasRealGap([r])&&gaps.length<5&&gaps.indexOf(o.name+": "+r)<0)gaps.push(o.name+": "+r);
   });});
-  if(!gaps.length&&counts.matched)gaps.push("Your profile matches "+counts.matched+" opening"+(counts.matched===1?"":"s")+". Before applying, verify subject, marks, experience and documents in the official notification.");
+  if(!gaps.length&&counts.matched)gaps.push("You are eligible for "+counts.matched+" opening"+(counts.matched===1?"":"s")+". Before applying, verify subject, marks, experience and documents in the official notification.");
   if(!gaps.length)res.forEach(function(r){if(r.status!=="ok"&&gaps.length<3)gaps.push(r.name+": "+r.next);});
   if(!gaps.length)gaps.push("Apply through the official website before the deadline and start preparing.");
   return {counts:counts,top:top,gaps:gaps};
