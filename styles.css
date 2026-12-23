@@ -300,11 +300,14 @@ footer{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);marg
 .prefChip input:checked+span{background:linear-gradient(90deg,#db2777,#f59e0b);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(219,39,119,.28)}
 .prefChip input:focus-visible+span{outline:3px solid rgba(219,39,119,.35);outline-offset:2px}
 .prefChipsLarge .prefChip span{min-height:52px;padding:13px 20px;font-size:1rem}
-.stateSelectGroup{border:2px solid #db2777;background:#fff7fb}
-.stateMultiSelect{width:100%;min-height:190px;padding:8px;border:2px solid #db2777;border-radius:14px;background:#fff;color:#17233b;font-size:1rem}
-.stateMultiSelect option{padding:10px 12px;border-radius:8px}
-.stateMultiSelect option:checked{background:#db2777;color:#fff;font-weight:800}
-.stateSelectedSummary{font-weight:800;color:#9d174d;margin:10px 0 14px}
+.stateSelectGroup{border:3px solid #db2777;background:#fff7fb;box-shadow:0 10px 26px rgba(219,39,119,.16)}
+.stateSelectGroup legend{font-size:1.12rem;color:#9d174d}
+.stateSelectLabel{display:block;font-size:1.15rem;font-weight:900;color:#9d174d;margin:4px 0 8px}
+.stateMainSelect{display:block;width:100%;min-height:62px;padding:14px 48px 14px 16px;border:3px solid #db2777;border-radius:14px;background:#fffbeb;color:#17233b;font-size:1.15rem;font-weight:800;appearance:auto}
+.stateMainSelect:focus{outline:4px solid rgba(219,39,119,.35);outline-offset:2px}
+.stateSelectedSummary{font-weight:900;color:#9d174d;background:#fce7f3;border:1.5px solid #f9a8d4;border-radius:12px;padding:12px 14px;margin:12px 0 14px;font-size:1rem}
+.stateChips .prefChip span{min-height:48px}
+@media(max-width:640px){.stateSelectGroup{padding:16px 12px}.stateMainSelect{min-height:64px;font-size:1.12rem}.stateChips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stateChips .prefChip span{width:100%;justify-content:center;text-align:center;padding:10px 6px}}
 .consentBox{display:flex;gap:12px;align-items:flex-start;margin:22px 0 0;padding:16px;border:1.5px solid #a7e8cd;border-radius:16px;background:#ecfdf5;cursor:pointer;font-weight:600}
 .consentBox input{width:24px;height:24px;min-height:24px;flex:0 0 auto;margin-top:2px;accent-color:var(--green)}
 .subscribeBtn{min-height:60px;border-radius:16px;font-size:1.12rem;background:linear-gradient(90deg,#db2777,#f59e0b);box-shadow:0 14px 28px rgba(219,39,119,.3)}
@@ -540,8 +543,9 @@ html[data-theme="dark"] .qualFilters button span{background:#0a1830;color:#eaf1f
 html[data-theme="dark"] .qualFilters button.active,html[data-theme="dark"] .miniBtn.active{background:linear-gradient(90deg,#be185d,#c2410c);color:#fff;border-color:transparent}
 html[data-theme="dark"] .prefChip input:checked+span{background:linear-gradient(90deg,#be185d,#c2410c);color:#fff;border-color:transparent}
 html[data-theme="dark"] .stateSelectGroup{background:var(--card);border-color:#db2777}
-html[data-theme="dark"] .stateMultiSelect{background:#0e1e3a;color:#eaf1ff;border-color:#db2777}
-html[data-theme="dark"] .stateSelectedSummary{color:#f9a8d4}
+html[data-theme="dark"] .stateSelectGroup legend,html[data-theme="dark"] .stateSelectLabel{color:#f9a8d4}
+html[data-theme="dark"] .stateMainSelect{background:#0e1e3a;color:#eaf1ff;border-color:#db2777}
+html[data-theme="dark"] .stateSelectedSummary{color:#f9a8d4;background:#2a1030;border-color:#9d4a72}
 html[data-theme="dark"] .footerNav a.active,html[data-theme="dark"] .topNav a.active,html[data-theme="dark"] .bottomNav a.active{background:linear-gradient(90deg,#f59e0b,#f97316);color:#231300;border-color:transparent}
 html[data-theme="dark"] .detailBtn{color:#f9a8d4;border-color:#9d4a72}
 html[data-theme="dark"] .apply{background:linear-gradient(90deg,#047857,#059669);color:#fff}

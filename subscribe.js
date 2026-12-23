@@ -158,17 +158,17 @@ window.NEWSLETTER_CONFIG = {
             chips(prefix, "government", ["Central", "State"], saved.governmentType) +
           '</div></fieldset>' +
 
-        '<fieldset class="prefGroup stateSelectGroup"><legend>Select State(s) for Job Alerts <span class="required">*</span></legend>' +
-          '<label for="' + prefix + '-states-select">Preferred state(s) - select one or more states</label>' +
-          '<p class="small prefHint">Jharkhand is already selected. Tap / click more states to add them. On a computer, hold Ctrl (or Cmd on Mac) to select multiple states.</p>' +
-          '<select id="' + prefix + '-states-select" class="stateMultiSelect" name="' + prefix + '-states-select" multiple size="8" aria-label="Select preferred states for job alerts">' +
-            STATES.map(function (state) {
-              return '<option value="' + esc(state) + '"' + (saved.preferredStates.indexOf(state) !== -1 ? " selected" : "") + '>' + esc(state) + '</option>';
+        '<fieldset class="prefGroup stateSelectGroup"><legend>Step 3: Select State for Job Alerts <span class="required">*</span></legend>' +
+          '<label class="stateSelectLabel" for="' + prefix + '-states-select">Select your state</label>' +
+          '<select id="' + prefix + '-states-select" class="stateMainSelect" name="' + prefix + '-states-select" aria-label="Select your state for job alerts" required>' +
+            ["Jharkhand"].concat(STATES.filter(function (s) { return s !== "Jharkhand"; })).map(function (state) {
+              var primary = saved.preferredStates[0] || "Jharkhand";
+              return '<option value="' + esc(state) + '"' + (state === primary ? " selected" : "") + '>' + esc(state) + '</option>';
             }).join("") +
           '</select>' +
-          '<p class="small stateSelectedSummary" id="' + prefix + '-states-summary" aria-live="polite"></p>' +
-          '<p class="small prefHint">Or tap the state buttons below:</p>' +
-          '<div class="prefChips">' + chips(prefix, "states", STATES, saved.preferredStates) + '</div>' +
+          '<p class="stateSelectedSummary" id="' + prefix + '-states-summary" aria-live="polite"></p>' +
+          '<p class="small prefHint"><b>Want alerts for more states?</b> Tap extra state buttons below. Your selected state above stays selected.</p>' +
+          '<div class="prefChips stateChips">' + chips(prefix, "states", STATES, saved.preferredStates) + '</div>' +
         '</fieldset>' +
 
         '<fieldset class="prefGroup"><legend>Job domain / category</legend>' +
@@ -216,8 +216,9 @@ window.NEWSLETTER_CONFIG = {
     }
   }
 
-  // Keep the visible multi-select dropdown and the state chips in sync.
-  // The chips remain the submitted source, so the Google Form mapping
+  // Big normal dropdown (closed, Jharkhand shown) is the primary state.
+  // Extra states are added with the buttons below. The checked buttons
+  // remain the submitted source, so the Google Form mapping
   // (comma-separated Preferred State text) is unchanged.
   function updateStateSummary(form, prefix) {
     var selected = checkedValues(form, prefix + "-states");
@@ -225,30 +226,43 @@ window.NEWSLETTER_CONFIG = {
     if (summary) {
       summary.textContent = selected.length
         ? "Selected state(s): " + selected.join(", ")
-        : "No state selected yet. Please select at least one state.";
+        : "No state selected yet. Please select your state above.";
     }
     return selected;
+  }
+
+  function setPrimaryState(form, prefix, stateName) {
+    var select = document.getElementById(prefix + "-states-select");
+    if (!select || STATES.indexOf(stateName) === -1) return;
+    var oldPrimary = select.getAttribute("data-primary") || "";
+    form.querySelectorAll('input[name="' + prefix + '-states"]').forEach(function (input) {
+      if (input.value === stateName) input.checked = true;
+      else if (input.value === oldPrimary) input.checked = false;
+    });
+    select.value = stateName;
+    select.setAttribute("data-primary", stateName);
+    updateStateSummary(form, prefix);
   }
 
   function wireStateSelector(form, prefix) {
     var select = document.getElementById(prefix + "-states-select");
     var boxes = form.querySelectorAll('input[name="' + prefix + '-states"]');
     if (select) {
+      select.setAttribute("data-primary", select.value || "Jharkhand");
+      // Guarantee the dropdown state is also a checked (submitted) state.
+      boxes.forEach(function (input) {
+        if (input.value === select.value) input.checked = true;
+      });
       select.addEventListener("change", function () {
-        var chosen = Array.prototype.slice.call(select.selectedOptions)
-          .map(function (option) { return option.value; });
-        boxes.forEach(function (input) {
-          input.checked = chosen.indexOf(input.value) !== -1;
-        });
-        updateStateSummary(form, prefix);
+        setPrimaryState(form, prefix, select.value);
       });
     }
     boxes.forEach(function (input) {
       input.addEventListener("change", function () {
-        if (select) {
-          Array.prototype.forEach.call(select.options, function (option) {
-            option.selected = checkedValues(form, prefix + "-states").indexOf(option.value) !== -1;
-          });
+        var selected = checkedValues(form, prefix + "-states");
+        if (select && selected.length && selected.indexOf(select.value) === -1) {
+          select.value = selected[0];
+          select.setAttribute("data-primary", selected[0]);
         }
         updateStateSummary(form, prefix);
       });
@@ -271,18 +285,7 @@ window.NEWSLETTER_CONFIG = {
     }
     if (stateEl) {
       var stateName = STATE_CODES[stateEl.value];
-      if (stateName) {
-        form.querySelectorAll('input[name="' + prefix + '-states"]').forEach(function (input) {
-          if (input.value === stateName) input.checked = true;
-        });
-        var stateSelect = document.getElementById(prefix + "-states-select");
-        if (stateSelect) {
-          Array.prototype.forEach.call(stateSelect.options, function (option) {
-            if (option.value === stateName) option.selected = true;
-          });
-        }
-        updateStateSummary(form, prefix);
-      }
+      if (stateName) setPrimaryState(form, prefix, stateName);
     }
   }
 
@@ -335,7 +338,7 @@ window.NEWSLETTER_CONFIG = {
       return false;
     }
     if ((payload.alertType === "State" || payload.alertType === "Both") && !payload.preferredStates.length) {
-      setStatus(form, "Please select at least one state in the Select State(s) box for State Government alerts.", "error");
+      setStatus(form, "Please select your state in the Select State dropdown for State Government alerts.", "error");
       var stateSelect = document.getElementById(prefix + "-states-select");
       if (stateSelect) stateSelect.focus();
       return false;
