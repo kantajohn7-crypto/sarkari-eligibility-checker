@@ -1066,11 +1066,35 @@ var OPENINGS=[
     else if(a>35)r.push("Age is "+a.toFixed(1)+" years: only Senior Project Associate (up to 40) may fit, other posts close at 35; check relaxation.");
     else r.push("Age is within 35 years on walk-in date.");
     r.push("Check official notification: exact subject, experience years and walk-in date for your post are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"ioclmathura",gov:"central",state:"UP",stateName:"Uttar Pradesh",name:"IOCL Mathura Refinery Trade and Technician Apprentice 2026-27 (59 Seats, Uttar Pradesh)",vacancy:"59 tentative apprentice seats, Advertisement No. MR/HR/APP2/2026-27 dated 9 Dec 2026: Attendant Operator Chemical 8, ITI Fitter 11, Boiler 13, Technician Instrumentation 14, Secretarial Assistant 13. Apprenticeship training only, no guarantee of permanent employment",edu:13,eduText:"Trade-wise: Matric with 2-year ITI Fitter (pass) for Fitter; 3-year Diploma in Instrumentation/Electronics for Technician; B.Sc Maths/Physics/Chemistry or Industrial Chemistry for Attendant Operator and Boiler; B.A./B.Sc./B.Com for Secretarial Assistant. Minimum 50% marks (45% SC/PwBD) except ITI pass. B.E./B.Tech, MBA, CA, LLB, MCA and higher professional qualifications are not eligible",ageText:"18-24 years as on 30 Nov 2026 for General/EWS; relaxation SC 5 years, OBC (NCL) 3 years, PwBD 10 years as per advertisement",lastDate:"23 Dec 2026, 5:00 PM (both NAPS/NATS portal application and Microsoft Form must be completed; no fee stated in advertisement)",expires:"2026-12-23T17:00:00+05:30",
+  link:"https://iocl.com/apprenticeships",linkText:"Official IOCL Apprenticeships page - Mathura Refinery 2026-27-II",
+  physicalText:"No written test stated; selection and document verification as per advertisement (DV list expected 29 Dec 2026). Apply on NAPS apprenticeshipindia.gov.in for codes 101, 102, 103, 108 or NATS nats.education.gov.in for code 107, then submit the Microsoft Form linked on iocl.com with the same email and mobile",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-11-30T00:00:00"));
+    var maxAge=p.category==="SC"?29:(p.category==="OBC"?27:24);
+    if(p.education<13){r.push("Education gap: minimum Matric with 2-year ITI Fitter, or Diploma/B.Sc./Graduation for other trades.");hard=true;}
+    if(p.eduKey==="16:btech"||p.education>=17){r.push("Check official notification: B.E./B.Tech, MBA, CA, LLB, MCA and higher professional qualifications are listed not eligible for this apprenticeship.");}
+    if(a<18||a>maxAge){r.push("Age is "+a.toFixed(1)+" years on 30 Nov 2026, outside 18-"+maxAge+" years for your category.");hard=true;}
+    else r.push("Age is within 18-"+maxAge+" years on 30 Nov 2026.");
+    r.push("Check official notification: your exact ITI trade, diploma branch or degree subjects and marks must match the trade code; apply for only one trade.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"bsfpilot",gov:"central",name:"BSF Deputy Commandant (Pilot) Rotary Wing ALH Dhruv 2026 (6 Posts)",vacancy:"6 Group A vacancies (UR 5, OBC 1), Advertisement No. A.8/Pers-Rectt/DC(Pilot)/Air Wing/BSF/2026, Pay Level 11 Rs 67,700-2,08,700. Male candidates only as per advertisement",edu:15,eduText:"Graduate with current Commercial Helicopter Pilot Licence, current Flight Radio Telephone Operator Licence, current Instrument Rating and 200 hours total flying experience on DGCA registered aircraft/helicopter",ageText:"Maximum 35 years on closing date 17 Jan 2027; relaxation for OBC and serving officers as per advertisement",lastDate:"17 Jan 2027, 11:59 PM (applications open 19 Dec 2026; examination fee Rs 400 online, plus Rs 59 CSC service charge if paid through CSC)",expires:"2027-01-17T23:59:59+05:30",
+  link:"https://rectt.bsf.gov.in/",linkText:"Official BSF Recruitment Portal - Deputy Commandant (Pilot)",
+  physicalText:"Document check and Physical Standards Test (height, chest, weight) at Delhi centre, personal interview/personality test and medical examination as per advertisement; check official notification for exact standards",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-17T00:00:00"));
+    if(p.gender!=="M"){r.push("This advertisement is for male candidates only.");hard=true;}
+    if(p.education<15){r.push("Education gap: Graduation is required, along with pilot licences and flying experience.");hard=true;}
+    if(a>35){r.push("Age is "+a.toFixed(1)+" years on 17 Jan 2027, above maximum 35 years; check OBC/serving-officer relaxation in official notification.");}
+    else r.push("Age is within 35 years on 17 Jan 2027.");
+    r.push("Check official notification: current Commercial Helicopter Pilot Licence, FRTOL, Instrument Rating and 200 hours flying experience are compulsory and are not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}}
+
 
 ];
 
 var APPLY_STAGES={
+ ioclmathura:"Apply on NAPS or NATS portal for your trade code, then submit the Microsoft Form on iocl.com, both by 23 Dec 2026, 5:00 PM; document verification and pre-engagement medical as per advertisement. Apprenticeship training only.",
+ bsfpilot:"Document check and Physical Standards Test at Delhi, personal interview/personality test and medical examination as per BSF advertisement; apply online only at rectt.bsf.gov.in by 17 Jan 2027.",
  ucilpmintern:"Apply only on PM Internship portal pminternship.mca.gov.in between 23 Dec 2026 and 7 Jan 2027; selection and joining as per PMIS guidelines. Six-month internship only.",
  csircimfr:"Walk-in interview on your post date (5-13 Jan 2027) at CSIR-CIMFR Dhanbad, report 9:00 AM with advertisement form, originals and self-attested copies; separate form for each position.",
  keralapsc221:"Written test, physical/skill test and document verification only where prescribed for your Kerala PSC category number; submit examination confirmation if a test is held.",
