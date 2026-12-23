@@ -282,7 +282,7 @@ var OPENINGS=[
     else r.push("Age is within the stated limit for your category/gender.");
     return{status:hard?"no":"near",reasons:r};}},
  {id:"ukconstable",gov:"state",state:"UK",stateName:"Uttarakhand",name:"UKSSSC Uniformed Constable and Other Posts 2026",vacancy:"1,684 vacancies (revised 16 Dec 2026)",edu:12,eduText:"12th pass",
-  ageText:"18-25 years on 1 July 2026 for Police Constable, PAC/IRB and Fireman; 18-28 years for Forest Guard and Special Tiger Guard; other posts up to 30 or 35 years",lastDate:"30 Dec 2026",expires:"2026-12-30T23:59:59+05:30",
+  ageText:"18-25 years on 1 July 2026 for Police Constable, PAC/IRB and Fireman; 18-28 years for Forest Guard and Special Tiger Guard; other posts up to 30 or 35 years",lastDate:"25 Dec 2026 for most posts (Forest Guard and Special Tiger Guard till 30 Dec 2026)",expires:"2026-12-30T23:59:59+05:30",
   link:"https://sssc.uk.gov.in",linkText:"Apply on the official UKSSSC website",physicalText:"Police height Male 165 cm, Female 152 cm (ST/hill relaxation); chest Male 78.8 cm unexpanded; physical test as per advertisement",
   check:function(p,age){var r=[],hard=false,near=false;var a=ageYears(p.dob,new Date("2026-07-01T00:00:00"));
     if(p.education<12){r.push("Education gap: 12th pass is required.");hard=true;}
@@ -1180,11 +1180,73 @@ var OPENINGS=[
     if(p.height&&p.height<minH)r.push("Height gap: "+p.height+" cm is below the "+minH+" cm standard stated in the advertisement; check category relaxation.");
     r.push("Check official notification: only bonafide Himachali permanent residents of the concerned Forest Circle can apply; applications open 26 Dec 2026, 10:00 AM.");
     return{status:hard?"no":"near",reasons:r};}}
+ ,{id:"rcfoptr",gov:"central",category:"PSU",name:"RCF Operator (Chemical) Trainee 2026 (50 Posts)",vacancy:"50 Operator (Chemical) Trainee posts including 21 backlog vacancies, Advertisement No. 10122026, Trombay (Mumbai) and Thal (Raigad) units, tentative vacancies",edu:14,eduText:"B.Sc. Chemistry with Physics plus NCVT Attendant Operator (Chemical Plant) after B.Sc., OR 3-year Diploma in Chemical Engineering/Technology plus 1-year BOAT training, OR 3.5/4-year sandwich Diploma in Chemical Engineering/Technology; minimum 55% marks (50% for SC/ST)",ageText:"Upper age limit as on 1 Dec 2026: UR/EWS 30 years, OBC 33 years, SC/ST 35 years; additional concession as per advertisement",lastDate:"6 Jan 2027, 5:00 PM (online applications open 23 Dec 2026, 8:00 AM; fee Rs 700 plus charges for General/EWS/OBC, exempt SC/ST/Female/PwBD/Ex-Servicemen)",expires:"2027-01-06T17:00:00+05:30",
+  link:"https://rcfltd.com/hrrecruitment/recruitment-1",linkText:"Official RCF recruitment page - Advertisement No. 10122026",
+  physicalText:"No physical/typing test stated; online test, skill test, document verification and pre-employment medical as per advertisement. Six-month training, then absorption in Grade II (A6) as per advertisement",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-01T00:00:00"));var maxAge=p.category==="OBC"?33:((p.category==="SC"||p.category==="ST")?35:30);
+    if(p.education<14){r.push("Education gap: Chemical diploma or B.Sc. Chemistry route with prescribed training is required.");hard=true;}
+    if(a>maxAge){r.push("Age is "+a.toFixed(1)+" years on 1 Dec 2026, above the "+maxAge+"-year limit for your category. Check official notification for additional concession.");hard=true;}
+    else r.push("Age is within the "+maxAge+"-year limit on 1 Dec 2026 for your category.");
+    r.push("Check official notification: your exact subject, NCVT/BOAT training route and percentage of marks are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}}
+ ,{id:"rcfunion7",gov:"central",category:"PSU",name:"RCF Various Unionised Category Posts 2026 (7 Posts)",vacancy:"7 posts, Advertisement No. 05122026: Equipment Attendant (Auto Workshop - Crane Operator) 3, Nurse Grade II 1, X-Ray Technician Grade II 1, Boiler Operator Grade III 2; tentative vacancies",edu:10,eduText:"Post-wise: SSC with Heavy Motor Vehicle and Mobile Crane licences for Crane Operator; HSC plus General Nursing and Midwifery or B.Sc. Nursing for Nurse; HSC plus X-Ray/Radiography diploma or B.Sc. for X-Ray Technician; SSC with Second Class Boiler Attendant competency for Boiler Operator; 2 years relevant experience for every post",ageText:"Upper age limit as on 1 Dec 2026: UR 30 years for Crane/Boiler posts and 31 years for Nurse/X-Ray posts; category relaxation as per advertisement",lastDate:"2 Jan 2027, 5:00 PM (online applications open 19 Dec 2026; fee Rs 700 plus charges for General/EWS/OBC, exempt SC/ST/Female/PwBD/Ex-Servicemen)",expires:"2027-01-02T17:00:00+05:30",
+  link:"https://rcfltd.com/hrrecruitment/recruitment-1",linkText:"Official RCF recruitment page - Advertisement No. 05122026",
+  physicalText:"Direct skill test, document verification and pre-employment medical as per advertisement; licences, nursing registration and experience are compulsory for the respective posts",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-01T00:00:00"));
+    if(p.education<10){r.push("Education gap: at least SSC (10th pass) is required, with post-wise licence/diploma/degree.");hard=true;}
+    if(a>36){r.push("Age is "+a.toFixed(1)+" years on 1 Dec 2026, above the stated limits even with usual category relaxation. Check official notification.");hard=true;}
+    else r.push("Age check: UR limit is 30-31 years on 1 Dec 2026 depending on post, with category relaxation as per advertisement.");
+    r.push("Check official notification: every post needs 2 years relevant experience plus the prescribed licence, registration or competency certificate, which are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}}
+ ,{id:"opscimo",gov:"state",state:"OD",stateName:"Odisha",category:"Health",name:"OPSC Insurance Medical Officer 2026 (58 Posts, Odisha)",vacancy:"58 Insurance Medical Officer posts in Group-A (Junior Branch), Odisha Employees State Insurance Medical Service Cadre, Advertisement No. 16 of 2026-27; 20 posts reserved for women",edu:16,eduText:"MBBS or equivalent recognised medical degree, permanent registration under the Odisha Medical Registration Act, and compulsory rotatory internship completed by the last date; provisional registration is not accepted",ageText:"21-42 years as on 1 Jan 2026; relaxation for SC/ST/SEBC, women, ex-servicemen and PwD as per advertisement",lastDate:"24 Dec 2026, 5:00 PM (fee Rs 700; SC/ST/PwD exempt)",expires:"2026-12-24T17:00:00+05:30",
+  link:"https://www.opsc.gov.in",linkText:"Official OPSC website - Advertisement No. 16 of 2026-27",
+  physicalText:"Written examination (tentatively 21 Feb 2027), document verification and medical fitness as per advertisement; no physical/typing test stated",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-01-01T00:00:00"));
+    if(!(p.eduType==="mbbs"||p.education>=17)){r.push("Education gap: MBBS degree is required for this post.");hard=true;}
+    if(a<21){r.push("Age gap: "+a.toFixed(1)+" years on 1 Jan 2026; at least 21 years is required.");hard=true;}
+    else if(a>47){r.push("Age is "+a.toFixed(1)+" years on 1 Jan 2026, above the 42-year limit even with usual relaxation. Check official notification.");hard=true;}
+    else if(a>42)r.push("Age is above 42 years on 1 Jan 2026; only candidates with prescribed category relaxation may fit. Check official notification.");
+    else r.push("Age is within 21-42 years on 1 Jan 2026.");
+    r.push("Check official notification: permanent Odisha medical registration and completed internship by 24 Dec 2026 are compulsory and are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}}
+ ,{id:"belsae",gov:"central",category:"PSU",name:"BEL Senior Assistant Engineer 2026 (33 Posts, Fixed Tenure)",vacancy:"33 Senior Assistant Engineer (E-I grade) fixed-tenure posts, Military Communication SBU Bengaluru, Advertisement No. 383/HR/MIL.COM.&NWCS dated 9 Dec 2026",edu:16,eduText:"B.E./B.Tech in Electronics, Telecommunication, Electronics and Communication, Electronics and Telecommunication or Communication; 55% marks for General/EWS/OBC, pass class for SC/ST/PwBD; minimum 1 year relevant post-qualification experience as on 1 Dec 2026",ageText:"Upper age limit 28 years for UR as on 1 Dec 2026; 3 years relaxation for OBC, 5 years for SC/ST, PwBD relaxation as per advertisement",lastDate:"29 Dec 2026 (fee Rs 472 for General/OBC/EWS through SBI Collect; SC/ST/PwBD/Ex-Servicemen exempt)",expires:"2026-12-29T23:59:59+05:30",
+  link:"https://bel-india.in",linkText:"Official BEL website - Advertisement No. 383/HR/MIL.COM.&NWCS",
+  physicalText:"Written test, interview, document verification and medical fitness as per advertisement; no physical/typing test stated",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-01T00:00:00"));var maxAge=28+(p.category==="OBC"?3:((p.category==="SC"||p.category==="ST")?5:0));
+    if(!(p.eduType==="btech"||p.education>=17)){r.push("Education gap: B.E./B.Tech in a listed electronics/communication branch is required.");hard=true;}
+    if(a>maxAge){r.push("Age is "+a.toFixed(1)+" years on 1 Dec 2026, above the "+maxAge+"-year limit for your category. Check official notification for PwBD/ex-serviceman relaxation.");hard=true;}
+    else r.push("Age is within the "+maxAge+"-year limit on 1 Dec 2026 for your category.");
+    r.push("Check official notification: branch, percentage of marks and 1 year relevant experience are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}}
+ ,{id:"halkoraput",gov:"central",state:"OD",stateName:"Odisha",category:"PSU",name:"HAL Koraput ITI Trade Apprentice 2026-27 (Odisha)",vacancy:"Trade Apprentices (Ex-ITI) under NAPS for one year at HAL Koraput Division, Sunabeda, Odisha, Ref. No. HAL/KPT/KT/3-2/2026/81 dated 7 Dec 2026; seat count is not stated in the notice",edu:13,eduText:"ITI pass in Fitter, Turner, Machinist, Electrician, Welder (Gas and Electric), Foundryman or Forger and Heat Treater trade",ageText:"Upper age limit 23 years for General candidates as on 24 Dec 2026; relaxation for OBC/SC/ST/PwBD as per notice",lastDate:"24 Dec 2026, 3:00 PM (apply on NAPS portal for establishment E05202100056, or offline form must reach HAL Koraput by the same time; no fee stated in the notice)",expires:"2026-12-24T15:00:00+05:30",
+  link:"https://www.apprenticeshipindia.gov.in",linkText:"Apply on the official NAPS portal - HAL Koraput establishment E05202100056",
+  physicalText:"Selection on Class 10 and ITI marks as per notice, document verification and medical fitness; apprenticeship training only, no claim to a HAL job after training",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-24T00:00:00"));var maxAge=23+(p.category==="OBC"?3:((p.category==="SC"||p.category==="ST")?5:0));
+    if(p.education<13){r.push("Education gap: ITI pass in a listed trade is required.");hard=true;}
+    if(a>maxAge){r.push("Age is "+a.toFixed(1)+" years on 24 Dec 2026, above the "+maxAge+"-year limit for your category. Check official notification for PwBD relaxation.");hard=true;}
+    else r.push("Age is within the "+maxAge+"-year limit on 24 Dec 2026 for your category.");
+    r.push("Check official notification: your ITI trade must be one of the seven listed trades; trade is not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}}
+ ,{id:"jhalsa",gov:"state",state:"JH",stateName:"Jharkhand",category:"Court",name:"JHALSA Chairman, Permanent Lok Adalat 2026 (7 Posts, Jharkhand)",vacancy:"7 Chairman posts, one each at Permanent Lok Adalats in Chatra, Dhanbad, Gumla, Jamshedpur, Palamau, Sahibganj and Seraikella, Notice No. 7854 dated 15 Oct 2026",edu:15,eduText:"Only retired Principal District Judges / District Judges, or those retiring not later than 31 Dec 2026, with clean service record; this is not an entry-level opening",ageText:"Maximum age 65 years as per notice",lastDate:"4 Jan 2027, 5:00 PM (offline application in prescribed format must reach JHALSA, Ranchi by Speed Post or Courier; no online form)",expires:"2027-01-04T17:00:00+05:30",
+  link:"https://jhalsa.org",linkText:"Official JHALSA website - Notice No. 7854",
+  physicalText:"Interview as fixed by JHALSA; no written, physical or typing test stated",
+  check:function(p,age){var r=[],hard=false;
+    if(p.education<15){r.push("Education gap: this post is only for retired or retiring Principal District Judges / District Judges.");hard=true;}
+    if(age>65){r.push("Age gap: above the 65-year maximum stated in the notice.");hard=true;}
+    r.push("Check official notification: only retired or retiring (by 31 Dec 2026) Principal District Judges / District Judges with clean service record can apply; judicial service is not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}}
+
 ];
 OPENINGS.forEach(function(o){o.category=domainOfOpening(o);});
 
 
 var APPLY_STAGES={
+ rcfoptr:"Apply online only through the RCF recruitment page between 23 Dec 2026, 8:00 AM and 6 Jan 2027, 5:00 PM; online test, skill test, document verification and pre-employment medical as per Advertisement No. 10122026.",
+ rcfunion7:"Apply online only through the RCF recruitment page by 2 Jan 2027, 5:00 PM; direct skill test, document verification and pre-employment medical as per Advertisement No. 05122026. Two years relevant experience and post-wise licence/registration are compulsory.",
+ opscimo:"Register and apply online only at opsc.gov.in by 24 Dec 2026, 5:00 PM; written examination tentatively on 21 Feb 2027, then document verification as per Advertisement No. 16 of 2026-27.",
+ belsae:"Pay the fee through SBI Collect where applicable, then apply online through the link on bel-india.in by 29 Dec 2026; written test, interview and document verification as per Advertisement No. 383/HR/MIL.COM.&NWCS. Fixed-tenure engagement.",
+ halkoraput:"Register on the NAPS portal apprenticeshipindia.gov.in, complete your profile and apply to HAL Koraput Division establishment E05202100056 by 24 Dec 2026, 3:00 PM, or send the offline form to reach HAL Koraput by the same time. One-year apprenticeship training only.",
+ jhalsa:"Send the prescribed-format application by Speed Post or Courier to the Member Secretary, JHALSA, Nyaya Sadan, Near AG Office, Doranda, Ranchi-834002, so it reaches by 4 Jan 2027, 5:00 PM; interview as fixed by JHALSA. Only retired or retiring district judges can apply.",
  atmagiridih:"Offline application by registered/speed post to Project Director, ATMA Giridih by 12 Jan 2027, 5:00 PM, with Rs 500 Demand Draft per post; compiled list, objections, computer skill test and merit list as per notice. Contract posts, Jharkhand local residents only.",
  iiitranchi:"Fill the application form and email CV with self-attested documents as stated in the official advertisement by 28 Dec 2026; shortlisted candidates face online interview on 29 Dec 2026. Purely temporary project posts.",
  hprcafireman:"Complete HPRCA One Time Registration, then apply online for Fireman (26064) or Sub Fire Officer (26063) by 15 Jan 2027, 11:59 PM; CBT screening, physical standards/efficiency test and document verification as per Advertisement No. 17/2026.",
