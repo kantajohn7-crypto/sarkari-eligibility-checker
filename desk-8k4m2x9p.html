@@ -52,6 +52,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
   <label>New password (min 8 characters)</label><input id="newPwd" type="password" autocomplete="new-password">
   <label>Confirm new password</label><input id="newPwd2" type="password" autocomplete="new-password">
   <button id="changeBtn" style="width:100%">Set new password &amp; open dashboard</button>
+  <button id="changeLogoutBtn" class="ghost" style="width:100%;margin-top:10px">Logout</button>
   <p id="changeErr" class="small" style="color:#fca5a5"></p>
 </section>
 
@@ -207,7 +208,23 @@ var DEFAULTS={
  admin:{uid:"ranvir.admin",hash:"376a6249a7270785b866c92d3913b47ff94f5021c404621a96a127bdfac531b1"},
  manager:{uid:"ranvir.manager",hash:"0e7a1c71f747b8f04d5c6d54d08109a96659d5f4eab182ea0f5d5cf1bccd195c"}
 };
-var LS={users:"gj_desk_users_v1",data:"gj_desk_data_v1",session:"gj_desk_session"};
+var LS={users:"gj_desk_users_v1",data:"gj_desk_data_v1",session:"gj_desk_session_v2"};
+var SESSION_MS=3*24*60*60*1000; /* stay logged in across refresh/reopen for 3 days, then login again */
+function saveSession(){try{localStorage.setItem(LS.session,JSON.stringify(session))}catch(e){}}
+function clearSession(){session=null;try{localStorage.removeItem(LS.session)}catch(e){}try{sessionStorage.removeItem("gj_desk_session")}catch(e){}}
+function startSession(role,uid,mustChange){var now=Date.now();
+ session={role:role,uid:uid,mustChange:!!mustChange,issuedAt:now,expiresAt:now+SESSION_MS};saveSession()}
+function restoreSession(){
+ var s=null;try{s=JSON.parse(localStorage.getItem(LS.session))}catch(e){}
+ if(!s||!DEFAULTS[s.role]||DEFAULTS[s.role].uid!==s.uid||!s.expiresAt||Date.now()>s.expiresAt){clearSession();return false}
+ session=s;
+ /* If the password is still the default (or a reset happened), the
+    forced-change screen must come back after refresh too. */
+ if(session.mustChange||!userState(session.role).changed){
+  session.mustChange=true;saveSession();
+  $("loginBox").classList.add("hide");$("changeBox").classList.remove("hide");return true}
+ openDash();return true;
+}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
@@ -267,7 +284,7 @@ $("loginBtn").onclick=async function(){
  $("pwd").value="";
  if(h!==st.hash){genericFail();return}
  saveLock({fails:0,until:0});
- session={role:role,uid:uid};sessionStorage.setItem(LS.session,JSON.stringify(session));
+ startSession(role,uid,!st.changed);
  if(!st.changed){$("loginBox").classList.add("hide");$("changeBox").classList.remove("hide");return}
  openDash();
 };
@@ -276,13 +293,15 @@ $("changeBtn").onclick=async function(){
  if(a.length<8){$("changeErr").textContent="Password must be at least 8 characters.";return}
  if(a!==b){$("changeErr").textContent="Both passwords do not match.";return}
  var u=loadUsers();u[session.role]={hash:await sha(session.role+":"+a),changed:true};saveUsers(u);
+ session.mustChange=false;session.expiresAt=Date.now()+SESSION_MS;saveSession();
  $("newPwd").value="";$("newPwd2").value="";$("changeBox").classList.add("hide");openDash();toast("Password changed ✓");
 };
-$("logoutBtn").onclick=function(){sessionStorage.removeItem(LS.session);location.reload()};
+$("logoutBtn").onclick=function(){clearSession();location.reload()};
+$("changeLogoutBtn").onclick=function(){clearSession();location.reload()};
 function openDash(){
  initData();
  $("loginBox").classList.add("hide");$("dash").classList.remove("hide");
- $("whoLine").textContent="Logged in: "+session.uid+" ("+(session.role==="admin"?"Admin — full control":"Manager — all management")+")";
+ $("whoLine").textContent="Logged in: "+session.uid+" ("+(session.role==="admin"?"Admin — full control":"Manager — all management")+") · Session valid till "+new Date(session.expiresAt).toLocaleString("en-IN");
  document.querySelectorAll("[data-admin]").forEach(function(el){if(session.role!=="admin")el.classList.add("hide")});
  renderAll();
 }
@@ -380,7 +399,8 @@ function renderUsers(){if(session.role!=="admin")return;
   return"<tr><td>"+(r==="admin"?"Admin (full)":"Manager (management)")+"</td><td>"+DEFAULTS[r].uid+"</td><td>"+(st.changed?"Changed ✓":"Default — change pending")+"</td><td class='small'>Set the password below</td></tr>"}).join("")}
 $("u_setBtn").onclick=async function(){var r=$("u_role").value,p=$("u_new").value;if(p.length<8){alert("Password must be at least 8 characters");return}
  var u=loadUsers();u[r]={hash:await sha(r+":"+p),changed:true};saveUsers(u);$("u_new").value="";renderUsers();toast(r+" password set ✓")};
-$("u_resetBtn").onclick=function(){if(!confirm("Reset both passwords to default?"))return;localStorage.removeItem(LS.users);renderUsers();toast("Reset to default done")};
+$("u_resetBtn").onclick=function(){if(!confirm("Reset both passwords to default?"))return;localStorage.removeItem(LS.users);
+ session.mustChange=true;saveSession();renderUsers();toast("Reset to default done. Set a new password on next refresh/login.")};
 $("dlBackupBtn").onclick=function(){download("desk-backup.json",JSON.stringify({version:1,exportedAt:new Date().toISOString(),openings:openings.map(serOpening),categories:categories,settings:settings,toggles:toggles,checklist:checklist},null,1),"application/json")};
 $("restoreFile").onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var b=JSON.parse(t);openings=(b.openings||[]).map(deserOpening);categories=b.categories||categories;settings=Object.assign(defaultSettings(),b.settings||{});toggles=b.toggles||toggles;checklist=b.checklist||{};persist();renderAll();toast("Backup restored ✓")}).catch(function(e){alert("Restore failed: "+e.message)})};
 $("wipeBtn").onclick=function(){if(!confirm("Clear local dashboard data? Website data will stay safe."))return;localStorage.removeItem(LS.data);location.reload()};
@@ -390,6 +410,8 @@ function switchTab(name){
  document.querySelectorAll(".tabpane").forEach(function(p){p.classList.toggle("hide",p.id!=="pane-"+name)});
 }
 document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab)}});
+/* Refresh / reopen: restore the saved session instead of asking login again. */
+restoreSession();
 </script>
 </body>
 </html>
