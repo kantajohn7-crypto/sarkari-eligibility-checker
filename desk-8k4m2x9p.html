@@ -199,7 +199,7 @@ input,select,textarea{background:#0a1526;border-color:#2b4062;border-radius:12px
 
   <!-- ADD/EDIT -->
   <section class="card tabpane hide" id="pane-add">
-    <h2 id="formTitle">Add New Opening</h2>
+    <div class="row" style="align-items:center"><h2 id="formTitle" style="flex:1">Add New Opening</h2><button type="button" class="ghost shrink" id="backToListBtn">← Back to Openings List</button></div>
     <p class="small">Advanced post editor. Draft can be incomplete. Published post needs complete official details. Form autosaves on this device while typing.</p>
     <div id="formValidation"></div>
     <h3 class="sectionTitle">1. Basic Post Details</h3>
@@ -286,7 +286,7 @@ input,select,textarea{background:#0a1526;border-color:#2b4062;border-radius:12px
 
     <h3 class="sectionTitle">8. Live Card Preview</h3>
     <div id="openingPreview" class="preview"></div>
-    <div class="row" style="margin-top:14px"><button id="saveDraftBtn" class="ghost">Save as Draft</button><button id="saveOpeningBtn" class="ok">Save and Mark Published</button><button id="clearFormBtn" class="ghost">Clear form</button></div>
+    <div class="row" style="margin-top:14px"><button id="saveDraftBtn" class="ghost">Save as Draft</button><button id="saveOpeningBtn" class="ok">Save and Mark Published</button><button id="clearFormBtn" class="ghost">Clear form</button><button type="button" id="backToListBtn2" class="ghost">← Back to Openings List</button></div>
     <p class="small">Draft and archived posts stay in this dashboard and JSON backup, but are not included in the live data.js export.</p>
   </section>
 
@@ -539,8 +539,8 @@ $("changeBtn").onclick=async function(){
  session.mustChange=false;session.expiresAt=Date.now()+SESSION_MS;saveSession();
  $("newPwd").value="";$("newPwd2").value="";$("changeBox").classList.add("hide");openDash();toast("Password changed ✓");
 };
-$("logoutBtn").onclick=function(){clearSession();location.reload()};
-$("changeLogoutBtn").onclick=function(){clearSession();location.reload()};
+$("logoutBtn").onclick=function(){resetEditorState();clearSession();location.reload()};
+$("changeLogoutBtn").onclick=function(){resetEditorState();clearSession();location.reload()};
 function openDash(){
  initData();
  $("loginBox").classList.add("hide");$("dash").classList.remove("hide");
@@ -648,7 +648,7 @@ $("dlBackupBtn").onclick=function(){download("desk-backup.json",JSON.stringify({
 $("restoreFile").onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var b=JSON.parse(t);openings=(b.openings||[]).map(deserOpening);updates=Array.isArray(b.updates)?b.updates:updates;categories=b.categories||categories;settings=Object.assign(defaultSettings(),b.settings||{});toggles=b.toggles||toggles;checklist=b.checklist||{};persist();renderAll();toast("Backup restored ✓")}).catch(function(e){alert("Restore failed: "+e.message)})};
 $("wipeBtn").onclick=function(){if(!confirm("Clear local dashboard data? Website data will stay safe."))return;localStorage.removeItem(LS.data);location.reload()};
 /* ADVANCED POST EDITOR */
-var updates=[], editingOpeningId="", editingUpdateIndex=-1, openingIsNew=true, updateIsNew=true, autoOpeningTitle=null, autoUpdateKey=null;
+var updates=[], editingOpeningId="", editingUpdateIndex=-1, openingIsNew=true, updateIsNew=true, autoOpeningTitle=null, autoUpdateKey=null, suppressOpeningAutosave=false;
 var OPENING_FIELDS=["id","name","org","postTitle","advertisementNo","gov","state","stateName","category","location","vacancy","vacancyCount","salary","edu","eduText","subject","marks","experience","genderEligibility","ageText","ageMin","ageMax","ageOn","relaxation","domicile","otherEligibility","physicalText","heightMale","heightFemale","chestMale","running","typingHindi","typingEnglish","typingLayout","skill","notificationDate","applyStart","lastDate","examDate","admitDate","resultDate","correctionDate","postStatus","statusLabel","feeText","feeMode","feeDetails","documents","selectionProcess","link","linkText","notificationLink","officialWebsite","syllabusLink","admitLink","resultLink","description","importantNotes","tags","sourceName","verifiedDate","internalNotes"];
 var UPDATE_FIELDS=["id","cat","gov","stateName","title","org","date","status","postStatus","link","action","tags","verifiedDate"];
 function postStatusOf(o){return o.postStatus||"published"}
@@ -760,8 +760,8 @@ function openingPreviewHtml(o){
 function refreshOpeningPreview(){
  syncOpeningAutoId();var o=readOpeningForm();$("openingPreview").innerHTML=openingPreviewHtml(o);
  showValidation("formValidation",validateOpening(o,o.postStatus==="published"));
- try{localStorage.setItem("gj_desk_opening_autosave",JSON.stringify({o:o,editingOpeningId:editingOpeningId,customStepsText:$("f_customStepsText").value,expires:$("f_expires").value,featured:$("f_featured").checked,closingSoon:$("f_closingSoon").checked,regen:$("f_regen").checked}))}catch(e){}
- $("autosaveMsg").textContent="Autosaved "+new Date().toLocaleTimeString("en-IN");
+ try{if(!suppressOpeningAutosave)localStorage.setItem("gj_desk_opening_autosave",JSON.stringify({o:o,editingOpeningId:editingOpeningId,customStepsText:$("f_customStepsText").value,expires:$("f_expires").value,featured:$("f_featured").checked,closingSoon:$("f_closingSoon").checked,regen:$("f_regen").checked}))}catch(e){}
+ $("autosaveMsg").textContent=suppressOpeningAutosave?"":"Autosaved "+new Date().toLocaleTimeString("en-IN");
 }
 function fillOpeningForm(o,isNew){
  openingIsNew=!!isNew;
@@ -781,8 +781,20 @@ function clearOpeningForm(){
  document.querySelectorAll("#pane-add input,#pane-add textarea").forEach(function(el){if(el.type==="checkbox")el.checked=false;else el.value=""});
  $("f_gov").value="central";$("f_edu").value="15";$("f_ageMin").value="18";$("f_ageMax").value="40";$("f_genderEligibility").value="all";$("f_postStatus").value="published";$("f_linkText").value="Apply on the official website";
  $("formTitle").textContent="Add New Opening";
+ suppressOpeningAutosave=true;refreshOpeningPreview();suppressOpeningAutosave=false;
  try{localStorage.removeItem("gj_desk_opening_autosave")}catch(e){}
- refreshOpeningPreview();
+ $("autosaveMsg").textContent="";
+}
+function resetEditorState(){
+ /* Login/logout/reopen must never reopen the last edit form. Always start clean;
+    an existing post opens only when its Edit button is clicked in the list. */
+ try{localStorage.removeItem("gj_desk_opening_autosave")}catch(e){}
+ autosaveRestored=true;
+ clearOpeningForm();
+ if(typeof clearUpdateForm==="function")clearUpdateForm();
+ editingOpeningId="";openingIsNew=true;autoOpeningTitle=null;
+ editingUpdateIndex=-1;updateIsNew=true;autoUpdateKey=null;
+ try{localStorage.removeItem("gj_desk_opening_autosave")}catch(e){}
 }
 function saveOpeningWithStatus(status){
  syncOpeningAutoId();var o=readOpeningForm();o.postStatus=status;$("f_postStatus").value=status;
@@ -854,6 +866,9 @@ $("bulkApplyBtn").onclick=function(){
 };
 $("duplicateOpeningBtn").onclick=function(){var o=readOpeningForm();delete o.id;delete o.createdAt;o.name=(o.name||"Opening")+" (Copy)";o.postStatus="draft";fillOpeningForm(o,true);toast("Copy ready as draft with a new auto-generated Post ID")};
 $("clearFormBtn").onclick=clearOpeningForm;
+function backToOpeningsList(){resetEditorState();switchTab("openings");window.scrollTo(0,0)}
+$("backToListBtn").onclick=backToOpeningsList;
+$("backToListBtn2").onclick=backToOpeningsList;
 $("saveOpeningBtn").onclick=function(){saveOpeningWithStatus("published")};
 $("saveDraftBtn").onclick=function(){saveOpeningWithStatus("draft")};
 document.querySelectorAll("#pane-add input,#pane-add select,#pane-add textarea").forEach(function(el){el.addEventListener("input",refreshOpeningPreview);el.addEventListener("change",refreshOpeningPreview)});
@@ -966,7 +981,7 @@ function renderStats(){
 }
 var autosaveRestored=false;
 function renderAll(){renderStats();renderList();renderUpdates();renderCats();renderCheck();renderSettings();renderToggles();renderUsers();
- if(!autosaveRestored){autosaveRestored=true;try{var a=JSON.parse(localStorage.getItem("gj_desk_opening_autosave"));if(a&&a.o&&(a.o.name||a.o.id)){fillOpeningForm(a.o,!a.editingOpeningId);$("f_customStepsText").value=a.customStepsText||"";$("f_expires").value=a.expires||"";$("f_featured").checked=!!a.featured;$("f_closingSoon").checked=!!a.closingSoon;$("f_regen").checked=!!a.regen;refreshOpeningPreview();$("autosaveMsg").textContent="Unsaved autosave restored. Open Add / Edit Opening to continue."}}catch(e){}}
+ if(!autosaveRestored){autosaveRestored=true;try{localStorage.removeItem("gj_desk_opening_autosave")}catch(e){}}
  if(!$("openingPreview").innerHTML)refreshOpeningPreview();
  if(!$("updatePreview").innerHTML)refreshUpdatePreview();}
 function openingCode(o){
@@ -1222,7 +1237,7 @@ document.addEventListener("keydown",function(e){
  }
  if(!session||session.mustChange||typing)return;
  if(e.altKey&&/^[1-9]$/.test(e.key)){
-  e.preventDefault();var tabs=Array.from(document.querySelectorAll("#tabs button:not(.hide)"));var b=tabs[+e.key-1];if(b)switchTab(b.dataset.tab);
+  e.preventDefault();var tabs=Array.from(document.querySelectorAll("#tabs button:not(.hide)"));var b=tabs[+e.key-1];if(b){if(b.dataset.tab==="add")clearOpeningForm();if(b.dataset.tab==="updates")clearUpdateForm();switchTab(b.dataset.tab)}
  }else if(e.altKey&&e.key.toLowerCase()==="n"){e.preventDefault();quickAction("new")}
  else if(e.altKey&&e.key.toLowerCase()==="u"){e.preventDefault();quickAction("update")}
  else if(e.altKey&&e.key.toLowerCase()==="e"){e.preventDefault();quickAction("export")}
@@ -1234,9 +1249,9 @@ var basePersist=persist,lastPersistLog=0;
 persist=function(){basePersist();var now=Date.now();if(session&&now-lastPersistLog>15000){lastPersistLog=now;logActivity("Dashboard data saved")}};
 var baseSwitchTab=switchTab;
 switchTab=function(name){baseSwitchTab(name);if(name==="overview")renderAdvanced()};
-document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab);logActivity("Opened tab: "+b.textContent.trim())}});
+document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){if(b.dataset.tab==="add")clearOpeningForm();if(b.dataset.tab==="updates")clearUpdateForm();switchTab(b.dataset.tab);logActivity("Opened tab: "+b.textContent.trim())}});
 var baseOpenDash=openDash;
-openDash=function(){baseOpenDash();switchTab("overview");logActivity("Dashboard opened")};
+openDash=function(){baseOpenDash();resetEditorState();switchTab("openings");window.scrollTo(0,0);logActivity("Dashboard opened")};
 
 /* Refresh / reopen: restore the saved session instead of asking login again. */
 restoreSession();
