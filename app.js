@@ -133,11 +133,16 @@ if(typeof document!=="undefined"){
     var label={ok:"You appear eligible",near:"Close, but there is a shortfall",no:"Not eligible for this exam"};
     function matchLabel(o){return o.status==="ok"?(o.verifyOnly?"Eligible - verify subject/marks":"Eligible"):o.status==="near"?"Close - gap found":"Not eligible";}
     var summary=resultSummary(p,res,matched);
+    function govCounts(gov){var list=lastCheck.matched.filter(function(o){return o.gov===gov;});return {total:list.length,ok:list.filter(function(o){return o.status==="ok";}).length,close:list.filter(function(o){return o.status==="near";}).length,no:list.filter(function(o){return o.status==="no";}).length};}
+    var centralCounts=govCounts("central"),stateCounts=govCounts("state");
+    var totalEligible=centralCounts.ok+stateCounts.ok;
     var html='<section class="dashboard"><p class="eyebrow">Your Result Dashboard</p><h2 tabindex="-1" id="resultHeading">'+(summary.counts.matched?summary.counts.matched+" "+scopeLabel(scope)+" opening"+(summary.counts.matched===1?"":"s")+" you are eligible for":summary.counts.closeGap?"You are close to "+summary.counts.closeGap+" "+scopeLabel(scope)+" opening"+(summary.counts.closeGap===1?"":"s"):"No "+scopeLabel(scope)+" opening matches yet")+'</h2>';
     html+='<p class="sub">Showing '+scopeLabel(scope)+' openings only. <b>Eligible</b> means every detail you entered fits. Before applying, verify subject, marks, experience and documents in the official notification.</p>';
+    html+='<div class="govSplit" aria-label="Eligible openings by government"><div class="govSplitCard centralSplit"><span>Central Government</span><b>'+centralCounts.ok+' eligible</b><small>'+centralCounts.close+' close · '+centralCounts.no+' not eligible · '+centralCounts.total+' total</small></div><div class="govSplitCard stateSplit"><span>State Government</span><b>'+stateCounts.ok+' eligible</b><small>'+stateCounts.close+' close · '+stateCounts.no+' not eligible · '+stateCounts.total+' total</small></div></div>';
+    html+='<p class="govSplitTotal">Total eligible: <b>'+totalEligible+'</b> = '+centralCounts.ok+' Central + '+stateCounts.ok+' State</p>';
     html+='<div class="scopeFilters" role="group" aria-label="Show openings">'+[["all","All"],["central","Central Government"],["state","State Government"]].map(function(x){
-      var n=x[0]==="all"?lastCheck.matched.length:lastCheck.matched.filter(function(o){return o.gov===x[0];}).length;
-      return '<button type="button" data-scope="'+x[0]+'" class="'+(scope===x[0]?"active":"")+'" aria-pressed="'+(scope===x[0])+'">'+x[1]+' <span>'+n+'</span></button>';
+      var n=x[0]==="all"?totalEligible:x[0]==="central"?centralCounts.ok:stateCounts.ok;
+      return '<button type="button" data-scope="'+x[0]+'" class="'+(scope===x[0]?"active":"")+'" aria-pressed="'+(scope===x[0])+'">'+x[1]+' eligible <span>'+n+'</span></button>';
     }).join("")+'</div>';
     html+='<div class="profileChips">'+profileLabels(p).map(function(x){return "<span>"+escHtml(x)+"</span>";}).join("")+"</div>";
     html+='<div class="stats"><div class="stat"><b>'+summary.counts.ok+'</b><span>Eligible</span></div><div class="stat"><b>'+summary.counts.closeGap+'</b><span>Close - gap</span></div><div class="stat"><b>'+summary.counts.no+'</b><span>Not eligible</span></div></div>';
@@ -183,7 +188,10 @@ if(typeof document!=="undefined"){
     });
     $("results").innerHTML=html;
     var lines=["Government Job Eligibility Result ("+scopeLabel(scope)+")","Profile: "+profileLabels(p).join(" | "),
-      "Matched openings: "+summary.counts.ok+" eligible (verify subject, marks, experience and documents in official notification), "+summary.counts.closeGap+" close with a gap, "+summary.counts.no+" not eligible","","Top matched openings:"];
+      "Matched openings: "+summary.counts.ok+" eligible (verify subject, marks, experience and documents in official notification), "+summary.counts.closeGap+" close with a gap, "+summary.counts.no+" not eligible",
+      "Central Government: "+centralCounts.ok+" eligible, "+centralCounts.close+" close, "+centralCounts.no+" not eligible (total "+centralCounts.total+")",
+      "State Government: "+stateCounts.ok+" eligible, "+stateCounts.close+" close, "+stateCounts.no+" not eligible (total "+stateCounts.total+")",
+      "Total eligible: "+totalEligible+" = "+centralCounts.ok+" Central + "+stateCounts.ok+" State","","Top matched openings:"];
     if(summary.top.length)summary.top.forEach(function(o){lines.push("- "+o.name+": "+matchLabel(o)+" | Last date: "+o.lastDate);});
     else lines.push("- No eligible or close current opening in this selection right now.");
     lines.push("","Gaps and next steps:");
@@ -192,7 +200,7 @@ if(typeof document!=="undefined"){
     res.forEach(function(r){lines.push("- "+r.name+": "+label[r.status]);});
     lines.push("","Check your eligibility and matched current openings: https://kantajohn7-crypto.github.io/eligibility.html","Apply only through the official website. No job is guaranteed.");
     $("shareText").value=lines.join("\n");
-    window.__lastResult={profile:profileLabels(p),scope:scope,summary:summary,matched:matched,res:res,text:$("shareText").value};
+    window.__lastResult={profile:profileLabels(p),scope:scope,summary:summary,govCounts:{central:centralCounts,state:stateCounts,totalEligible:totalEligible},matched:matched,res:res,text:$("shareText").value};
     $("shareCard").hidden=false;
     if(scroll){
       var heading=$("resultHeading");
@@ -454,10 +462,10 @@ if(typeof document!=="undefined"){
   });
   if($("downloadBtn"))$("downloadBtn").addEventListener("click",function(){
     var esc=function(x){return String(x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
-    var d=window.__lastResult||{text:$("shareText").value,profile:[],summary:{counts:{ok:0,near:0,no:0},top:[],gaps:[]}};
+    var d=window.__lastResult||{text:$("shareText").value,profile:[],summary:{counts:{ok:0,near:0,no:0},top:[],gaps:[]},govCounts:{central:{ok:0,close:0,no:0,total:0},state:{ok:0,close:0,no:0,total:0},totalEligible:0}};
     var top=d.summary.top.map(function(o){return "<li><b>"+esc(o.name)+"</b> - "+esc(o.lastDate)+"</li>";}).join("")||"<li>No eligible or close opening right now.</li>";
     var gaps=d.summary.gaps.map(function(g){return "<li>"+esc(g)+"</li>";}).join("");
-    var card="<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Government Job Eligibility Result</title><style>body{font-family:Arial,sans-serif;background:#eef3f5;margin:0;padding:24px;color:#16202e}.card{max-width:720px;margin:auto;background:#fff;border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(0,0,0,.12)}h1{color:#0f4c5c}.stats{display:flex;gap:10px}.stats div{flex:1;background:#eaf4f1;border-radius:12px;padding:14px;text-align:center}.stats b{font-size:28px;display:block}a{color:#0f4c5c;font-weight:bold}</style></head><body><main class=\"card\"><h1>Government Job Eligibility Result</h1><p>"+esc(d.profile.join(" | "))+"</p><div class=\"stats\"><div><b>"+d.summary.counts.ok+"</b>Eligible</div><div><b>"+d.summary.counts.closeGap+"</b>Close</div><div><b>"+d.summary.counts.no+"</b>Not eligible</div></div><h2>Top Matched Openings</h2><ul>"+top+"</ul><h2>Gaps and Next Steps</h2><ul>"+gaps+"</ul><p><a href=\"https://kantajohn7-crypto.github.io/\">Check again or share with a friend</a></p><p>Apply only through the official website. No job is guaranteed.</p></main></body></html>";
+    var card="<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Government Job Eligibility Result</title><style>body{font-family:Arial,sans-serif;background:#eef3f5;margin:0;padding:24px;color:#16202e}.card{max-width:720px;margin:auto;background:#fff;border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(0,0,0,.12)}h1{color:#0f4c5c}.stats{display:flex;gap:10px}.stats div{flex:1;background:#eaf4f1;border-radius:12px;padding:14px;text-align:center}.stats b{font-size:28px;display:block}a{color:#0f4c5c;font-weight:bold}</style></head><body><main class=\"card\"><h1>Government Job Eligibility Result</h1><p>"+esc(d.profile.join(" | "))+"</p><div class=\"stats\"><div><b>"+d.summary.counts.ok+"</b>Eligible</div><div><b>"+d.summary.counts.closeGap+"</b>Close</div><div><b>"+d.summary.counts.no+"</b>Not eligible</div></div><h2>Central and State Eligible</h2><p><b>Central Government:</b> "+d.govCounts.central.ok+" eligible, "+d.govCounts.central.close+" close, "+d.govCounts.central.no+" not eligible</p><p><b>State Government:</b> "+d.govCounts.state.ok+" eligible, "+d.govCounts.state.close+" close, "+d.govCounts.state.no+" not eligible</p><p><b>Total eligible:</b> "+d.govCounts.totalEligible+" = "+d.govCounts.central.ok+" Central + "+d.govCounts.state.ok+" State</p><h2>Top Matched Openings</h2><ul>"+top+"</ul><h2>Gaps and Next Steps</h2><ul>"+gaps+"</ul><p><a href=\"https://kantajohn7-crypto.github.io/\">Check again or share with a friend</a></p><p>Apply only through the official website. No job is guaranteed.</p></main></body></html>";
     var blob=new Blob([card],{type:"text/html"});var a=document.createElement("a");
     a.href=URL.createObjectURL(blob);a.download="government-job-eligibility-result.html";document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href);},1000);toast("Result card downloaded.");

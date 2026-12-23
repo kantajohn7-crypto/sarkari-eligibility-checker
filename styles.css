@@ -376,3 +376,14 @@ canvas.toolCanvas{max-width:100%;height:auto;border:1px solid var(--line);border
 .typingPassage{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;line-height:1.7;font-size:1.05rem}
 .resumePreview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:14px;white-space:pre-wrap}
 @media(max-width:760px){.bottomNav{grid-template-columns:repeat(10,1fr)}.bottomNav a{font-size:.5rem}.compareBar{bottom:calc(82px + env(safe-area-inset-bottom))}}
+
+/* Central vs State eligible split */
+.govSplit{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 8px}
+.govSplitCard{border-radius:18px;padding:17px;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 12px 24px rgba(0,0,0,.16)}
+.govSplitCard span{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;font-weight:900;opacity:.92}
+.govSplitCard b{display:block;font-size:1.75rem;line-height:1.15;margin:4px 0}
+.govSplitCard small{font-weight:750;opacity:.95}
+.centralSplit{background:linear-gradient(135deg,#1d4ed8,#0ea5e9)}
+.stateSplit{background:linear-gradient(135deg,#c2410c,#f59e0b)}
+.govSplitTotal{margin:8px 2px 2px;color:#fff;font-weight:750}
+@media(max-width:560px){.govSplit{grid-template-columns:1fr}.govSplitCard b{font-size:1.55rem}}
