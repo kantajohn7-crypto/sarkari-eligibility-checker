@@ -48,7 +48,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
 <!-- FORCE CHANGE -->
 <section id="changeBox" class="card hide" style="max-width:430px;margin:8vh auto">
   <h2>Change password (required)</h2>
-  <p class="small">Default password se login hua hai. Pehle naya password set karo, phir dashboard khulega.</p>
+  <p class="small">You logged in with the default password. Set a new password first, then the dashboard will open.</p>
   <label>New password (min 8 characters)</label><input id="newPwd" type="password">
   <label>Confirm new password</label><input id="newPwd2" type="password">
   <button id="changeBtn" style="width:100%">Set new password &amp; open dashboard</button>
@@ -107,9 +107,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
     <div class="row"><div><label>Official apply / notification link</label><input id="f_link" placeholder="https://official-website.gov.in"></div>
     <div><label>Link button text</label><input id="f_linkText" value="Apply on the official website"></div></div>
     <label>Physical / typing text</label><input id="f_physicalText" placeholder="No physical/typing test stated">
-    <label><input type="checkbox" id="f_regen" style="width:auto"> Regenerate eligibility check from education + age above (existing opening edit me purana exact check bachana ho to untick rakho)</label>
+    <label><input type="checkbox" id="f_regen" style="width:auto"> Regenerate eligibility check from education + age above (untick this when editing an existing opening to keep its exact eligibility check)</label>
     <div class="row"><button id="saveOpeningBtn" class="ok">Save opening</button><button id="clearFormBtn" class="ghost">Clear form</button></div>
-    <p class="small">Save karne se opening is dashboard ki list me update hoti hai. Website par live karne ke liye Export / Publish tab se naya data.js download karke publish karo.</p>
+    <p class="small">Saving updates the opening in this dashboard list. To make it live on the website, download the new data.js from the Export / Publish tab and publish it.</p>
   </section>
 
   <!-- CATEGORIES -->
@@ -117,7 +117,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
     <h2>Categories / Domains</h2>
     <div id="catStats"></div>
     <div class="row"><input id="newCat" placeholder="New category name, e.g. Court"><button id="addCatBtn" class="shrink">Add category</button></div>
-    <p class="small">Category opening form me assign hoti hai. Rename/delete ke liye us category ki openings edit karo.</p>
+    <p class="small">Categories are assigned in the opening form. To rename or delete a category, edit the openings in that category.</p>
   </section>
 
   <!-- SUBSCRIBERS -->
@@ -129,7 +129,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
       <div class="stat"><span>Form editor</span><p><a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1C6x0c9G4eS97WsWYme0Mv90BBN-dpUz008viAQEg6Ws/edit">Edit form ↗</a></p></div>
       <div class="stat"><span>Website subscribe page</span><p><a target="_blank" rel="noopener" href="subscribe.html">Open subscribe page ↗</a></p></div>
     </div>
-    <div class="note">Alerts abhi sirf collect hote hain, email bhejna automatic nahi hai. Sheet me <b>UNSUBSCRIBE</b> marker wale ko kabhi alert mat bhejo. Central/State, preferred state, domain, gender (Male/Female) aur education preference sheet me dikhta hai.</div>
+    <div class="note">Alerts are only collected right now, emails are not sent automatically. Never send an alert to anyone with the <b>UNSUBSCRIBE</b> marker in the sheet. Central/State, preferred state, domain, gender (Male/Female) and education preferences are shown in the sheet.</div>
   </section>
 
   <!-- CHECKLIST -->
@@ -147,7 +147,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
     <button id="dlJsonBtn" class="ghost">⬇ Export openings JSON</button></div>
     <label style="margin-top:14px">Import openings JSON</label>
     <input type="file" id="importFile" accept=".json,application/json">
-    <div class="oknote">Publish steps: 1) Updated data.js download karo. 2) GitHub signed-in account se dono repos (main site + mirror) me data.js replace karo. 3) Live site par count aur eligibility check karo. Bina GitHub login ke website live update nahi hoti, ye dashboard sirf ready file banata hai.</div>
+    <div class="oknote">Publish steps: 1) Download the updated data.js. 2) Replace data.js in both repositories (main site + mirror) using the signed-in GitHub account. 3) Check the count and eligibility on the live site. The website cannot go live without GitHub login, this dashboard only prepares the file.</div>
     <p class="small" id="exportMsg"></p>
   </section>
 
@@ -164,7 +164,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
     <label>Eligibility page heading</label><input id="s_eligHead">
     <div class="row"><button id="saveSettingsBtn" class="ok">Save settings</button>
     <button id="dlSettingsBtn" class="ghost">⬇ Download site-settings.json</button></div>
-    <p class="small">Last verified + verified note generated data.js me direct apply hote hain. Baaki text site-settings.json me export hote hain, publish ke time page me lagaye jate hain.</p>
+    <p class="small">Last verified date and verified note apply directly in the generated data.js. Other text is exported in site-settings.json and applied to pages at publish time.</p>
   </section>
 
   <!-- TOGGLES (admin) -->
@@ -172,7 +172,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
     <h2>Feature Toggles (Admin only)</h2>
     <div id="toggleList"></div>
     <button id="saveTogglesBtn" class="ok" style="margin-top:12px">Save toggles</button>
-    <p class="small">Toggles site-settings.json me export hote hain aur publish ke time apply hote hain.</p>
+    <p class="small">Toggles are exported in site-settings.json and applied at publish time.</p>
   </section>
 
   <!-- USERS (admin) -->
@@ -184,7 +184,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
     <input id="u_new" type="password" placeholder="New password (min 8)"></div>
     <button id="u_setBtn" class="ok">Set password</button>
     <button id="u_resetBtn" class="danger">Reset both to default</button>
-    <div class="note" style="margin-top:12px">⚠️ Static public source risk: default password ka hash is page ke code me hai, jo bhi link janta hai wo code dekh sakta hai. Isliye first login par password change force hai, aur ye link kisi ke saath share mat karo. Password is device ke browser me hashed save hota hai, dusre device par default phir kaam karega jab tak wahan bhi change na karo.</div>
+    <div class="note" style="margin-top:12px">⚠️ Static public source risk: the default password hash is in this page code, and anyone who knows this link can view the code. That is why a password change is forced on first login. Do not share this link with anyone. The changed password is saved hashed in this device browser, the default will still work on another device until it is changed there too.</div>
   </section>
 
   <!-- BACKUP (admin) -->
@@ -194,7 +194,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
     <label style="margin-top:14px">Restore backup JSON</label>
     <input type="file" id="restoreFile" accept=".json,application/json">
     <button id="wipeBtn" class="danger">Clear all local dashboard data</button>
-    <p class="small">Backup me openings, categories, settings, toggles aur checklist aate hain. Passwords backup me nahi jate.</p>
+    <p class="small">The backup includes openings, categories, settings, toggles and the checklist. Passwords are not included in the backup.</p>
   </section>
 </main>
 </div>
@@ -216,7 +216,7 @@ function loadUsers(){try{return JSON.parse(localStorage.getItem(LS.users))||{}}c
 function saveUsers(u){localStorage.setItem(LS.users,JSON.stringify(u))}
 function userState(role){var u=loadUsers()[role];return u&&u.hash?u:{hash:DEFAULTS[role].hash,changed:false}}
 var session=null, openings=[], categories=[], settings={}, toggles={}, checklist={};
-var CHECK_ITEMS=["Official sources check kiye (Central + Jharkhand + states)","Nayi openings add ki, expired hide/remove ki","Corrigendum / last date extension check kiya","Direct Apply link official hai, fee/date invent nahi ki","Eligibility counts test kiye (Central + selected state)","data.js dono repos me publish kiya","Live site par count verify kiya","Subscribers sheet dekhi, UNSUBSCRIBE respect kiya"];
+var CHECK_ITEMS=["Checked official sources (Central + Jharkhand + states)","Added new openings, hid/removed expired ones","Checked corrigendum / last date extensions","Direct Apply link is official, no fee/date invented","Tested eligibility counts (Central + selected state)","Published data.js to both repositories","Verified the count on the live site","Checked the subscribers sheet, respected UNSUBSCRIBE"];
 var TOGGLE_ITEMS=[["savedJobs","Saved Jobs"],["compare","Compare Jobs"],["jobAlerts","Job Alerts / Subscribe"],["tools","Tools page"],["admitCard","Admit Card page"],["result","Result page"],["answerKey","Answer Key page"],["admission","Admission page"],["documents","Documents page"],["guides","Guides page"]];
 function defaultSettings(){return{title:"Government Job Eligibility Checker",hero:"Which Government Job Are You Eligible For?",heroSub:"Central, Jharkhand and state openings with automatic eligibility matching.",lastVerified:(window.SITE_META||{}).lastVerified||"",verifiedNote:(window.SITE_META||{}).verifiedNote||"",footer:"Not a government website. Apply only on the official website.",subHead:"Get Matching Job Alerts",eligHead:"Check My Eligibility"}}
 function persist(){localStorage.setItem(LS.data,JSON.stringify({openings:openings.map(serOpening),categories:categories,settings:settings,toggles:toggles,checklist:checklist}))}
@@ -238,21 +238,40 @@ function initData(){
  if(!categories.length)categories=["SSC","Railway","Banking","Police","Defence","Teaching","Health","Engineering","Court","PSU","Other"];
 }
 /* LOGIN */
+/* Role auto-detect from User ID, so a Manager ID does not fail
+   when the Admin role is selected. */
+function roleForUid(uid){uid=String(uid||"").trim().toLowerCase();
+ for(var r in DEFAULTS){if(DEFAULTS[r].uid===uid)return r}return null}
+$("uid").addEventListener("input",function(){var r=roleForUid($("uid").value);if(r)$("roleSel").value=r});
+$("roleSel").addEventListener("change",function(){
+ /* Auto-fill the ID when the role changes, to avoid wrong-ID confusion */
+ var cur=roleForUid($("uid").value);
+ if(!cur||cur!==$("roleSel").value)$("uid").value=DEFAULTS[$("roleSel").value].uid;
+ $("loginErr").textContent=""});
+["uid","pwd"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter")$("loginBtn").click()})});
 $("loginBtn").onclick=async function(){
- var role=$("roleSel").value,uid=$("uid").value.trim(),pwd=$("pwd").value;
- if(uid!==DEFAULTS[role].uid){$("loginErr").textContent="User ID galat hai.";return}
+ var uid=$("uid").value.trim().toLowerCase(),pwd=$("pwd").value.trim();
+ var role=roleForUid(uid)||$("roleSel").value;
+ if(uid!==DEFAULTS[role].uid){$("loginErr").textContent="Wrong User ID. Admin: ranvir.admin / Manager: ranvir.manager";return}
+ $("roleSel").value=role;
  var h=await sha(role+":"+pwd),st=userState(role);
- if(h!==st.hash){$("loginErr").textContent="Password galat hai.";return}
+ if(h!==st.hash){
+   /* If the default password was tried after a change on this device, say so clearly */
+   var dh=await sha(role+":"+(role==="admin"?"Admin@2026#Desk":"Manager@2026#Desk"));
+   $("loginErr").textContent=(st.changed&&h===dh)
+     ?"The password was already changed on this device. Use the new password, the default will not work here."
+     :"Wrong password. Note: the Manager password is Manager@2026#Desk, the Admin password is different.";
+   return}
  session={role:role,uid:uid};sessionStorage.setItem(LS.session,JSON.stringify(session));
  if(!st.changed){$("loginBox").classList.add("hide");$("changeBox").classList.remove("hide");return}
  openDash();
 };
 $("changeBtn").onclick=async function(){
  var a=$("newPwd").value,b=$("newPwd2").value;
- if(a.length<8){$("changeErr").textContent="Password kam se kam 8 characters ka rakho.";return}
- if(a!==b){$("changeErr").textContent="Dono password match nahi kar rahe.";return}
+ if(a.length<8){$("changeErr").textContent="Password must be at least 8 characters.";return}
+ if(a!==b){$("changeErr").textContent="Both passwords do not match.";return}
  var u=loadUsers();u[session.role]={hash:await sha(session.role+":"+a),changed:true};saveUsers(u);
- $("changeBox").classList.add("hide");openDash();toast("Password change ho gaya ✓");
+ $("changeBox").classList.add("hide");openDash();toast("Password changed ✓");
 };
 $("logoutBtn").onclick=function(){sessionStorage.removeItem(LS.session);location.reload()};
 function openDash(){
@@ -280,7 +299,7 @@ function renderList(){
    if(g&&o.gov!==g)return false; if(st&&statusOf(o)!==st)return false;
    if(q&&(o.name+" "+o.id+" "+(o.stateName||"")+" "+(o.category||"")).toLowerCase().indexOf(q)<0)return false;
    return true});
- $("listCount").textContent=rows.length+" openings dikh rahi hain";
+ $("listCount").textContent=rows.length+" openings shown";
  $("tbody").innerHTML=rows.map(function(o){var i=openings.indexOf(o),s=statusOf(o);
   return"<tr><td><b>"+esc(o.name)+"</b><br><span class='small'>"+esc(o.id)+" · "+esc(o.vacancy||"")+"</span></td>"+
   "<td><span class='badge "+(o.gov==="state"?"state":"")+"'>"+(o.gov==="central"?"Central":esc(o.stateName||o.state||"State"))+"</span></td>"+
@@ -293,27 +312,27 @@ window.editOpening=function(i){var o=openings[i];
  ["id","name","gov","state","stateName","category","vacancy","edu","eduText","ageText","ageMin","ageMax","lastDate","link","linkText","physicalText"].forEach(function(k){var el=$("f_"+k);if(el)el.value=o[k]==null?"":o[k]});
  $("f_expires").value=o.expires?o.expires.slice(0,16):"";$("f_regen").checked=false;
  $("formTitle").textContent="Edit Opening: "+o.name;switchTab("add");window.scrollTo(0,0)};
-window.delOpening=function(i){if(!confirm("Delete karein? "+openings[i].name))return;openings.splice(i,1);persist();renderAll();toast("Opening delete ho gayi")};
+window.delOpening=function(i){if(!confirm("Delete this opening? "+openings[i].name))return;openings.splice(i,1);persist();renderAll();toast("Opening deleted")};
 $("clearFormBtn").onclick=function(){document.querySelectorAll("#pane-add input").forEach(function(el){if(el.type!=="checkbox")el.value=""});$("f_linkText").value="Apply on the official website";$("formTitle").textContent="Add New Opening"};
 $("saveOpeningBtn").onclick=function(){
  var o={};["id","name","gov","state","stateName","category","vacancy","eduText","ageText","lastDate","link","linkText","physicalText"].forEach(function(k){o[k]=$("f_"+k).value.trim()});
  o.edu=+$("f_edu").value;o.ageMin=+$("f_ageMin").value||18;o.ageMax=+$("f_ageMax").value||40;
  var ex=$("f_expires").value;o.expires=ex?ex+":00+05:30":"";
- if(!o.id||!o.name||!o.link){alert("ID, Name aur official link zaroori hai.");return}
- if(o.gov==="central"){delete o.state;delete o.stateName}else if(!o.state){alert("State job ke liye state code zaroori hai.");return}
+ if(!o.id||!o.name||!o.link){alert("ID, Name and official link are required.");return}
+ if(o.gov==="central"){delete o.state;delete o.stateName}else if(!o.state){alert("State code is required for a state job.");return}
  if(!o.category)delete o.category;
  var i=openings.findIndex(function(x){return x.id===o.id});
  if(i>=0){o.check=$("f_regen").checked?genericCheck(o):openings[i].check;openings[i]=Object.assign({},openings[i],o)}
  else{o.check=genericCheck(o);openings.unshift(o)}
  if(o.category&&categories.indexOf(o.category)<0)categories.push(o.category);
- persist();renderAll();toast("Opening save ho gayi ✓ Export se data.js publish karo");switchTab("openings");
+ persist();renderAll();toast("Opening saved ✓ Publish data.js from Export");switchTab("openings");
 };
 function renderCats(){
  $("catList").innerHTML=categories.map(function(c){return'<option value="'+esc(c)+'">'}).join("");
  $("catStats").innerHTML="<table><thead><tr><th>Category</th><th>Openings</th></tr></thead><tbody>"+
  categories.map(function(c){return"<tr><td>"+esc(c)+"</td><td>"+openings.filter(function(o){return o.category===c}).length+"</td></tr>"}).join("")+"</tbody></table>";
 }
-$("addCatBtn").onclick=function(){var c=$("newCat").value.trim();if(!c)return;if(categories.indexOf(c)<0)categories.push(c);$("newCat").value="";persist();renderAll();toast("Category add ho gayi")};
+$("addCatBtn").onclick=function(){var c=$("newCat").value.trim();if(!c)return;if(categories.indexOf(c)<0)categories.push(c);$("newCat").value="";persist();renderAll();toast("Category added")};
 function renderCheck(){
  $("checkList").innerHTML=CHECK_ITEMS.map(function(t,i){return'<div class="switch"><span>'+esc(t)+'</span><input type="checkbox" data-check="'+i+'" '+(checklist[i]?"checked":"")+'></div>'}).join("");
  document.querySelectorAll("[data-check]").forEach(function(el){el.onchange=function(){checklist[el.dataset.check]=el.checked;persist()}});
@@ -328,8 +347,8 @@ function openingCode(o){
 }
 async function buildDataJs(){
  var txt=await (await fetch("data.js?ts="+Date.now())).text();
- var start=txt.indexOf("var OPENINGS=[");if(start<0)throw new Error("data.js format nahi mila");
- var end=txt.indexOf("\n];",start);if(end<0)throw new Error("OPENINGS end nahi mila");
+ var start=txt.indexOf("var OPENINGS=[");if(start<0)throw new Error("data.js format not found");
+ var end=txt.indexOf("\n];",start);if(end<0)throw new Error("OPENINGS end not found");
  var body="var OPENINGS=[\n"+openings.map(openingCode).join(",\n")+"\n]";
  var out=txt.slice(0,start)+body+txt.slice(end+3);
  if(settings.lastVerified)out=out.replace(/lastVerified:"[^"]*"/,"lastVerified:"+JSON.stringify(settings.lastVerified));
@@ -337,29 +356,29 @@ async function buildDataJs(){
  return out;
 }
 function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
-$("dlDataBtn").onclick=async function(){try{download("data.js",await buildDataJs(),"text/javascript");$("exportMsg").textContent="data.js download ho gaya. Ab dono GitHub repos me replace karke live verify karo."}catch(e){$("exportMsg").textContent="Error: "+e.message}};
-$("copyDataBtn").onclick=async function(){try{await navigator.clipboard.writeText(await buildDataJs());toast("data.js copy ho gaya ✓")}catch(e){$("exportMsg").textContent="Copy fail: "+e.message}};
+$("dlDataBtn").onclick=async function(){try{download("data.js",await buildDataJs(),"text/javascript");$("exportMsg").textContent="data.js downloaded. Now replace it in both GitHub repositories and verify live."}catch(e){$("exportMsg").textContent="Error: "+e.message}};
+$("copyDataBtn").onclick=async function(){try{await navigator.clipboard.writeText(await buildDataJs());toast("data.js copied ✓")}catch(e){$("exportMsg").textContent="Copy failed: "+e.message}};
 $("dlJsonBtn").onclick=function(){download("openings.json",JSON.stringify(openings.map(serOpening),null,1),"application/json")};
-$("importFile").onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var arr=JSON.parse(t);if(!Array.isArray(arr))throw new Error("JSON list nahi hai");openings=arr.map(deserOpening);persist();renderAll();toast("Import ho gaya: "+openings.length+" openings")}).catch(function(e){alert("Import fail: "+e.message)})};
+$("importFile").onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var arr=JSON.parse(t);if(!Array.isArray(arr))throw new Error("Not a JSON list");openings=arr.map(deserOpening);persist();renderAll();toast("Imported: "+openings.length+" openings")}).catch(function(e){alert("Import failed: "+e.message)})};
 /* SETTINGS / TOGGLES / USERS / BACKUP (admin) */
 function renderSettings(){if(session.role!=="admin")return;
  $("s_title").value=settings.title||"";$("s_hero").value=settings.hero||"";$("s_heroSub").value=settings.heroSub||"";
  $("s_lastVerified").value=settings.lastVerified||"";$("s_verifiedNote").value=settings.verifiedNote||"";
  $("s_footer").value=settings.footer||"";$("s_subHead").value=settings.subHead||"";$("s_eligHead").value=settings.eligHead||""}
-$("saveSettingsBtn").onclick=function(){settings={title:$("s_title").value,hero:$("s_hero").value,heroSub:$("s_heroSub").value,lastVerified:$("s_lastVerified").value,verifiedNote:$("s_verifiedNote").value,footer:$("s_footer").value,subHead:$("s_subHead").value,eligHead:$("s_eligHead").value};persist();toast("Settings save ho gayi ✓")};
+$("saveSettingsBtn").onclick=function(){settings={title:$("s_title").value,hero:$("s_hero").value,heroSub:$("s_heroSub").value,lastVerified:$("s_lastVerified").value,verifiedNote:$("s_verifiedNote").value,footer:$("s_footer").value,subHead:$("s_subHead").value,eligHead:$("s_eligHead").value};persist();toast("Settings saved ✓")};
 $("dlSettingsBtn").onclick=function(){download("site-settings.json",JSON.stringify({settings:settings,toggles:toggles,categories:categories},null,1),"application/json")};
 function renderToggles(){if(session.role!=="admin")return;
  $("toggleList").innerHTML=TOGGLE_ITEMS.map(function(t){return'<div class="switch"><span>'+t[1]+'</span><input type="checkbox" data-toggle="'+t[0]+'" '+(toggles[t[0]]?"checked":"")+'></div>'}).join("")}
-$("saveTogglesBtn").onclick=function(){document.querySelectorAll("[data-toggle]").forEach(function(el){toggles[el.dataset.toggle]=el.checked});persist();toast("Toggles save ho gaye ✓")};
+$("saveTogglesBtn").onclick=function(){document.querySelectorAll("[data-toggle]").forEach(function(el){toggles[el.dataset.toggle]=el.checked});persist();toast("Toggles saved ✓")};
 function renderUsers(){if(session.role!=="admin")return;
  $("userRows").innerHTML=["admin","manager"].map(function(r){var st=userState(r);
-  return"<tr><td>"+(r==="admin"?"Admin (full)":"Manager (management)")+"</td><td>"+DEFAULTS[r].uid+"</td><td>"+(st.changed?"Changed ✓":"Default — change pending")+"</td><td class='small'>Neeche se password set karo</td></tr>"}).join("")}
-$("u_setBtn").onclick=async function(){var r=$("u_role").value,p=$("u_new").value;if(p.length<8){alert("Password min 8 characters");return}
- var u=loadUsers();u[r]={hash:await sha(r+":"+p),changed:true};saveUsers(u);$("u_new").value="";renderUsers();toast(r+" password set ho gaya ✓")};
-$("u_resetBtn").onclick=function(){if(!confirm("Dono password default par reset karein?"))return;localStorage.removeItem(LS.users);renderUsers();toast("Default reset ho gaya")};
+  return"<tr><td>"+(r==="admin"?"Admin (full)":"Manager (management)")+"</td><td>"+DEFAULTS[r].uid+"</td><td>"+(st.changed?"Changed ✓":"Default — change pending")+"</td><td class='small'>Set the password below</td></tr>"}).join("")}
+$("u_setBtn").onclick=async function(){var r=$("u_role").value,p=$("u_new").value;if(p.length<8){alert("Password must be at least 8 characters");return}
+ var u=loadUsers();u[r]={hash:await sha(r+":"+p),changed:true};saveUsers(u);$("u_new").value="";renderUsers();toast(r+" password set ✓")};
+$("u_resetBtn").onclick=function(){if(!confirm("Reset both passwords to default?"))return;localStorage.removeItem(LS.users);renderUsers();toast("Reset to default done")};
 $("dlBackupBtn").onclick=function(){download("desk-backup.json",JSON.stringify({version:1,exportedAt:new Date().toISOString(),openings:openings.map(serOpening),categories:categories,settings:settings,toggles:toggles,checklist:checklist},null,1),"application/json")};
-$("restoreFile").onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var b=JSON.parse(t);openings=(b.openings||[]).map(deserOpening);categories=b.categories||categories;settings=Object.assign(defaultSettings(),b.settings||{});toggles=b.toggles||toggles;checklist=b.checklist||{};persist();renderAll();toast("Backup restore ho gaya ✓")}).catch(function(e){alert("Restore fail: "+e.message)})};
-$("wipeBtn").onclick=function(){if(!confirm("Local dashboard data clear karein? Website data safe rahega."))return;localStorage.removeItem(LS.data);location.reload()};
+$("restoreFile").onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var b=JSON.parse(t);openings=(b.openings||[]).map(deserOpening);categories=b.categories||categories;settings=Object.assign(defaultSettings(),b.settings||{});toggles=b.toggles||toggles;checklist=b.checklist||{};persist();renderAll();toast("Backup restored ✓")}).catch(function(e){alert("Restore failed: "+e.message)})};
+$("wipeBtn").onclick=function(){if(!confirm("Clear local dashboard data? Website data will stay safe."))return;localStorage.removeItem(LS.data);location.reload()};
 /* TABS */
 function switchTab(name){
  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name)});
