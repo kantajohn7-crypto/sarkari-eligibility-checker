@@ -31,6 +31,24 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
 .errBox{background:#450a0a;border:1px solid #b91c1c;color:#fecaca;border-radius:12px;padding:12px}.warnBox{background:#3b2f0b;border:1px solid #92600e;color:#fde68a;border-radius:12px;padding:12px}
 .checkCell{width:34px}.checkCell input{width:auto;transform:scale(1.25)}details{margin:10px 0}summary{cursor:pointer;font-weight:800;color:#93c5fd;padding:8px 0}
 @media(max-width:640px){table{font-size:12px}th:nth-child(4),td:nth-child(4){display:none}}
+
+/* PREMIUM ADMIN UPGRADE */
+:root{--bg:#070d18;--panel:#101b2e;--panel2:#0c1626;--line:#263856;--text:#edf4ff;--muted:#a9bcd6;--blue:#3b82f6;--cyan:#06b6d4;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--violet:#8b5cf6}
+body{background:radial-gradient(900px 500px at 15% -10%,rgba(59,130,246,.28),transparent 60%),radial-gradient(800px 450px at 95% 0,rgba(139,92,246,.22),transparent 55%),var(--bg);color:var(--text)}
+.wrap{max-width:1320px;padding:22px 18px 90px}.card{background:linear-gradient(180deg,rgba(255,255,255,.035),transparent),var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 45px rgba(0,0,0,.28)}
+#dash> .row:first-child{position:sticky;top:0;z-index:30;padding:14px 16px;margin:0 -4px 14px;background:rgba(8,15,28,.86);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px}
+#dash h1{font-size:30px;letter-spacing:-.03em}.tabs{position:sticky;top:82px;z-index:25;padding:10px;background:rgba(8,15,28,.88);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:16px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}.tabs button{white-space:nowrap;background:#16243c}.tabs button.on{background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 8px 22px rgba(59,130,246,.35)}
+button{border-radius:12px;transition:.18s}button:hover{transform:translateY(-1px);filter:brightness(1.08)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(6,182,212,.55);outline-offset:2px}
+input,select,textarea{background:#0a1526;border-color:#2b4062;border-radius:12px}input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+.stat{position:relative;overflow:hidden;background:linear-gradient(145deg,#12233f,#0b172a);border-color:var(--line);border-radius:18px}.stat:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(var(--blue),var(--cyan))}.stat b{font-size:34px;letter-spacing:-.03em}
+.heroPanel{display:grid;grid-template-columns:1.4fr .8fr;gap:16px}.heroPanel h2{font-size:28px;letter-spacing:-.03em}.quickGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.quickGrid button{text-align:left;padding:15px;background:linear-gradient(145deg,#172b4a,#101f36);border:1px solid var(--line)}.quickGrid button span{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:4px}
+.chartGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.chartCard{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px}.barRow{display:grid;grid-template-columns:minmax(92px,1fr) 2fr 42px;gap:9px;align-items:center;margin:9px 0;font-size:13px}.barTrack{height:10px;background:#1b2b47;border-radius:99px;overflow:hidden}.barFill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));min-width:2px}.donut{width:150px;height:150px;border-radius:50%;margin:8px auto;display:grid;place-items:center}.donutInner{width:98px;height:98px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;text-align:center;font-weight:900}
+.healthGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.healthItem{padding:13px;border-radius:14px;background:#0b172a;border:1px solid var(--line)}.healthItem b{display:block}.healthOk{border-color:#166534}.healthWarn{border-color:#92400e}.healthBad{border-color:#991b1b}
+.activityList{max-height:360px;overflow:auto}.activityItem{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.activityDot{width:10px;height:10px;border-radius:50%;background:var(--cyan);margin-top:5px;flex:0 0 auto}.templateGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.templateGrid button{background:#13243f;border:1px solid var(--line);text-align:left}.templateGrid span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.kbd{display:inline-block;padding:2px 7px;border:1px solid #3b5276;border-bottom-width:3px;border-radius:7px;background:#0a1526;font:700 12px system-ui}.paletteOverlay{position:fixed;inset:0;z-index:100;background:rgba(2,6,16,.72);backdrop-filter:blur(8px);display:grid;place-items:start center;padding:8vh 16px}.palette{width:min(680px,100%);background:#0d1930;border:1px solid #35527f;border-radius:20px;box-shadow:0 30px 90px rgba(0,0,0,.55);overflow:hidden}.palette input{margin:0;border:0;border-radius:0;padding:18px;font-size:17px}.paletteList{max-height:55vh;overflow:auto;padding:8px}.paletteItem{width:100%;text-align:left;background:transparent;padding:12px;border-radius:12px}.paletteItem:hover,.paletteItem.active{background:#1b3156}.paletteItem span{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.topTools{display:flex;gap:8px;flex-wrap:wrap}.statusPill{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:99px;background:#0b2e1a;border:1px solid #166534;color:#bbf7d0;font-size:13px;font-weight:800}.statusPill:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+@media(max-width:820px){.heroPanel{grid-template-columns:1fr}.tabs{top:76px}.wrap{padding:12px 10px 80px}#dash h1{font-size:24px}.stat b{font-size:27px}.barRow{grid-template-columns:82px 1fr 36px}table{font-size:12px}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quickGrid,.templateGrid{grid-template-columns:1fr 1fr}.tabs{top:70px}.card{padding:14px;border-radius:16px}}
 </style>
 </head>
 <body>
@@ -63,12 +81,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
 <!-- DASHBOARD -->
 <main id="dash" class="hide">
   <div class="row"><div><h1>Control Desk</h1><p class="small" id="whoLine"></p></div>
-  <button class="ghost shrink" id="logoutBtn">Logout</button></div>
+  <div class="topTools shrink"><span class="statusPill">System online</span><button class="ghost" id="commandBtn" title="Command palette">⌘ Search <span class="kbd">Ctrl K</span></button><button class="ghost" id="shortcutBtn" title="Keyboard shortcuts">Shortcuts</button><button class="ghost" id="logoutBtn">Logout</button></div></div>
 
   <div class="grid" id="stats"></div>
 
   <nav class="tabs" id="tabs">
-    <button data-tab="openings" class="on">Openings</button>
+    <button data-tab="overview" class="on">Overview</button><button data-tab="openings">Openings</button>
     <button data-tab="add">Add / Edit Opening</button>
     <button data-tab="updates">Category Updates</button>
     <button data-tab="categories">Categories</button>
@@ -81,8 +99,82 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
     <button data-tab="backup" data-admin="1">Backup / Restore</button>
   </nav>
 
+
+  <!-- PREMIUM OVERVIEW -->
+  <section class="card tabpane" id="pane-overview">
+    <div class="heroPanel">
+      <div>
+        <p class="small" id="overviewDate"></p>
+        <h2>Command Center</h2>
+        <p class="small">Live content health, publishing queue, analytics and fast management tools in one place. Press <span class="kbd">Ctrl</span> + <span class="kbd">K</span> to search any action or opening.</p>
+        <div class="quickGrid" style="margin-top:16px">
+          <button data-quick="new">＋ New Opening<span>Create a fresh post with auto ID</span></button>
+          <button data-quick="update">＋ Category Update<span>Result, admit card, answer key</span></button>
+          <button data-quick="closing">⏰ Closing Soon<span>Review urgent deadlines</span></button>
+          <button data-quick="drafts">✎ Draft Queue<span>Finish unpublished posts</span></button>
+          <button data-quick="validate">✓ Health Check<span>Validate every record</span></button>
+          <button data-quick="export">⬇ Export data.js<span>Prepare live publish file</span></button>
+          <button data-quick="backup">🛡 Backup<span>Download full dashboard backup</span></button>
+          <button data-quick="subscribers">✉ Subscribers<span>Alerts and preference sheet</span></button>
+        </div>
+      </div>
+      <div class="chartCard">
+        <h3>Publishing Health</h3>
+        <div class="donut" id="healthDonut"><div class="donutInner" id="healthScore">—</div></div>
+        <p class="small" id="healthSummary" style="text-align:center"></p>
+        <button class="ghost" id="runHealthBtn" style="width:100%">Run full health check</button>
+      </div>
+    </div>
+
+    <h3 class="sectionTitle">Analytics</h3>
+    <div class="chartGrid">
+      <div class="chartCard"><h3>Openings by Category</h3><div id="chartCategory"></div></div>
+      <div class="chartCard"><h3>Government Split</h3><div id="chartGov"></div></div>
+      <div class="chartCard"><h3>Publish Status</h3><div id="chartStatus"></div></div>
+      <div class="chartCard"><h3>Deadline Pressure</h3><div id="chartDeadline"></div></div>
+      <div class="chartCard"><h3>Education Demand</h3><div id="chartEducation"></div></div>
+      <div class="chartCard"><h3>Category Updates</h3><div id="chartUpdates"></div></div>
+    </div>
+
+    <h3 class="sectionTitle">Health Checks</h3>
+    <div class="healthGrid" id="healthGrid"></div>
+
+    <div class="chartGrid" style="margin-top:18px">
+      <div class="chartCard">
+        <h3>Scheduled / Status Queue</h3>
+        <p class="small">Drafts, upcoming posts, closing deadlines and expired records needing action.</p>
+        <div id="statusQueue"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="ghost" id="archiveExpiredBtn">Archive expired</button>
+          <button class="ghost" id="publishValidDraftsBtn">Publish valid drafts</button>
+        </div>
+      </div>
+      <div class="chartCard">
+        <h3>Activity Log</h3>
+        <p class="small">Recent dashboard actions saved on this device.</p>
+        <div class="activityList" id="activityList"></div>
+        <button class="ghost" id="clearActivityBtn" style="margin-top:10px">Clear activity log</button>
+      </div>
+    </div>
+
+    <h3 class="sectionTitle">One-Click Post Templates</h3>
+    <p class="small">Start with professional defaults, then add the official notification details. Every template creates a fresh auto-generated Post ID.</p>
+    <div class="templateGrid" id="templateGrid"></div>
+
+    <h3 class="sectionTitle">Bulk Tools</h3>
+    <div class="quickGrid">
+      <button data-bulktool="featuredClosing">★ Feature closing posts<span>Closing in 7 days</span></button>
+      <button data-bulktool="clearFeaturedExpired">☆ Clean expired featured<span>Remove stale highlights</span></button>
+      <button data-bulktool="draftExpired">▣ Draft expired posts<span>Keep records, hide from export</span></button>
+      <button data-bulktool="validate">✓ Validate all<span>Openings and updates</span></button>
+      <button data-bulktool="exportJson">⬇ Export all JSON<span>Openings backup data</span></button>
+      <button data-bulktool="command">⌘ Command Palette<span>Search actions and posts</span></button>
+    </div>
+    <p class="small" style="margin-top:16px">Keyboard: <span class="kbd">Ctrl K</span> command search · <span class="kbd">Alt 1–9</span> switch tabs · <span class="kbd">Alt N</span> new opening · <span class="kbd">Alt U</span> new update · <span class="kbd">Alt E</span> export · <span class="kbd">Esc</span> close palette</p>
+  </section>
+
   <!-- OPENINGS -->
-  <section class="card tabpane" id="pane-openings">
+  <section class="card tabpane hide" id="pane-openings">
     <h2>All Openings Management</h2>
     <div class="row">
       <input id="q" placeholder="Search title / organisation / ID / state / tag...">
@@ -326,6 +418,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
 </main>
 </div>
 
+
+<div id="commandPalette" class="paletteOverlay hide" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="palette">
+    <input id="commandInput" placeholder="Search actions, tabs, templates and openings..." autocomplete="off">
+    <div class="paletteList" id="commandList"></div>
+    <p class="small" style="padding:0 16px 14px">Use ↑ ↓ and Enter. Press Esc to close.</p>
+  </div>
+</div>
 <script src="data.js"></script>
 <script>
 "use strict";
@@ -382,14 +482,20 @@ function genericCheck(o){var edu=+o.edu||15,mn=+o.ageMin||18,mx=+o.ageMax||40;re
  if(o.experience)r.push("Check official notification: experience condition is "+o.experience+".");
  r.push("Check official notification: subject, marks, experience and documents are not fully collected in this form.");
  return{status:hard?"no":near?"near":"ok",reasons:r}}}
+function effCat(o){return typeof domainOfOpening==="function"?domainOfOpening(o):(o.category||"Other")}
+function syncCategories(){
+ openings.forEach(function(o){o.category=effCat(o)});
+ var cats={};(typeof DOMAIN_CATEGORIES!=="undefined"?DOMAIN_CATEGORIES:[]).forEach(function(c){cats[c]=1});
+ categories.forEach(function(c){var n=typeof normalizeDomainCategory==="function"?normalizeDomainCategory(c):"";cats[n||c]=1});
+ openings.forEach(function(o){cats[o.category]=1});
+ categories=Object.keys(cats).sort();
+}
 function initData(){
  var saved=null;try{saved=JSON.parse(localStorage.getItem(LS.data))}catch(e){}
  if(saved&&saved.openings&&saved.openings.length){openings=saved.openings.map(deserOpening);updates=Array.isArray(saved.updates)?saved.updates:(window.CATEGORY_UPDATES||[]).slice();categories=saved.categories||[];settings=Object.assign(defaultSettings(),saved.settings||{});toggles=saved.toggles||{};checklist=saved.checklist||{}}
  else{openings=(window.OPENINGS||[]).slice();updates=(window.CATEGORY_UPDATES||[]).slice();settings=defaultSettings()}
  TOGGLE_ITEMS.forEach(function(t){if(toggles[t[0]]===undefined)toggles[t[0]]=true});
- var cats={};openings.forEach(function(o){if(o.category)cats[o.category]=1});categories.forEach(function(c){cats[c]=1});
- categories=Object.keys(cats).sort();
- if(!categories.length)categories=["SSC","Railway","Banking","Police","Defence","Teaching","Health","Engineering","Court","PSU","Other"];
+ syncCategories();
 }
 /* LOGIN */
 /* Role auto-detect from User ID, so a Manager ID does not fail
@@ -458,13 +564,13 @@ function renderList(){
  var q=$("q").value.toLowerCase(),g=$("fGov").value,st=$("fStatus").value;
  var rows=openings.filter(function(o){
    if(g&&o.gov!==g)return false; if(st&&statusOf(o)!==st)return false;
-   if(q&&(o.name+" "+o.id+" "+(o.stateName||"")+" "+(o.category||"")).toLowerCase().indexOf(q)<0)return false;
+   if(q&&(o.name+" "+o.id+" "+(o.stateName||"")+" "+effCat(o)).toLowerCase().indexOf(q)<0)return false;
    return true});
  $("listCount").textContent=rows.length+" openings shown";
  $("tbody").innerHTML=rows.map(function(o){var i=openings.indexOf(o),s=statusOf(o);
   return"<tr><td><b>"+esc(o.name)+"</b><br><span class='small'>"+esc(o.id)+" · "+esc(o.vacancy||"")+"</span></td>"+
   "<td><span class='badge "+(o.gov==="state"?"state":"")+"'>"+(o.gov==="central"?"Central":esc(o.stateName||o.state||"State"))+"</span></td>"+
-  "<td>"+esc(o.category||"—")+"</td>"+
+  "<td>"+esc(effCat(o))+"</td>"+
   "<td>"+esc(o.lastDate||"")+(s==="exp"?" <span class='badge exp'>Expired</span>":s==="soon"?" <span class='badge soon'>Closing soon</span>":"")+"</td>"+
   "<td><button class='ghost' onclick='editOpening("+i+")'>Edit</button> <button class='danger' onclick='delOpening("+i+")'>Delete</button></td></tr>"}).join("");
 }
@@ -491,7 +597,7 @@ $("saveOpeningBtn").onclick=function(){
 function renderCats(){
  $("catList").innerHTML=categories.map(function(c){return'<option value="'+esc(c)+'">'}).join("");
  $("catStats").innerHTML="<table><thead><tr><th>Category</th><th>Openings</th></tr></thead><tbody>"+
- categories.map(function(c){return"<tr><td>"+esc(c)+"</td><td>"+openings.filter(function(o){return o.category===c}).length+"</td></tr>"}).join("")+"</tbody></table>";
+ categories.map(function(c){return"<tr><td>"+esc(c)+"</td><td>"+openings.filter(function(o){return effCat(o)===c}).length+"</td></tr>"}).join("")+"</tbody></table>";
 }
 $("addCatBtn").onclick=function(){var c=$("newCat").value.trim();if(!c)return;if(categories.indexOf(c)<0)categories.push(c);$("newCat").value="";persist();renderAll();toast("Category added")};
 function renderCheck(){
@@ -700,7 +806,7 @@ function filteredOpenings(){
   if(st==="published"||st==="draft"||st==="archived"){if(postStatusOf(o)!==st)return false}
   else if(st==="featured"){if(!o.featured)return false}
   else if(st&&statusOf(o)!==st)return false;
-  if(cat&&(o.category||"")!==cat)return false;
+  if(cat&&effCat(o)!==cat)return false;
   if(state&&o.state!==state)return false;
   if(edu&&String(o.edu)!==edu)return false;
   if(q&&JSON.stringify(o).toLowerCase().indexOf(q)<0)return false;
@@ -725,7 +831,7 @@ function renderList(){
  $("tbody").innerHTML=rows.map(function(o){var i=openings.indexOf(o),s=statusOf(o),ps=postStatusOf(o);
   return"<tr><td class='checkCell'><input type='checkbox' class='openingSelect' value='"+esc(o.id)+"'></td><td><b>"+esc(o.name)+"</b><br><span class='small'>"+esc(o.id)+" · "+esc(o.vacancy||"")+(o.org?" · "+esc(o.org):"")+"</span></td>"+
   "<td><span class='badge "+(o.gov==="state"?"state":"")+"'>"+(o.gov==="central"?"Central":esc(o.stateName||o.state||"State"))+"</span></td>"+
-  "<td>"+esc(o.category||"—")+"</td>"+
+  "<td>"+esc(effCat(o))+"</td>"+
   "<td>"+esc(o.lastDate||"")+"<br><span class='badge "+(ps==="draft"?"soon":ps==="archived"?"exp":"")+"'>"+esc(ps)+"</span>"+(o.featured?" <span class='badge soon'>Featured</span>":"")+(s==="exp"?" <span class='badge exp'>Expired</span>":s==="soon"||o.closingSoon?" <span class='badge soon'>Closing soon</span>":"")+"</td>"+
   "<td><button class='ghost' onclick='editOpening("+i+")'>Edit</button> <button class='ghost' onclick='cloneOpening("+i+")'>Duplicate</button> <button class='danger' onclick='delOpening("+i+")'>Delete</button></td></tr>"}).join("");
 }
@@ -899,7 +1005,7 @@ $("importFile").onchange=function(){var f=this.files[0];if(!f)return;var mode=$(
   var incoming=arr.map(deserOpening),added=0,updated=0,skipped=0;
   if(mode==="replace"){openings=incoming;added=incoming.length}
   else incoming.forEach(function(o){if(!o.id||!o.name){skipped++;return}var i=openings.findIndex(function(x){return x.id===o.id});if(i>=0){openings[i]=o;updated++}else{openings.unshift(o);added++}});
-  openings.forEach(function(o){if(o.category&&categories.indexOf(o.category)<0)categories.push(o.category)});
+  syncCategories();
   persist();renderAll();toast("Openings import done. Added "+added+", updated "+updated+", skipped "+skipped)}).catch(function(e){alert("Import failed: "+e.message)})};
 $("importUpdatesFile").onchange=function(){var f=this.files[0];if(!f)return;var mode=$("importUpdateMode").value;
  f.text().then(function(t){var arr=JSON.parse(t);if(!Array.isArray(arr))throw new Error("Not a JSON list");
@@ -911,13 +1017,13 @@ $("importUpdatesFile").onchange=function(){var f=this.files[0];if(!f)return;var 
 function renderCats(){
  $("catList").innerHTML=categories.map(function(c){return'<option value="'+esc(c)+'">'}).join("");
  $("catStats").innerHTML="<table><thead><tr><th>Category</th><th>Openings</th><th>Actions</th></tr></thead><tbody>"+
- categories.map(function(c,i){return"<tr><td>"+esc(c)+"</td><td>"+openings.filter(function(o){return o.category===c}).length+"</td><td><button class='ghost' onclick='renameCategory("+i+")'>Rename</button> <button class='danger' onclick='deleteCategory("+i+")'>Delete</button></td></tr>"}).join("")+"</tbody></table>";
+ categories.map(function(c,i){return"<tr><td>"+esc(c)+"</td><td>"+openings.filter(function(o){return effCat(o)===c}).length+"</td><td><button class='ghost' onclick='renameCategory("+i+")'>Rename</button> <button class='danger' onclick='deleteCategory("+i+")'>Delete</button></td></tr>"}).join("")+"</tbody></table>";
 }
 window.renameCategory=function(i){var old=categories[i],next=prompt("Rename category",old);if(!next||!next.trim())return;next=next.trim();
- openings.forEach(function(o){if(o.category===old)o.category=next});categories[i]=next;categories=Array.from(new Set(categories)).sort();persist();renderAll();toast("Category renamed")};
-window.deleteCategory=function(i){var old=categories[i],n=openings.filter(function(o){return o.category===old}).length;
- if(!confirm("Delete category "+old+"? "+n+" openings will become uncategorised."))return;
- openings.forEach(function(o){if(o.category===old)delete o.category});categories.splice(i,1);persist();renderAll();toast("Category deleted")};
+ openings.forEach(function(o){if(effCat(o)===old)o.category=next});categories[i]=next;categories=Array.from(new Set(categories)).sort();persist();renderAll();toast("Category renamed")};
+window.deleteCategory=function(i){var old=categories[i],n=openings.filter(function(o){return effCat(o)===old}).length;
+ if(!confirm("Delete category "+old+"? "+n+" openings will move to Other."))return;
+ openings.forEach(function(o){if(effCat(o)===old)o.category="Other"});categories.splice(i,1);if(categories.indexOf("Other")<0)categories.push("Other");persist();renderAll();toast("Category deleted")};
 /* TABS */
 function switchTab(name){
  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name)});
@@ -926,6 +1032,212 @@ function switchTab(name){
  if(name==="updates"&&updateIsNew){autoUpdateKey=null;$("u_id").value="";refreshUpdatePreview()}
 }
 document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab)}});
+
+/* PREMIUM ADMIN LAYER */
+var ACTIVITY_KEY="gj_desk_activity_v1", activityLog=[];
+try{activityLog=JSON.parse(localStorage.getItem(ACTIVITY_KEY))||[]}catch(e){activityLog=[]}
+function logActivity(text){
+ activityLog.unshift({at:new Date().toISOString(),role:session?session.role:"system",text:String(text||"Dashboard action")});
+ activityLog=activityLog.slice(0,80);
+ try{localStorage.setItem(ACTIVITY_KEY,JSON.stringify(activityLog))}catch(e){}
+ renderActivity();
+}
+function renderActivity(){
+ var el=$("activityList");if(!el)return;
+ el.innerHTML=activityLog.length?activityLog.map(function(a){
+  return '<div class="activityItem"><span class="activityDot"></span><div><b>'+esc(a.text)+'</b><br><span class="small">'+esc(new Date(a.at).toLocaleString("en-IN"))+' · '+esc(a.role)+'</span></div></div>';
+ }).join(""):'<p class="small">No activity yet. Your dashboard actions will appear here.</p>';
+}
+function countBy(items,keyFn){
+ var m={};items.forEach(function(x){var k=keyFn(x)||"Other";m[k]=(m[k]||0)+1});
+ return Object.keys(m).map(function(k){return[k,m[k]]}).sort(function(a,b){return b[1]-a[1]});
+}
+function barChart(elId,pairs,limit){
+ var el=$(elId);if(!el)return;var rows=(pairs||[]).slice(0,limit||8),max=Math.max.apply(null,rows.map(function(x){return x[1]}).concat([1]));
+ el.innerHTML=rows.length?rows.map(function(x){
+  return '<div class="barRow"><span>'+esc(x[0])+'</span><span class="barTrack"><span class="barFill" style="display:block;width:'+Math.max(3,Math.round(x[1]*100/max))+'%"></span></span><b>'+x[1]+'</b></div>';
+ }).join(""):'<p class="small">No data available.</p>';
+}
+function healthData(){
+ var ids={},dup=0,missingLink=0,missingCat=0,expiredPublished=0,invalidDate=0,missingVacancy=0;
+ openings.forEach(function(o){
+  if(ids[o.id])dup++;ids[o.id]=1;
+  if(isPublished(o)&&!validUrl(o.link||""))missingLink++;
+  if(isPublished(o)&&!o.category)missingCat++;
+  if(isPublished(o)&&statusOf(o)==="exp")expiredPublished++;
+  if(isPublished(o)&&(!o.expires||isNaN(new Date(o.expires).getTime())))invalidDate++;
+  if(isPublished(o)&&!o.vacancy)missingVacancy++;
+ });
+ var updateIssues=updates.filter(function(u){return isPublished(u)&&(!u.title||!u.org||!validUrl(u.link||""))}).length;
+ var issues=dup+missingLink+missingCat+expiredPublished+invalidDate+missingVacancy+updateIssues;
+ var total=Math.max(1,openings.length+updates.length);
+ var score=Math.max(0,Math.min(100,Math.round(100-(issues*100/Math.max(20,total)))));
+ return{dup:dup,missingLink:missingLink,missingCat:missingCat,expiredPublished:expiredPublished,invalidDate:invalidDate,missingVacancy:missingVacancy,updateIssues:updateIssues,issues:issues,score:score};
+}
+function renderAdvanced(){
+ if(!$("pane-overview"))return;
+ $("overviewDate").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ var published=openings.filter(isPublished),live=published.filter(function(o){return statusOf(o)!=="exp"});
+ barChart("chartCategory",countBy(live,function(o){return o.category||"Uncategorised"}),9);
+ barChart("chartGov",[["Central",live.filter(function(o){return o.gov==="central"}).length],["State",live.filter(function(o){return o.gov!=="central"}).length],["Jharkhand",live.filter(function(o){return o.state==="JH"||o.stateName==="Jharkhand"}).length]],3);
+ barChart("chartStatus",[["Published",published.length],["Draft",openings.filter(function(o){return postStatusOf(o)==="draft"}).length],["Archived",openings.filter(function(o){return postStatusOf(o)==="archived"}).length],["Featured",openings.filter(function(o){return o.featured}).length]],4);
+ var now=Date.now();
+ function within(days){return live.filter(function(o){var t=new Date(o.expires).getTime();return !isNaN(t)&&t>=now&&t<=now+days*864e5}).length}
+ barChart("chartDeadline",[["Today",within(1)],["3 days",within(3)],["7 days",within(7)],["30 days",within(30)],["Expired",published.filter(function(o){return statusOf(o)==="exp"}).length]],5);
+ var eduNames={9:"Below 10th",10:"10th",12:"12th",13:"ITI",14:"Diploma",15:"Graduate",16:"Professional",17:"Post Graduate",18:"M.Phil",19:"PhD"};
+ barChart("chartEducation",countBy(live,function(o){return eduNames[o.edu]||"Other"}),8);
+ barChart("chartUpdates",countBy(updates.filter(isPublished),function(u){return String(u.cat||"other").replace(/-/g," ").replace(/\b\w/g,function(c){return c.toUpperCase()})}),8);
+ var h=healthData();
+ $("healthScore").innerHTML=h.score+"%<br><span class='small'>healthy</span>";
+ $("healthDonut").style.background="conic-gradient(var(--green) 0 "+h.score+"%, #1b2b47 "+h.score+"% 100%)";
+ $("healthSummary").textContent=h.issues?h.issues+" issue(s) need attention across "+openings.length+" openings and "+updates.length+" updates.":"All core checks passed across "+openings.length+" openings and "+updates.length+" updates.";
+ var checks=[
+  ["Duplicate Post IDs",h.dup,"Every opening ID must be unique."],
+  ["Missing official links",h.missingLink,"Published posts need a valid official link."],
+  ["Missing categories",h.missingCat,"Categories power filters and counts."],
+  ["Expired but published",h.expiredPublished,"Archive or draft expired records."],
+  ["Invalid expiry dates",h.invalidDate,"Deadline and auto-hide need valid dates."],
+  ["Missing vacancy text",h.missingVacancy,"Candidates need clear vacancy details."],
+  ["Update issues",h.updateIssues,"Published updates need title, organisation and link."],
+  ["Session security",session&&session.expiresAt>Date.now()?0:1,"Login session is active and time-limited."]
+ ];
+ $("healthGrid").innerHTML=checks.map(function(c){
+  return '<div class="healthItem '+(c[1]===0?"healthOk":c[1]<=3?"healthWarn":"healthBad")+'"><b>'+(c[1]===0?"✓ ":"⚠ ")+esc(c[0])+': '+c[1]+'</b><span class="small">'+esc(c[2])+'</span></div>';
+ }).join("");
+ var drafts=openings.filter(function(o){return postStatusOf(o)==="draft"});
+ var upcoming=live.filter(function(o){return o.applyStart&&new Date(o.applyStart)>new Date()});
+ var closing=live.filter(function(o){return statusOf(o)==="soon"||o.closingSoon}).sort(function(a,b){return new Date(a.expires)-new Date(b.expires)});
+ var expired=published.filter(function(o){return statusOf(o)==="exp"});
+ $("statusQueue").innerHTML=
+  '<p><b>'+drafts.length+'</b> draft opening(s) · <b>'+upcoming.length+'</b> upcoming · <b>'+closing.length+'</b> closing soon · <b>'+expired.length+'</b> expired published</p>'+
+  (closing.slice(0,5).map(function(o){return '<div class="activityItem"><span class="activityDot"></span><div><b>'+esc(o.name)+'</b><br><span class="small">Last date: '+esc(o.lastDate||"Check official")+'</span></div></div>'}).join("")||'<p class="small">No urgent closing posts.</p>');
+ renderActivity();renderTemplates();
+}
+var TEMPLATES=[
+ ["SSC","Central exams","central","","SSC","Graduate",15,"No physical/typing test stated unless the official notification says otherwise."],
+ ["Railway","RRB / RRC posts","central","","Railway","12th Pass",12,"Check official notification for CBT, PET and document verification."],
+ ["Police","Constable / SI","state","JH","Police","12th Pass",12,"Physical test, running, height and chest as per official notification."],
+ ["Banking","IBPS / SBI","central","","Banking","Graduate",15,"No physical test. Check prelims, mains and interview stages."],
+ ["Teaching","Teacher / Faculty","state","JH","Teaching","Graduate",15,"Check subject, B.Ed and eligibility certificate requirements."],
+ ["Court","Court / Legal","state","JH","Court","Graduate",15,"Check typing, shorthand or skill test in the official notification."],
+ ["Defence","Army / Navy / Air Force","central","","Defence","12th Pass",12,"Physical, medical and written stages as per official notification."],
+ ["Health","Medical / Nursing","state","JH","Health","Diploma",14,"Check registration, subject and experience requirements."]
+];
+function renderTemplates(){
+ var el=$("templateGrid");if(!el||el.dataset.done)return;el.dataset.done="1";
+ el.innerHTML=TEMPLATES.map(function(t,i){return '<button data-template="'+i+'">'+esc(t[0])+' Template<span>'+esc(t[1])+'</span></button>'}).join("");
+ el.querySelectorAll("[data-template]").forEach(function(b){b.onclick=function(){applyTemplate(+b.dataset.template)}});
+}
+function applyTemplate(i){
+ var t=TEMPLATES[i];clearOpeningForm();
+ $("f_gov").value=t[2];$("f_state").value=t[3];$("f_stateName").value=t[3]==="JH"?"Jharkhand":"";
+ $("f_category").value=t[4];$("f_eduText").value=t[5];$("f_edu").value=String(t[6]);$("f_physicalText").value=t[7];
+ $("f_name").value=t[0]+" Recruitment 2027";$("f_postStatus").value="draft";$("f_linkText").value="Apply on the official website";
+ $("f_description").value="Official "+t[0]+" recruitment update. Read the complete notification before applying.";
+ $("f_importantNotes").value="Apply only on the official website. Confirm eligibility, fee and dates in the official notification.";
+ autoOpeningTitle=null;$("f_id").value="";refreshOpeningPreview();switchTab("add");logActivity(t[0]+" template opened");toast(t[0]+" template ready");
+}
+function quickAction(name){
+ if(name==="new"){clearOpeningForm();switchTab("add")}
+ else if(name==="update"){clearUpdateForm();switchTab("updates")}
+ else if(name==="closing"){switchTab("openings");$("fStatus").value="soon";renderList()}
+ else if(name==="drafts"){switchTab("openings");$("fStatus").value="draft";renderList()}
+ else if(name==="validate"){switchTab("export");$("validateAllBtn").click()}
+ else if(name==="export"){switchTab("export");$("dlDataBtn").click()}
+ else if(name==="backup"){if(session.role==="admin"){switchTab("backup");$("dlBackupBtn").click()}else{switchTab("export");$("dlJsonBtn").click()}}
+ else if(name==="subscribers"){switchTab("subscribers")}
+ logActivity("Quick action: "+name);
+}
+document.querySelectorAll("[data-quick]").forEach(function(b){b.onclick=function(){quickAction(b.dataset.quick)}});
+function bulkTool(name){
+ var n=0;
+ if(name==="featuredClosing"){openings.forEach(function(o){if(isPublished(o)&&statusOf(o)==="soon"&&!o.featured){o.featured=true;n++}})}
+ else if(name==="clearFeaturedExpired"){openings.forEach(function(o){if(statusOf(o)==="exp"&&o.featured){delete o.featured;n++}})}
+ else if(name==="draftExpired"){openings.forEach(function(o){if(isPublished(o)&&statusOf(o)==="exp"){o.postStatus="draft";n++}})}
+ else if(name==="validate"){quickAction("validate");return}
+ else if(name==="exportJson"){download("openings.json",JSON.stringify(openings.map(serOpening),null,1),"application/json");n=openings.length}
+ else if(name==="command"){openPalette();return}
+ persist();renderAll();logActivity("Bulk tool "+name+" affected "+n+" record(s)");toast("Bulk tool done: "+n+" record(s)");
+}
+document.querySelectorAll("[data-bulktool]").forEach(function(b){b.onclick=function(){bulkTool(b.dataset.bulktool)}});
+$("archiveExpiredBtn").onclick=function(){var n=0;openings.forEach(function(o){if(isPublished(o)&&statusOf(o)==="exp"){o.postStatus="archived";n++}});persist();renderAll();logActivity("Archived "+n+" expired opening(s)");toast("Archived expired: "+n)};
+$("publishValidDraftsBtn").onclick=function(){
+ var n=0,blocked=0;
+ openings.forEach(function(o){if(postStatusOf(o)!=="draft")return;var old=editingOpeningId;editingOpeningId=o.id;var v=validateOpening(o,true);editingOpeningId=old;
+  if(v.errors.length)blocked++;else{o.postStatus="published";o.updatedAt=new Date().toISOString();n++}});
+ persist();renderAll();logActivity("Published "+n+" valid draft(s), "+blocked+" blocked");toast("Published "+n+" draft(s). Blocked: "+blocked);
+};
+$("runHealthBtn").onclick=function(){renderAdvanced();logActivity("Full health check run");toast("Health check complete: "+healthData().score+"%")};
+$("clearActivityBtn").onclick=function(){activityLog=[];try{localStorage.removeItem(ACTIVITY_KEY)}catch(e){}renderActivity();toast("Activity log cleared")};
+$("shortcutBtn").onclick=function(){alert("Keyboard shortcuts\n\nCtrl + K — Command palette\nAlt + 1 to 9 — Switch tabs\nAlt + N — New opening\nAlt + U — New category update\nAlt + E — Export data.js\nEsc — Close command palette")};
+/* Command palette */
+var paletteItems=[],paletteIndex=0;
+function commandItems(){
+ var items=[
+  ["Overview","Analytics, health and quick actions",function(){switchTab("overview")}],
+  ["New Opening","Create post with fresh auto ID",function(){quickAction("new")}],
+  ["New Category Update","Result, admit card, answer key",function(){quickAction("update")}],
+  ["Openings","Manage all openings",function(){switchTab("openings")}],
+  ["Categories","Domains and category counts",function(){switchTab("categories")}],
+  ["Subscribers","Job alerts sheet and form",function(){switchTab("subscribers")}],
+  ["Export data.js","Download live publish file",function(){quickAction("export")}],
+  ["Validate All","Run full validation",function(){quickAction("validate")}],
+  ["Archive Expired","Clean expired published posts",function(){$("archiveExpiredBtn").click()}],
+  ["Publish Valid Drafts","Publish drafts passing validation",function(){$("publishValidDraftsBtn").click()}]
+ ];
+ if(session&&session.role==="admin"){
+  items.push(["Site Settings","Admin text and verified note",function(){switchTab("settings")}]);
+  items.push(["Feature Toggles","Admin feature controls",function(){switchTab("toggles")}]);
+  items.push(["Users and Security","Admin passwords and safety",function(){switchTab("users")}]);
+  items.push(["Backup / Restore","Admin full backup",function(){switchTab("backup")}]);
+ }
+ TEMPLATES.forEach(function(t,i){items.push([t[0]+" Template",t[1],function(){applyTemplate(i)}])});
+ openings.slice(0,250).forEach(function(o,i){items.push([o.name,(o.category||"Opening")+" · "+(o.lastDate||""),function(){editOpening(i)}])});
+ return items;
+}
+function renderPalette(){
+ var q=$("commandInput").value.trim().toLowerCase();
+ paletteItems=commandItems().filter(function(x){return !q||(x[0]+" "+x[1]).toLowerCase().indexOf(q)>-1}).slice(0,40);
+ paletteIndex=Math.min(paletteIndex,Math.max(0,paletteItems.length-1));
+ $("commandList").innerHTML=paletteItems.length?paletteItems.map(function(x,i){
+  return '<button class="paletteItem'+(i===paletteIndex?" active":"")+'" data-command="'+i+'">'+esc(x[0])+'<span>'+esc(x[1])+'</span></button>';
+ }).join(""):'<p class="small" style="padding:14px">No matching command or opening.</p>';
+ document.querySelectorAll("[data-command]").forEach(function(b){b.onclick=function(){runCommand(+b.dataset.command)}});
+}
+function runCommand(i){var item=paletteItems[i];if(!item)return;closePalette();item[2]();logActivity("Command: "+item[0])}
+function openPalette(){if(!session||session.mustChange)return;$("commandPalette").classList.remove("hide");$("commandInput").value="";paletteIndex=0;renderPalette();setTimeout(function(){$("commandInput").focus()},30)}
+function closePalette(){$("commandPalette").classList.add("hide")}
+$("commandBtn").onclick=openPalette;
+$("commandInput").addEventListener("input",function(){paletteIndex=0;renderPalette()});
+$("commandPalette").addEventListener("click",function(e){if(e.target===this)closePalette()});
+document.addEventListener("keydown",function(e){
+ var tag=(e.target&&e.target.tagName)||"",typing=/INPUT|TEXTAREA|SELECT/.test(tag);
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPalette();return}
+ if(e.key==="Escape"){closePalette();return}
+ if(!$("commandPalette").classList.contains("hide")){
+  if(e.key==="ArrowDown"){e.preventDefault();paletteIndex=Math.min(paletteItems.length-1,paletteIndex+1);renderPalette()}
+  else if(e.key==="ArrowUp"){e.preventDefault();paletteIndex=Math.max(0,paletteIndex-1);renderPalette()}
+  else if(e.key==="Enter"){e.preventDefault();runCommand(paletteIndex)}
+  return;
+ }
+ if(!session||session.mustChange||typing)return;
+ if(e.altKey&&/^[1-9]$/.test(e.key)){
+  e.preventDefault();var tabs=Array.from(document.querySelectorAll("#tabs button:not(.hide)"));var b=tabs[+e.key-1];if(b)switchTab(b.dataset.tab);
+ }else if(e.altKey&&e.key.toLowerCase()==="n"){e.preventDefault();quickAction("new")}
+ else if(e.altKey&&e.key.toLowerCase()==="u"){e.preventDefault();quickAction("update")}
+ else if(e.altKey&&e.key.toLowerCase()==="e"){e.preventDefault();quickAction("export")}
+});
+/* Wrap core renders/actions for activity + advanced refresh */
+var baseRenderAll=renderAll;
+renderAll=function(){baseRenderAll();renderAdvanced()};
+var basePersist=persist,lastPersistLog=0;
+persist=function(){basePersist();var now=Date.now();if(session&&now-lastPersistLog>15000){lastPersistLog=now;logActivity("Dashboard data saved")}};
+var baseSwitchTab=switchTab;
+switchTab=function(name){baseSwitchTab(name);if(name==="overview")renderAdvanced()};
+document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab);logActivity("Opened tab: "+b.textContent.trim())}});
+var baseOpenDash=openDash;
+openDash=function(){baseOpenDash();switchTab("overview");logActivity("Dashboard opened")};
+
 /* Refresh / reopen: restore the saved session instead of asking login again. */
 restoreSession();
 </script>

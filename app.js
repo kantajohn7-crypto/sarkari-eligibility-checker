@@ -24,20 +24,7 @@ if(typeof document!=="undefined"){
   }
   function sortByLastDate(list){return list.slice().sort(function(a,b){return new Date(a.expires)-new Date(b.expires);});}
 
-  function domainOf(o){
-    if(o.category)return o.category;
-    var n=(o.name+" "+(o.eduText||"")+" "+(o.physicalText||"")).toLowerCase();
-    if(/court|judicial|nclt|legal|law|advocate/.test(n))return "Court";
-    if(/nurse|nursing|medical|doctor|health|ayush|pharmacist|veterinary|hospital|aiims|mbbs|bhms|bams/.test(n))return "Health";
-    if(/bank|ibps|rbi|nabard|sbi/.test(n))return "Banking";
-    if(/railway|rrb|loco pilot|group d|ntpc/.test(n))return "Railway";
-    if(/\bssc\b|staff selection/.test(n))return "SSC";
-    if(/police|constable|sub-inspector|sub inspector|coast guard|nda|cds|navy|army|air force|defence|fire/.test(n))return "Police / Defence";
-    if(/teacher|tet|professor|faculty|tutor|school|university|iim|nit |iit /.test(n))return "Teaching";
-    if(/engineer|engineering|technician|technical|je |junior engineer|scientist|research|jrf|apprentice/.test(n))return "Engineering";
-    if(/bhel|nhpc|sjvn|wapcos|psu|coal|steel|oil|power|nlc|itpo|nsc|seeds/.test(n))return "PSU";
-    return "Other";
-  }
+  function domainOf(o){return typeof domainOfOpening==="function"?domainOfOpening(o):(o.category||"Other");}
   var memoryStore={};
   function cleanIds(v){var out=[];if(Array.isArray(v))v.forEach(function(id){id=String(id);if(out.indexOf(id)<0)out.push(id);});return out;}
   function loadSet(key){
@@ -412,7 +399,7 @@ if(typeof document!=="undefined"){
     var filterHost=document.querySelector(".filterPanel");
     if(filterHost&&!$("qualFilters")){
       var qwrap=document.createElement("div");qwrap.className="qualWrap";
-      var domains=["All Domains","Police / Defence","SSC","Railway","Banking","Teaching","Health","Engineering","Court","PSU","Other"];
+      var domains=["All Domains"].concat(typeof DOMAIN_CATEGORIES!=="undefined"?DOMAIN_CATEGORIES:["SSC","Railway","Banking","Police","Defence","Teaching","Health","Engineering","Court","PSU","Other"]);
       qwrap.innerHTML='<p class="qualTitle">Quick filter by qualification</p><div class="qualFilters" id="qualFilters" role="group" aria-label="Qualification quick filters">'+qualDefs.map(function(q){var n=q[0]==="all"?live.length:live.filter(function(o){return qualBucket(o)===q[0];}).length;return '<button type="button" data-qual-filter="'+q[0]+'" class="'+(q[0]==="all"?"active":"")+'">'+q[1]+' <span>'+n+'</span></button>';}).join("")+'</div><div class="extraFilters"><label>Department / Domain <select id="domainFilter">'+domains.map(function(d){return '<option value="'+d+'">'+d+(d==="All Domains"?"":" ("+live.filter(function(o){return domainOf(o)===d;}).length+")")+'</option>';}).join("")+'</select></label><label class="checkPill"><input type="checkbox" id="closing7Filter"> Closing in 7 days</label><label class="checkPill"><input type="checkbox" id="savedOnlyFilter"> ♥ Saved only</label></div><p class="small sortNote">Openings are sorted by last date, earliest first. Save and compare choices stay only in this browser.</p>';
       var homeRes=filterHost.querySelector(".searchResults");if(homeRes)filterHost.insertBefore(qwrap,homeRes);else filterHost.appendChild(qwrap);
       qwrap.addEventListener("click",function(ev){
