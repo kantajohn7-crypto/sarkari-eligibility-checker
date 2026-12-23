@@ -432,7 +432,7 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
         var extraActive=(dom0&&dom0.value!=="All Domains")||(c70&&c70.checked)||(sv0&&sv0.checked)||(window.__qualFilter&&window.__qualFilter!=="all");
         if(!q&&!extraActive){homeResults.innerHTML="";return;}
         var domEl=$("domainFilter"),c7El=$("closing7Filter"),svEl=$("savedOnlyFilter");
-        var hits=sortByLastDate(live.filter(function(o){return (!window.__qualFilter||window.__qualFilter==="all"||qualBucket(o)===window.__qualFilter)&&(!domEl||domEl.value==="All Domains"||domainOf(o)===domEl.value)&&(!c7El||!c7El.checked||(new Date(o.expires)-new Date())<=7*86400000)&&(!svEl||!svEl.checked||isSaved(o.id))&&JSON.stringify(o)+" "+domainOf(o).toLowerCase().indexOf(q)>-1;}));hits=hits.slice(0,12);
+        var hits=sortByLastDate(live.filter(function(o){return (!window.__qualFilter||window.__qualFilter==="all"||qualBucket(o)===window.__qualFilter)&&(!domEl||domEl.value==="All Domains"||domainOf(o)===domEl.value)&&(!c7El||!c7El.checked||(new Date(o.expires)-new Date())<=7*86400000)&&(!svEl||!svEl.checked||isSaved(o.id))&&(JSON.stringify(o)+" "+domainOf(o)).toLowerCase().indexOf(q)>-1;}));hits=hits.slice(0,12);
         homeResults.innerHTML=hits.length?hits.map(openingCard).join(""):'<p class="noResults">No opening found. Try Police, SSC, Jharkhand or Graduate.</p>';
       });
     }
@@ -611,3 +611,147 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
   })();
 
 }
+
+/* ===== Advanced Premium Features 23 Dec 2026 ===== */
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  try{
+    var savedTheme=localStorage.getItem("gj_theme");
+    if(savedTheme)document.documentElement.setAttribute("data-theme",savedTheme);
+    else if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.setAttribute("data-theme","dark");
+    var fs=parseFloat(localStorage.getItem("gj_font")||"16");if(fs>=14&&fs<=20)document.documentElement.style.fontSize=fs+"px";
+  }catch(e){}
+  var skip=document.createElement("a");skip.className="skipLink";skip.href="#mainContent";skip.textContent="Skip to main content";document.body.insertBefore(skip,document.body.firstChild);
+  var main=document.querySelector("main");if(main&&!main.id)main.id="mainContent";
+  var bar=document.createElement("div");bar.className="readProgress";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);
+  var util=document.createElement("div");util.className="utilityBar";
+  util.innerHTML='<button type="button" id="themeBtn" aria-label="Toggle dark mode" title="Dark / Light">◐</button><button type="button" id="fontMinus" aria-label="Decrease text size" title="Smaller text">A-</button><button type="button" id="fontPlus" aria-label="Increase text size" title="Bigger text">A+</button><button type="button" id="topBtn" aria-label="Back to top" title="Back to top">↑</button>';
+  document.body.appendChild(util);
+  function onScroll(){var h=document.documentElement;var max=h.scrollHeight-h.clientHeight;bar.style.width=(max>0?(h.scrollTop/max*100):0)+"%";$("topBtn").style.opacity=h.scrollTop>500?"1":".45";}
+  addEventListener("scroll",onScroll,{passive:true});onScroll();
+  $("topBtn").addEventListener("click",function(){scrollTo({top:0,behavior:"smooth"});});
+  $("themeBtn").addEventListener("click",function(){var dark=document.documentElement.getAttribute("data-theme")==="dark";document.documentElement.setAttribute("data-theme",dark?"light":"dark");try{localStorage.setItem("gj_theme",dark?"light":"dark");}catch(e){}});
+  function font(delta){var cur=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;cur=Math.min(20,Math.max(14,cur+delta));document.documentElement.style.fontSize=cur+"px";try{localStorage.setItem("gj_font",cur);}catch(e){}}
+  $("fontMinus").addEventListener("click",function(){font(-1);});
+  $("fontPlus").addEventListener("click",function(){font(1);});
+  document.addEventListener("keydown",function(ev){
+    if(ev.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){var s=$("homeSearch")||$("openingSearch");if(s){ev.preventDefault();s.focus();}}
+  });
+  // Search suggestions + popular searches + clear
+  var search=$("homeSearch")||$("openingSearch");
+  if(search&&typeof OPENINGS!=="undefined"){
+    var terms={};OPENINGS.forEach(function(o){[o.org,o.stateName,o.eduText].forEach(function(x){if(x)terms[String(x).slice(0,60)]=1;});});
+    ["Police","SSC","Railway","Banking","Jharkhand","Graduate","12th Pass","Teaching","Court","Defence"].forEach(function(x){terms[x]=1;});
+    var dl=document.createElement("datalist");dl.id="searchSuggestions";
+    dl.innerHTML=Object.keys(terms).slice(0,120).map(function(x){return '<option value="'+x.replace(/"/g,"&quot;")+'">';}).join("");
+    document.body.appendChild(dl);search.setAttribute("list","searchSuggestions");search.setAttribute("aria-label","Search openings");
+    var wrap=search.closest(".searchWrap")||search.parentElement;
+    if(wrap&&!wrap.querySelector(".popularSearches")){
+      var pop=document.createElement("div");pop.className="popularSearches";
+      pop.innerHTML="<span>Popular:</span>"+["Police","SSC","Railway","Jharkhand","Graduate","Banking"].map(function(x){return '<button type="button" data-pop="'+x+'">'+x+"</button>";}).join("")+'<button type="button" class="searchClear" id="clearSearchBtn">Clear search and filters</button>';
+      wrap.appendChild(pop);
+      pop.addEventListener("click",function(ev){
+        var b=ev.target.closest("[data-pop]");
+        if(b){search.value=b.getAttribute("data-pop");search.dispatchEvent(new Event("input",{bubbles:true}));search.focus();return;}
+        if(ev.target.id==="clearSearchBtn"){
+          search.value="";window.__qualFilter="all";
+          document.querySelectorAll("[data-qual-filter]").forEach(function(x){x.classList.toggle("active",x.getAttribute("data-qual-filter")==="all");});
+          ["domainFilter"].forEach(function(id){var el=$(id);if(el)el.selectedIndex=0;});
+          ["closing7Filter","savedOnlyFilter"].forEach(function(id){var el=$(id);if(el)el.checked=false;});
+          search.dispatchEvent(new Event("input",{bubbles:true}));
+        }
+      });
+    }
+  }
+  // Advanced toolbar: sort + view + visible count, works on rendered cards
+  var filterPanel=document.querySelector(".filterPanel");
+  if(filterPanel&&!$("advToolbar")){
+    var tb=document.createElement("div");tb.className="advToolbar";tb.id="advToolbar";
+    tb.innerHTML='<label>Sort <select id="advSort" aria-label="Sort openings"><option value="date">Last date first</option><option value="vacancy">Most vacancies</option><option value="name">Name A-Z</option></select></label>'
+      +'<button type="button" id="viewGrid" class="active" aria-pressed="true">Card view</button><button type="button" id="viewList" aria-pressed="false">List view</button>'
+      +'<span class="advCount" id="advCount" aria-live="polite"></span>';
+    filterPanel.appendChild(tb);
+    function vacancyNum(card){var m=(card.textContent.match(/Vacancy:\s*([\d,]+)/)||[])[1];return m?parseInt(m.replace(/,/g,""),10):0;}
+    function applySort(){
+      var mode=$("advSort").value;
+      document.querySelectorAll("#centralList,#jharkhandList,#homeSearchResults,#closingSoon,#latestOpenings,.stateGroup").forEach(function(host){
+        var cards=Array.prototype.slice.call(host.querySelectorAll(":scope > .card.opening"));
+        if(cards.length<2)return;
+        cards.sort(function(a,b){
+          if(mode==="vacancy")return vacancyNum(b)-vacancyNum(a);
+          if(mode==="name")return (a.querySelector("h3")||{}).textContent.localeCompare((b.querySelector("h3")||{}).textContent);
+          return new Date(a.getAttribute("data-expires"))-new Date(b.getAttribute("data-expires"));
+        });
+        cards.forEach(function(c){host.appendChild(c);});
+      });
+      updateCount();
+    }
+    function updateCount(){
+      var visible=Array.prototype.slice.call(document.querySelectorAll(".card.opening")).filter(function(c){return !c.hidden&&c.offsetParent!==null;}).length;
+      var txt=visible+" opening cards visible";if($("advCount").textContent!==txt)$("advCount").textContent=txt;
+    }
+    $("advSort").addEventListener("change",applySort);
+    $("viewGrid").addEventListener("click",function(){document.body.classList.remove("listView");this.classList.add("active");$("viewList").classList.remove("active");});
+    $("viewList").addEventListener("click",function(){document.body.classList.add("listView");this.classList.add("active");$("viewGrid").classList.remove("active");});
+    new MutationObserver(function(){updateCount();decorateCards();}).observe(document.body,{childList:true,subtree:true});
+    updateCount();
+  }
+  // Deadline meter + share button on every opening card
+  function decorateCards(){
+    document.querySelectorAll(".card.opening:not([data-adv])").forEach(function(card){
+      card.setAttribute("data-adv","1");
+      var exp=new Date(card.getAttribute("data-expires"));var days=Math.ceil((exp-new Date())/86400000);
+      if(!isNaN(days)&&days>=0){
+        var pct=Math.max(4,Math.min(100,100-(days/45*100)));
+        var meter=document.createElement("div");
+        meter.innerHTML='<div class="deadlineMeter" role="img" aria-label="'+days+' days left to apply"><i style="width:'+pct+'%"></i></div><div class="deadlineMeterLabel">'+(days===0?"Last day today":days+" day"+(days===1?"":"s")+" left to apply")+"</div>";
+        var ld=card.querySelector(".lastdate");if(ld)ld.parentNode.insertBefore(meter,ld.nextSibling);else card.appendChild(meter);
+      }
+      var actions=card.querySelector(".jobActions")||card.querySelector(".applyRow");
+      if(actions&&!card.querySelector(".shareJobBtn")){
+        var b=document.createElement("button");b.type="button";b.className="shareJobBtn";b.textContent="Share";
+        b.setAttribute("aria-label","Share this opening");
+        b.addEventListener("click",function(){
+          var title=(card.querySelector("h3")||{}).textContent||"Government job opening";
+          var link=(card.querySelector("a.apply")||{}).href||location.href;
+          var text=title+" - apply only on the official website: "+link;
+          if(navigator.share)navigator.share({title:title,text:text,url:link}).catch(function(){});
+          else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Share";},1600);});
+        });
+        actions.appendChild(b);
+      }
+    });
+  }
+  decorateCards();
+  // Reveal on scroll
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("shown");io.unobserve(e.target);}});},{threshold:.06});
+    document.querySelectorAll(".pageCard,.shortcutTile,.sectionTitle").forEach(function(el){el.classList.add("reveal");io.observe(el);});
+  }
+  // Eligibility: profile progress, live age, remember profile on this device only
+  var fields=["gender","dob","category","education","height","chest","state","typingSpeed","typingLayout","govScope"];
+  if($("dob")&&$("checkBtn")){
+    var host=$("checkBtn").parentElement;
+    var prog=document.createElement("div");
+    prog.innerHTML='<p class="small"><b>Profile completion:</b> <span id="profilePct">0%</span></p><div class="profileProgress"><i id="profileBar"></i></div><p class="ageLive" id="ageLive" aria-live="polite"></p><button type="button" class="searchClear" id="clearProfileBtn">Clear saved profile from this device</button>';
+    host.insertBefore(prog,$("checkBtn"));
+    try{
+      var saved=JSON.parse(localStorage.getItem("gj_profile")||"null");
+      if(saved)fields.forEach(function(id){var el=$(id);if(el&&saved[id]!=null&&saved[id]!=="")el.value=saved[id];});
+    }catch(e){}
+    function refreshProfile(){
+      var filled=0,total=0,data={};
+      fields.forEach(function(id){var el=$(id);if(!el||el.disabled)return;total++;data[id]=el.value;if(el.value)filled++;});
+      var pct=total?Math.round(filled/total*100):0;
+      $("profilePct").textContent=pct+"%";$("profileBar").style.width=pct+"%";
+      var dob=$("dob").value;
+      if(dob){var d=new Date(dob),now=new Date();var age=now.getFullYear()-d.getFullYear()-((now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))?1:0);
+        $("ageLive").textContent=age>=0&&age<100?("Your age today: "+age+" years. Age limits are checked on each notification cut-off date."):"";}
+      try{localStorage.setItem("gj_profile",JSON.stringify(data));}catch(e){}
+    }
+    fields.forEach(function(id){var el=$(id);if(el){el.addEventListener("change",refreshProfile);el.addEventListener("input",refreshProfile);}});
+    $("clearProfileBtn").addEventListener("click",function(){try{localStorage.removeItem("gj_profile");}catch(e){}fields.forEach(function(id){var el=$(id);if(el&&el.tagName==="INPUT")el.value="";});refreshProfile();});
+    refreshProfile();
+  }
+})();
+

@@ -111,9 +111,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
     <p class="small">Advanced post editor. Draft can be incomplete. Published post needs complete official details. Form autosaves on this device while typing.</p>
     <div id="formValidation"></div>
     <h3 class="sectionTitle">1. Basic Post Details</h3>
-    <div class="row"><div><label>Post ID / Slug (unique)</label><input id="f_id" placeholder="e.g. ssc-gd-2027"></div>
+    <div class="row"><div><label>Post ID (Auto Generated)</label><input id="f_id" readonly aria-readonly="true" title="Auto generated from the post title and date. Existing post IDs never change."></div>
     <div><label>Full Post Title *</label><input id="f_name" placeholder="Organisation + Post + Year"></div></div>
-    <div class="row"><button type="button" class="ghost shrink" id="slugBtn">Generate ID from title</button><button type="button" class="ghost shrink" id="duplicateOpeningBtn">Duplicate current post</button><span class="small" id="autosaveMsg"></span></div>
+    <div class="row"><span class="small">Post ID is generated automatically from the title and date. It is read-only and duplicates are avoided automatically.</span><button type="button" class="ghost shrink" id="duplicateOpeningBtn">Duplicate current post</button><span class="small" id="autosaveMsg"></span></div>
     <div class="row"><div><label>Organisation</label><input id="f_org" placeholder="Staff Selection Commission"></div>
     <div><label>Post Name</label><input id="f_postTitle" placeholder="Constable (GD)"></div>
     <div><label>Advertisement / Notification No.</label><input id="f_advertisementNo" placeholder="Advt. No. ..."></div></div>
@@ -214,6 +214,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
 
     <h3 class="sectionTitle" id="updateFormTitle">Add Category Update</h3>
     <div id="updateValidation"></div>
+    <div class="row"><div><label>Update ID (Auto Generated)</label><input id="u_id" readonly aria-readonly="true" title="Auto generated from the update title and date. Existing update IDs never change."></div></div>
     <div class="row"><div><label>Category *</label><select id="u_cat"><option value="admit-card">Admit Card</option><option value="result">Result</option><option value="answer-key">Answer Key</option><option value="syllabus">Syllabus</option><option value="admission">Admission</option><option value="documents">Documents</option></select></div>
     <div><label>Government *</label><select id="u_gov"><option value="central">Central Government</option><option value="state">State Government</option><option value="jharkhand">Jharkhand</option></select></div>
     <div><label>State Name</label><input id="u_stateName" placeholder="Jharkhand / Uttar Pradesh"></div></div>
@@ -541,12 +542,44 @@ $("dlBackupBtn").onclick=function(){download("desk-backup.json",JSON.stringify({
 $("restoreFile").onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var b=JSON.parse(t);openings=(b.openings||[]).map(deserOpening);updates=Array.isArray(b.updates)?b.updates:updates;categories=b.categories||categories;settings=Object.assign(defaultSettings(),b.settings||{});toggles=b.toggles||toggles;checklist=b.checklist||{};persist();renderAll();toast("Backup restored ✓")}).catch(function(e){alert("Restore failed: "+e.message)})};
 $("wipeBtn").onclick=function(){if(!confirm("Clear local dashboard data? Website data will stay safe."))return;localStorage.removeItem(LS.data);location.reload()};
 /* ADVANCED POST EDITOR */
-var updates=[], editingOpeningId="", editingUpdateIndex=-1;
+var updates=[], editingOpeningId="", editingUpdateIndex=-1, openingIsNew=true, updateIsNew=true, autoOpeningTitle=null, autoUpdateKey=null;
 var OPENING_FIELDS=["id","name","org","postTitle","advertisementNo","gov","state","stateName","category","location","vacancy","vacancyCount","salary","edu","eduText","subject","marks","experience","genderEligibility","ageText","ageMin","ageMax","ageOn","relaxation","domicile","otherEligibility","physicalText","heightMale","heightFemale","chestMale","running","typingHindi","typingEnglish","typingLayout","skill","notificationDate","applyStart","lastDate","examDate","admitDate","resultDate","correctionDate","postStatus","statusLabel","feeText","feeMode","feeDetails","documents","selectionProcess","link","linkText","notificationLink","officialWebsite","syllabusLink","admitLink","resultLink","description","importantNotes","tags","sourceName","verifiedDate","internalNotes"];
-var UPDATE_FIELDS=["cat","gov","stateName","title","org","date","status","postStatus","link","action","tags","verifiedDate"];
+var UPDATE_FIELDS=["id","cat","gov","stateName","title","org","date","status","postStatus","link","action","tags","verifiedDate"];
 function postStatusOf(o){return o.postStatus||"published"}
 function isPublished(o){return postStatusOf(o)==="published"}
 function slugify(t){return String(t||"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70)}
+function autoDateStamp(){var d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")}
+function autoRandomSuffix(){
+ var chars="abcdefghijklmnopqrstuvwxyz0123456789",out="";
+ try{var buf=new Uint32Array(4);crypto.getRandomValues(buf);for(var i=0;i<4;i++)out+=chars[buf[i]%chars.length]}
+ catch(e){for(var j=0;j<4;j++)out+=chars[Math.floor(Math.random()*chars.length)]}
+ return out;
+}
+function uniqueAutoId(title,existingIds,fallback){
+ var base=(slugify(title)||fallback||"post").replace(/-+$/,"").slice(0,38).replace(/-+$/,"")||"post";
+ var d=new Date(),time=String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+String(d.getSeconds()).padStart(2,"0");
+ var taken={};(existingIds||[]).forEach(function(x){if(x)taken[String(x)]=true});
+ var id="",guard=0;
+ do{id=base+"-"+autoDateStamp()+"-"+time+"-"+autoRandomSuffix();guard++}while(taken[id]&&guard<100);
+ if(taken[id]){var n=2;while(taken[id+"-"+n])n++;id=id+"-"+n}
+ return id.slice(0,70);
+}
+function syncOpeningAutoId(){
+ if(!openingIsNew)return;
+ var title=$("f_name").value||"",current=$("f_id").value||"";
+ var taken=openings.some(function(x){return x.id===current});
+ if(current&&title===autoOpeningTitle&&!taken)return;
+ $("f_id").value=uniqueAutoId(title,openings.map(function(x){return x.id}),"post");
+ autoOpeningTitle=title;
+}
+function syncUpdateAutoId(){
+ if(!updateIsNew)return;
+ var key=($("u_cat").value||"update")+"|"+($("u_title").value||""),current=$("u_id").value||"";
+ var taken=updates.some(function(x){return x.id&&x.id===current});
+ if(current&&key===autoUpdateKey&&!taken)return;
+ $("u_id").value=uniqueAutoId(($("u_cat").value||"update")+" "+($("u_title").value||""),updates.map(function(x){return x.id}),"update");
+ autoUpdateKey=key;
+}
 function validUrl(u){try{var x=new URL(u);return x.protocol==="https:"||x.protocol==="http:"}catch(e){return false}}
 function linesToSteps(t){return String(t||"").split(/\n+/).map(function(x){return x.trim()}).filter(Boolean).map(function(x){var p=x.split("|");return [p[0].trim(),(p.slice(1).join("|").trim()||p[0].trim())]})}
 function stepsToLines(a){return Array.isArray(a)?a.map(function(x){return Array.isArray(x)?x.join(" | "):String(x)}).join("\n"):""}
@@ -619,24 +652,26 @@ function openingPreviewHtml(o){
  (o.tags?'<p class="small" style="color:#475569">Tags: '+esc(o.tags)+'</p>':"");
 }
 function refreshOpeningPreview(){
- var o=readOpeningForm();$("openingPreview").innerHTML=openingPreviewHtml(o);
+ syncOpeningAutoId();var o=readOpeningForm();$("openingPreview").innerHTML=openingPreviewHtml(o);
  showValidation("formValidation",validateOpening(o,o.postStatus==="published"));
  try{localStorage.setItem("gj_desk_opening_autosave",JSON.stringify({o:o,editingOpeningId:editingOpeningId,customStepsText:$("f_customStepsText").value,expires:$("f_expires").value,featured:$("f_featured").checked,closingSoon:$("f_closingSoon").checked,regen:$("f_regen").checked}))}catch(e){}
  $("autosaveMsg").textContent="Autosaved "+new Date().toLocaleTimeString("en-IN");
 }
-function fillOpeningForm(o){
- editingOpeningId=o.id||"";
+function fillOpeningForm(o,isNew){
+ openingIsNew=!!isNew;
+ editingOpeningId=isNew?"":(o.id||"");
+ autoOpeningTitle=isNew&&o.id?(o.name||""):null;
  OPENING_FIELDS.forEach(function(k){var el=$("f_"+k);if(el)el.value=o[k]==null?"":o[k]});
  $("f_expires").value=o.expires?String(o.expires).slice(0,16):"";
  $("f_customStepsText").value=stepsToLines(o.customSteps);
  $("f_featured").checked=!!o.featured;$("f_closingSoon").checked=!!o.closingSoon;$("f_regen").checked=false;
  if(!$("f_linkText").value)$("f_linkText").value="Apply on the official website";
  if(!$("f_postStatus").value)$("f_postStatus").value="published";
- $("formTitle").textContent=o.id?("Edit Opening: "+o.name):"Add New Opening";
+ $("formTitle").textContent=!isNew&&o.id?("Edit Opening: "+o.name):"Add New Opening";
  refreshOpeningPreview();
 }
 function clearOpeningForm(){
- editingOpeningId="";
+ editingOpeningId="";openingIsNew=true;autoOpeningTitle=null;
  document.querySelectorAll("#pane-add input,#pane-add textarea").forEach(function(el){if(el.type==="checkbox")el.checked=false;else el.value=""});
  $("f_gov").value="central";$("f_edu").value="15";$("f_ageMin").value="18";$("f_ageMax").value="40";$("f_genderEligibility").value="all";$("f_postStatus").value="published";$("f_linkText").value="Apply on the official website";
  $("formTitle").textContent="Add New Opening";
@@ -644,7 +679,7 @@ function clearOpeningForm(){
  refreshOpeningPreview();
 }
 function saveOpeningWithStatus(status){
- var o=readOpeningForm();o.postStatus=status;$("f_postStatus").value=status;
+ syncOpeningAutoId();var o=readOpeningForm();o.postStatus=status;$("f_postStatus").value=status;
  var v=validateOpening(o,status==="published");showValidation("formValidation",v);
  if(v.errors.length){alert("Please fix validation errors first.");window.scrollTo(0,0);return}
  if(v.warnings.length&&status==="published"&&!confirm("Warnings found:\n\n"+v.warnings.join("\n")+"\n\nPublish anyway?"))return;
@@ -652,12 +687,12 @@ function saveOpeningWithStatus(status){
  if(i>=0){o.check=$("f_regen").checked?genericCheck(o):openings[i].check;openings[i]=Object.assign({},openings[i],o)}
  else{o.check=genericCheck(o);o.createdAt=new Date().toISOString();openings.unshift(o)}
  if(o.category&&categories.indexOf(o.category)<0)categories.push(o.category);
- editingOpeningId=o.id;try{localStorage.removeItem("gj_desk_opening_autosave")}catch(e){}persist();renderAll();toast(status==="draft"?"Draft saved ✓":status==="archived"?"Post archived ✓":"Post published in dashboard ✓ Export data.js to go live");
+ editingOpeningId=o.id;openingIsNew=false;autoOpeningTitle=o.name||"";try{localStorage.removeItem("gj_desk_opening_autosave")}catch(e){}persist();renderAll();toast(status==="draft"?"Draft saved ✓":status==="archived"?"Post archived ✓":"Post published in dashboard ✓ Export data.js to go live");
  switchTab("openings");
 }
-window.editOpening=function(i){fillOpeningForm(openings[i]);switchTab("add");window.scrollTo(0,0)};
+window.editOpening=function(i){fillOpeningForm(openings[i],false);switchTab("add");window.scrollTo(0,0)};
 window.delOpening=function(i){if(!confirm("Delete this opening? "+openings[i].name))return;openings.splice(i,1);persist();renderAll();toast("Opening deleted")};
-window.cloneOpening=function(i){var o=JSON.parse(JSON.stringify(openings[i]));delete o.checkSource;o.id=slugify(o.id+"-copy");o.name=o.name+" (Copy)";o.postStatus="draft";fillOpeningForm(o);editingOpeningId="";switchTab("add");toast("Copy ready as draft. Change ID/title and save.")};
+window.cloneOpening=function(i){var o=JSON.parse(JSON.stringify(openings[i]));delete o.checkSource;delete o.id;delete o.createdAt;o.name=o.name+" (Copy)";o.postStatus="draft";fillOpeningForm(o,true);switchTab("add");toast("Copy ready as draft with a new auto-generated Post ID.")};
 function filteredOpenings(){
  var q=$("q").value.toLowerCase(),g=$("fGov").value,st=$("fStatus").value,cat=$("fCategory").value,state=$("fState").value,edu=$("fEdu").value;
  var rows=openings.filter(function(o){
@@ -711,14 +746,12 @@ $("bulkApplyBtn").onclick=function(){
   o.updatedAt=new Date().toISOString()});
  persist();renderAll();toast("Bulk action done: "+ids.length+" posts");
 };
-$("slugBtn").onclick=function(){$("f_id").value=slugify($("f_name").value);refreshOpeningPreview()};
-$("duplicateOpeningBtn").onclick=function(){var o=readOpeningForm();o.id=slugify((o.id||o.name)+"-copy");o.name=(o.name||"Opening")+" (Copy)";o.postStatus="draft";fillOpeningForm(o);editingOpeningId="";toast("Copy ready as draft")};
+$("duplicateOpeningBtn").onclick=function(){var o=readOpeningForm();delete o.id;delete o.createdAt;o.name=(o.name||"Opening")+" (Copy)";o.postStatus="draft";fillOpeningForm(o,true);toast("Copy ready as draft with a new auto-generated Post ID")};
 $("clearFormBtn").onclick=clearOpeningForm;
 $("saveOpeningBtn").onclick=function(){saveOpeningWithStatus("published")};
 $("saveDraftBtn").onclick=function(){saveOpeningWithStatus("draft")};
 document.querySelectorAll("#pane-add input,#pane-add select,#pane-add textarea").forEach(function(el){el.addEventListener("input",refreshOpeningPreview);el.addEventListener("change",refreshOpeningPreview)});
 $("f_state").addEventListener("change",function(){var code=$("f_state").value.trim().toUpperCase();$("f_state").value=code;if(window.STATE_NAMES&&window.STATE_NAMES[code])$("f_stateName").value=window.STATE_NAMES[code];refreshOpeningPreview()});
-$("f_name").addEventListener("blur",function(){if(!$("f_id").value)$("f_id").value=slugify($("f_name").value);refreshOpeningPreview()});
 
 /* CATEGORY UPDATES EDITOR */
 function readUpdateForm(){
@@ -730,6 +763,9 @@ function readUpdateForm(){
 }
 function validateUpdate(u,publish){
  var errors=[],warnings=[];
+ if(!u.id)errors.push("Update ID is required.");else if(!/^[a-z0-9][a-z0-9-]{2,69}$/.test(u.id))errors.push("Update ID must use small letters, numbers and hyphens only.");
+ var dupId=updates.find(function(x,i){return i!==editingUpdateIndex&&x.id&&x.id===u.id});
+ if(dupId)errors.push("Duplicate Update ID already exists: "+dupId.title);
  if(!u.cat)errors.push("Category is required.");
  if(!u.gov)errors.push("Government is required.");
  if((u.gov==="state"||u.gov==="jharkhand")&&!u.stateName)warnings.push("State name is empty.");
@@ -748,28 +784,32 @@ function updatePreviewHtml(u){
  '<h2 style="margin-top:12px">'+esc(u.title||"Update title preview")+'</h2><p><b>Organisation:</b> '+esc(u.org||"")+'<br><b>Date:</b> '+esc(u.date||"")+'</p><p>'+esc(u.action||"")+'</p>'+
  (u.link?'<p><a target="_blank" rel="noopener" href="'+esc(u.link)+'">Open Official Website ↗</a></p>':"");
 }
-function refreshUpdatePreview(){var u=readUpdateForm();$("updatePreview").innerHTML=updatePreviewHtml(u);showValidation("updateValidation",validateUpdate(u,u.postStatus==="published"))}
+function refreshUpdatePreview(){syncUpdateAutoId();var u=readUpdateForm();$("updatePreview").innerHTML=updatePreviewHtml(u);showValidation("updateValidation",validateUpdate(u,u.postStatus==="published"))}
 function fillUpdateForm(u,index){
  editingUpdateIndex=typeof index==="number"?index:-1;
+ updateIsNew=editingUpdateIndex<0;
+ autoUpdateKey=updateIsNew&&u.id?(u.cat||"update")+"|"+(u.title||""):null;
  UPDATE_FIELDS.forEach(function(k){$("u_"+k).value=u[k]==null?"":u[k]});
+ if(!updateIsNew&&!$("u_id").value)$("u_id").value=uniqueAutoId(($("u_cat").value||"update")+" "+($("u_title").value||""),updates.map(function(x){return x.id}),"update");
  $("u_featured").checked=!!u.featured;
  if(!$("u_postStatus").value)$("u_postStatus").value="published";
  $("updateFormTitle").textContent=index>=0?("Edit Category Update: "+u.title):"Add Category Update";
  refreshUpdatePreview();
 }
 function clearUpdateForm(){
- editingUpdateIndex=-1;
+ editingUpdateIndex=-1;updateIsNew=true;autoUpdateKey=null;
  document.querySelectorAll("#pane-updates input,#pane-updates textarea").forEach(function(el){if(el.type==="checkbox")el.checked=false;else if(el.id!=="uq")el.value=""});
  $("u_cat").value="admit-card";$("u_gov").value="central";$("u_status").value="New";$("u_postStatus").value="published";
  $("updateFormTitle").textContent="Add Category Update";refreshUpdatePreview();
 }
 function saveUpdateWithStatus(status){
- var u=readUpdateForm();u.postStatus=status;$("u_postStatus").value=status;
+ syncUpdateAutoId();var u=readUpdateForm();u.postStatus=status;$("u_postStatus").value=status;
  var v=validateUpdate(u,status==="published");showValidation("updateValidation",v);
  if(v.errors.length){alert("Please fix validation errors first.");return}
  if(v.warnings.length&&status==="published"&&!confirm("Warnings found:\n\n"+v.warnings.join("\n")+"\n\nPublish anyway?"))return;
  if(editingUpdateIndex>=0)updates[editingUpdateIndex]=Object.assign({},updates[editingUpdateIndex],u);
  else{updates.unshift(u);editingUpdateIndex=0}
+ updateIsNew=false;autoUpdateKey=(u.cat||"update")+"|"+(u.title||"");
  persist();renderAll();toast(status==="draft"?"Update draft saved ✓":"Category update published in dashboard ✓ Export data.js to go live");
 }
 function filteredUpdates(){
@@ -784,10 +824,10 @@ function renderUpdates(){
  var rows=filteredUpdates();
  $("updateCount").textContent=rows.length+" updates shown · "+updates.filter(isPublished).length+" published · "+updates.filter(function(u){return postStatusOf(u)==="draft"}).length+" draft · "+updates.filter(function(u){return postStatusOf(u)==="archived"}).length+" archived";
  $("updateTbody").innerHTML=rows.map(function(u){var i=updates.indexOf(u);
-  return"<tr><td class='checkCell'><input type='checkbox' class='updateSelect' value='"+i+"'></td><td><b>"+esc(u.title)+"</b><br><span class='small'>"+esc(u.org||"")+"</span></td><td>"+esc(u.cat)+"</td><td>"+esc(u.gov)+(u.stateName?" · "+esc(u.stateName):"")+"</td><td>"+esc(u.date||"")+"<br><span class='badge'>"+esc(u.status||"")+"</span> <span class='badge "+(postStatusOf(u)==="draft"?"soon":postStatusOf(u)==="archived"?"exp":"")+"'>"+esc(postStatusOf(u))+"</span>"+(u.featured?" <span class='badge soon'>Featured</span>":"")+"</td><td><button class='ghost' onclick='editUpdate("+i+")'>Edit</button> <button class='ghost' onclick='cloneUpdate("+i+")'>Duplicate</button> <button class='danger' onclick='delUpdate("+i+")'>Delete</button></td></tr>"}).join("");
+  return"<tr><td class='checkCell'><input type='checkbox' class='updateSelect' value='"+i+"'></td><td><b>"+esc(u.title)+"</b><br><span class='small'>"+esc(u.id||"ID will be generated on edit")+" · "+esc(u.org||"")+"</span></td><td>"+esc(u.cat)+"</td><td>"+esc(u.gov)+(u.stateName?" · "+esc(u.stateName):"")+"</td><td>"+esc(u.date||"")+"<br><span class='badge'>"+esc(u.status||"")+"</span> <span class='badge "+(postStatusOf(u)==="draft"?"soon":postStatusOf(u)==="archived"?"exp":"")+"'>"+esc(postStatusOf(u))+"</span>"+(u.featured?" <span class='badge soon'>Featured</span>":"")+"</td><td><button class='ghost' onclick='editUpdate("+i+")'>Edit</button> <button class='ghost' onclick='cloneUpdate("+i+")'>Duplicate</button> <button class='danger' onclick='delUpdate("+i+")'>Delete</button></td></tr>"}).join("");
 }
 window.editUpdate=function(i){fillUpdateForm(updates[i],i);window.scrollTo(0,document.body.scrollHeight)};
-window.cloneUpdate=function(i){var u=JSON.parse(JSON.stringify(updates[i]));u.title=u.title+" (Copy)";u.postStatus="draft";fillUpdateForm(u,-1);toast("Update copy ready as draft")};
+window.cloneUpdate=function(i){var u=JSON.parse(JSON.stringify(updates[i]));delete u.id;u.title=u.title+" (Copy)";u.postStatus="draft";fillUpdateForm(u,-1);toast("Update copy ready as draft with a new auto-generated Update ID")};
 window.delUpdate=function(i){if(!confirm("Delete this update? "+updates[i].title))return;updates.splice(i,1);editingUpdateIndex=-1;persist();renderAll();toast("Update deleted")};
 ["uq","uCatFilter","uGovFilter","uPostFilter"].forEach(function(id){$(id).oninput=renderUpdates;$(id).onchange=renderUpdates});
 $("selectAllUpdates").onchange=function(){var v=this.checked;document.querySelectorAll(".updateSelect").forEach(function(x){x.checked=v})};
@@ -795,7 +835,7 @@ $("newUpdateBtn").onclick=clearUpdateForm;
 $("clearUpdateBtn").onclick=clearUpdateForm;
 $("saveUpdateBtn").onclick=function(){saveUpdateWithStatus("published")};
 $("saveUpdateDraftBtn").onclick=function(){saveUpdateWithStatus("draft")};
-$("duplicateUpdateBtn").onclick=function(){var u=readUpdateForm();u.title=(u.title||"Update")+" (Copy)";u.postStatus="draft";fillUpdateForm(u,-1)};
+$("duplicateUpdateBtn").onclick=function(){var u=readUpdateForm();delete u.id;u.title=(u.title||"Update")+" (Copy)";u.postStatus="draft";fillUpdateForm(u,-1)};
 $("uBulkApplyBtn").onclick=function(){
  var action=$("uBulkAction").value,idx=Array.from(document.querySelectorAll(".updateSelect:checked")).map(function(x){return +x.value});
  if(!action||!idx.length){alert("Select updates and a bulk action first.");return}
@@ -820,7 +860,7 @@ function renderStats(){
 }
 var autosaveRestored=false;
 function renderAll(){renderStats();renderList();renderUpdates();renderCats();renderCheck();renderSettings();renderToggles();renderUsers();
- if(!autosaveRestored){autosaveRestored=true;try{var a=JSON.parse(localStorage.getItem("gj_desk_opening_autosave"));if(a&&a.o&&(a.o.name||a.o.id)){fillOpeningForm(a.o);editingOpeningId=a.editingOpeningId||"";$("f_customStepsText").value=a.customStepsText||"";$("f_expires").value=a.expires||"";$("f_featured").checked=!!a.featured;$("f_closingSoon").checked=!!a.closingSoon;$("f_regen").checked=!!a.regen;refreshOpeningPreview();$("autosaveMsg").textContent="Unsaved autosave restored. Open Add / Edit Opening to continue."}}catch(e){}}
+ if(!autosaveRestored){autosaveRestored=true;try{var a=JSON.parse(localStorage.getItem("gj_desk_opening_autosave"));if(a&&a.o&&(a.o.name||a.o.id)){fillOpeningForm(a.o,!a.editingOpeningId);$("f_customStepsText").value=a.customStepsText||"";$("f_expires").value=a.expires||"";$("f_featured").checked=!!a.featured;$("f_closingSoon").checked=!!a.closingSoon;$("f_regen").checked=!!a.regen;refreshOpeningPreview();$("autosaveMsg").textContent="Unsaved autosave restored. Open Add / Edit Opening to continue."}}catch(e){}}
  if(!$("openingPreview").innerHTML)refreshOpeningPreview();
  if(!$("updatePreview").innerHTML)refreshUpdatePreview();}
 function openingCode(o){
@@ -882,6 +922,8 @@ window.deleteCategory=function(i){var old=categories[i],n=openings.filter(functi
 function switchTab(name){
  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name)});
  document.querySelectorAll(".tabpane").forEach(function(p){p.classList.toggle("hide",p.id!=="pane-"+name)});
+ if(name==="add"&&openingIsNew){autoOpeningTitle=null;$("f_id").value="";refreshOpeningPreview()}
+ if(name==="updates"&&updateIsNew){autoUpdateKey=null;$("u_id").value="";refreshUpdatePreview()}
 }
 document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab)}});
 /* Refresh / reopen: restore the saved session instead of asking login again. */
