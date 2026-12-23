@@ -965,7 +965,7 @@ var OPENINGS=[
     else r.push("Age is within 21-42 years on 1 Aug 2026; UR male closes at 37.");
     r.push("Check official notification: exact subject, diploma marks/experience, category and document conditions are not collected in this form.");
     return{status:hard?"no":"near",reasons:r};}},
- {id:"csirnmltech",gov:"central",name:"CSIR-NML Jamshedpur Technician-I 2026 (28 Posts, Jharkhand)",vacancy:"28 Technician (1) / Group II (1) vacancies in 12 ITI trades at CSIR-National Metallurgical Laboratory, Jamshedpur, Advertisement No. 01/2026 dated 27 Nov 2026",edu:10,eduText:"10th with Science (55%) plus ITI / National or State Trade Certificate in the prescribed trade, or prescribed apprenticeship/experience route; check official notification for your trade",
+ {id:"csirnmltech",gov:"central",state:"JH",stateName:"Jharkhand",name:"CSIR-NML Jamshedpur Technician-I 2026 (28 Posts, Jharkhand)",vacancy:"28 Technician (1) / Group II (1) vacancies in 12 ITI trades at CSIR-National Metallurgical Laboratory, Jamshedpur, Advertisement No. 01/2026 dated 27 Nov 2026",edu:10,eduText:"10th with Science (55%) plus ITI / National or State Trade Certificate in the prescribed trade, or prescribed apprenticeship/experience route; check official notification for your trade",
   ageText:"18-28 years as on 8 Jan 2027, relaxation as per advertisement",lastDate:"8 Jan 2027, 5:00 PM",expires:"2027-01-08T17:00:00+05:30",
   link:"https://www.nml.res.in/notification",linkText:"Apply through the official CSIR-NML notification page - Advt. 01/2026",
   physicalText:"Trade test and written examination as per advertisement; typing not required except trade requirement",
@@ -1046,10 +1046,33 @@ var OPENINGS=[
     else r.push("Age is within maximum 30 years on 7 Jan 2027.");
     r.push("Check official notification: your diploma discipline must match Civil or Mechanical post; category and document conditions are not collected in this form. Closing date is marked tentative in the advertisement.");
     return{status:hard?"no":"near",reasons:r};}}
+,
+ {id:"ucilpmintern",gov:"central",state:"JH",stateName:"Jharkhand",name:"UCIL PM Internship 2026-27, Jaduguda and Turamdih Jharkhand (146 Interns)",vacancy:"146 interns for 6 months under Prime Minister Internship Scheme (PMIS): Jaduguda unit 102, Turamdih unit 44, East Singhbhum, Jharkhand. Monthly financial assistance and one-time Rs 6,000 incidental grant as per official notice dated 21 Dec 2026. Internship only, no obligation of permanent employment",edu:14,eduText:"Role-wise: Diploma in Chemical/Mining/Electrical/Mechanical/Civil/Instrumentation Engineering, or Graduation (HR/Purchase/Hospital Administration), B.Com (Accounts), B.Sc (CRD Lab), BCA (IT). B.E./B.Tech, MBA, MBBS/BDS, CA/CMA/CS, LLB, M.Tech, PhD and IIT/IIM/NLU/IIIT graduates are not eligible under PMIS notice",ageText:"18-25 years as on date of application",lastDate:"7 Jan 2027 (applications open 23 Dec 2026; no fee stated in official notice)",expires:"2027-01-07T23:59:59+05:30",
+  link:"https://pminternship.mca.gov.in",linkText:"Apply on official PM Internship portal - UCIL Jaduguda/Turamdih",
+  physicalText:"Selection as per PMIS guidelines on PM Internship portal; no written test stated in UCIL notice. Not eligible if in full-time education/employment, family member in government/PSU service or earning above Rs 8 lakh/year, or already done Central/State scheme internship/apprenticeship - check official notice",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date());
+    if(p.education<14){r.push("Education gap: Diploma in prescribed engineering branch or Graduation/B.Com/B.Sc/BCA for your role is required.");hard=true;}
+    if(p.eduKey==="16:btech"||p.education>=17){r.push("Check official notification: B.E./B.Tech, MBA, professional qualifications and post-graduation routes are listed not eligible for this PM Internship; do not apply without confirming PMIS rules.");}
+    if(a<18||a>25){r.push("Age is "+a.toFixed(1)+" years, outside 18-25 years on application date.");hard=true;}
+    else r.push("Age is within 18-25 years.");
+    r.push("Check official notification: your exact diploma/degree subject must match the role, and PMIS family-income, full-time education/employment and previous-internship conditions are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"csircimfr",gov:"central",state:"JH",stateName:"Jharkhand",name:"CSIR-CIMFR Dhanbad Project Staff Walk-in 2026 (47 Posts, Jharkhand)",vacancy:"47 tentative temporary project posts, Advertisement No. PS/07/2026/BC/R&A dated 18 Dec 2026: Project Assistant-II 11, Project Associate-I 23, Project Associate-II 5, Senior Project Associate 8. One-year project engagement, not permanent",edu:14,eduText:"Post/subject-wise: B.Sc or Diploma for Project Assistant-II; Master degree or B.E./B.Tech for Project Associate-I; same plus 2 years R&D experience for Project Associate-II; same plus 3 years experience or PhD for Senior Project Associate. Subject must match advertisement table (Chemistry, Geology, Mining, Mechanical, Electrical, Civil, Environmental, Computer Science etc.)",ageText:"Up to 35 years (Senior Project Associate up to 40 years) on walk-in date; relaxation SC/ST/OBC/PwBD/women as per CSIR rules",lastDate:"13 Jan 2027 (walk-in by post: PA-II 5 Jan, PAT-I 6-8 Jan, PAT-II 11 Jan, Senior PAT 12-13 Jan 2027; report 9:00 AM, gate closes 11:00 AM; no fee stated)",expires:"2027-01-13T11:00:00+05:30",
+  link:"https://cimfr.res.in/vacancies.html",linkText:"Official CSIR-CIMFR vacancies page - Advt. PS/07/2026/BC/R&A",
+  physicalText:"Walk-in interview at CSIR-CIMFR Barwa Road / Digwadih Campus, Dhanbad, Jharkhand on your post date; carry filled form from advertisement, originals and self-attested copies. Emoluments Rs 20,000-42,000 plus HRA by post, higher for NET/GATE where stated",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2027-01-13T00:00:00"));
+    if(p.education<14){r.push("Education gap: B.Sc/Diploma minimum for Project Assistant-II; higher posts need Master degree or B.E./B.Tech.");hard=true;}
+    if(a>40){r.push("Age is "+a.toFixed(1)+" years on 13 Jan 2027, above maximum 40 for Senior Project Associate; check relaxation.");}
+    else if(a>35)r.push("Age is "+a.toFixed(1)+" years: only Senior Project Associate (up to 40) may fit, other posts close at 35; check relaxation.");
+    else r.push("Age is within 35 years on walk-in date.");
+    r.push("Check official notification: exact subject, experience years and walk-in date for your post are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}}
 
 ];
 
 var APPLY_STAGES={
+ ucilpmintern:"Apply only on PM Internship portal pminternship.mca.gov.in between 23 Dec 2026 and 7 Jan 2027; selection and joining as per PMIS guidelines. Six-month internship only.",
+ csircimfr:"Walk-in interview on your post date (5-13 Jan 2027) at CSIR-CIMFR Dhanbad, report 9:00 AM with advertisement form, originals and self-attested copies; separate form for each position.",
  keralapsc221:"Written test, physical/skill test and document verification only where prescribed for your Kerala PSC category number; submit examination confirmation if a test is held.",
  goatet:"Written eligibility test, Paper I on 23 Jan 2027 and Paper II on 24 Jan 2027; qualifying GTET makes you eligible to apply for teacher recruitment in Goa, it is not itself an appointment.",
  ipaalhwje:"Computer Based Test, document verification and medical examination as per IPA Advertisement No. 2026/ALHW/01. Minimum 60% in the Technical section is needed to shortlist.",
