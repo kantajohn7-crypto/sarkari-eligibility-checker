@@ -5,7 +5,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Government Job Eligibility Checker">
 <meta property="og:title" content="Free Tools | Age Calculator, Photo Size Helper, Document Checklist"><meta property="og:description" content="Age on cut-off date, photo/signature helper and document checklist for government job forms.">
 <meta property="og:url" content="https://kantajohn7-crypto.github.io/tools.html"><meta property="og:image" content="https://kantajohn7-crypto.github.io/og-image.png">
-<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="styles.css?v=20261223-jobalertsbottom1"></head>
+<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="styles.css?v=20261223-fullfix3"></head>
 <body><div class="topbar">Official links only &nbsp;·&nbsp; No login &nbsp;·&nbsp; Email alerts optional</div>
 <header class="compactHero"><p class="eyebrow">Government Job Eligibility Checker</p><h1>Free Application Tools</h1><p>Age, photo/signature and document help before you apply.</p>
 <div class="chips"><span id="openingsCount">Current openings</span><span id="centralChip">Central Government</span><span id="stateChip">State Government</span><span id="jharkhandChip">Jharkhand focus</span><span>Last verified 23 Dec 2026</span></div></header>
@@ -25,7 +25,7 @@
 </div>
 
 <section class="card"><h2>Document Checklist Generator</h2><p class="small">Select what applies to you. Your checklist is generated only in your browser.</p>
-<div class="row"><div><label for="docEdu">Education</label><select id="docEdu"><option>10th Pass</option><option>12th Pass</option><option>ITI</option><option>Diploma</option><option selected>Graduate</option><option>B.Tech / B.E.</option><option>MBBS / BDS</option><option>B.Ed</option><option>CA / CMA / CS</option><option>Post Graduate / Master</option><option>M.Phil</option><option>PhD</option></select></div>
+<div class="row"><div><label for="docEdu">Education</label><select id="docEdu"><option>Below 10th</option><option>10th Pass</option><option>12th Pass</option><option>ITI</option><option>Diploma</option><option selected>Graduate</option><option>B.Tech / B.E.</option><option>MBBS / BDS</option><option>B.Ed</option><option>CA / CMA / CS</option><option>Post Graduate / Master</option><option>M.Phil</option><option>PhD</option></select></div>
 <div><label for="docCategory">Category</label><select id="docCategory"><option>General</option><option>OBC</option><option>SC</option><option>ST</option><option>EWS</option></select></div></div>
 <div class="checkList">
 <label><input type="checkbox" id="docDomicile"> Domicile certificate required</label>
@@ -41,7 +41,7 @@
 <div><label>Time left</label><input id="typingTimer" value="60 seconds" readonly></div></div>
 <p class="typingPassage" id="typingPassage"></p>
 <label for="typingInput">Type here</label><textarea id="typingInput" rows="4" placeholder="Press Start, then type the passage above" disabled></textarea>
-<div class="applyRow"><button type="button" id="typingStart">Start Typing Test</button><button type="button" class="howBtn" id="typingReset">Reset</button></div>
+<div class="applyRow"><button type="button" id="typingStart">Start Typing Test</button><button type="button" class="howBtn" id="typingFinish" disabled>Finish & See Result</button><button type="button" class="howBtn" id="typingReset">Reset</button></div>
 <div class="toolResult" id="typingResult" hidden></div></section>
 
 <section class="card"><h2>Resume Maker - Print / Save PDF</h2><p class="small">Fill simple details, preview, then print or save as PDF. Nothing is uploaded.</p>
@@ -75,20 +75,20 @@
 <div class="footerNav"><a href="index.html" class="">Home</a><a href="central.html" class="">Central Openings</a><a href="jharkhand.html" class="">Jharkhand Openings</a><a href="state-wise.html" class="">State-wise Openings</a><a href="eligibility.html" class="">Eligibility Checker</a><a href="saved.html" class="">Saved Jobs</a><a href="admit-card.html" class="">Admit Card</a><a href="result.html" class="">Result</a><a href="syllabus.html" class="">Syllabus</a><a href="answer-key.html" class="">Answer Key</a><a href="admission.html" class="">Admission</a><a href="documents.html" class="">Documents</a><a href="tools.html" class="active">Tools</a><a href="guides.html" class="">Guides</a><a href="subscribe.html" class="">Subscribe</a></div>
 <footer><p><b>Government Job Eligibility Checker</b></p><p>Built so that not even one year is wasted on the wrong exam. Verify information against the official notification and apply only through the official website.</p><p class="small">Last verified: 23 December 2026</p></footer>
 </main>
-<script src="data.js?v=20261223-jobalertsbottom1"></script><script src="app.js?v=20261223-jobalertsbottom1"></script>
+<script src="data.js?v=20261223-fullfix3"></script><script src="app.js?v=20261223-fullfix3"></script>
 <script>
 (function(){var $=function(id){return document.getElementById(id)};
 $("toolCutoff").value=new Date().toISOString().slice(0,10);
 $("ageCalcBtn").addEventListener("click",function(){var d=new Date($("toolDob").value+"T00:00:00"),c=new Date($("toolCutoff").value+"T00:00:00"),r=$("ageResult");if(isNaN(d)||isNaN(c)||c<d){r.hidden=false;r.textContent="Please enter a valid Date of Birth and cut-off date.";return}var y=c.getFullYear()-d.getFullYear(),m=c.getMonth()-d.getMonth(),day=c.getDate()-d.getDate();if(day<0){m--;day+=new Date(c.getFullYear(),c.getMonth(),0).getDate()}if(m<0){y--;m+=12}r.hidden=false;r.innerHTML="Your age on the cut-off date is <b>"+y+" years, "+m+" months, "+day+" days</b>. Match this with the notification age table and category relaxation."});
 $("photoCalcBtn").addEventListener("click",function(){var w=parseFloat($("photoW").value),h=parseFloat($("photoH").value),dpi=parseInt($("photoDpi").value,10),r=$("photoResult");if(!(w>0&&h>0)){r.hidden=false;r.textContent="Enter valid width and height.";return}r.hidden=false;r.innerHTML="At "+dpi+" DPI, "+w+" cm × "+h+" cm is about <b>"+Math.round(w/2.54*dpi)+" × "+Math.round(h/2.54*dpi)+" pixels</b>. Final KB, format and background: check official notification."});
-$("docBtn").addEventListener("click",function(){var edu=$("docEdu").value,cat=$("docCategory").value;var docs=["Class 10 certificate/marksheet for name and date of birth","Recent passport-size photograph","Signature on white paper","Government photo ID asked in the notification","Active mobile number and email ID"];if(edu!=="10th Pass")docs.push(edu+" marksheet and certificate");if(cat!=="General")docs.push(cat+" certificate in the prescribed central/state format");if($("docDomicile").checked)docs.push("Domicile certificate");if($("docExperience").checked)docs.push("Experience certificate with joining/relieving proof");if($("docPhysical").checked)docs.push("Admit card, original ID and documents for physical/typing/skill test");if($("docOffline").checked)docs.push("Printed form, envelope, postal proof and photocopies as instructed");docs.push("Fee receipt / transaction ID, if fee applies");$("docResult").innerHTML='<div class="toolResult"><h3>Your Document Checklist</h3><ul>'+docs.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul><p>Exact list and certificate format: check official notification.</p><button type="button" onclick="window.print()">Print / Save Checklist</button></div>'});
+$("docBtn").addEventListener("click",function(){var edu=$("docEdu").value,cat=$("docCategory").value;var docs=["Class 10 certificate/marksheet for name and date of birth","Recent passport-size photograph","Signature on white paper","Government photo ID asked in the notification","Active mobile number and email ID"];if(edu!=="10th Pass"&&edu!=="Below 10th")docs.push(edu+" marksheet and certificate");if(edu==="Below 10th")docs.push("School leaving / education proof asked in the notification, if any");if(cat!=="General")docs.push(cat+" certificate in the prescribed central/state format");if($("docDomicile").checked)docs.push("Domicile certificate");if($("docExperience").checked)docs.push("Experience certificate with joining/relieving proof");if($("docPhysical").checked)docs.push("Admit card, original ID and documents for physical/typing/skill test");if($("docOffline").checked)docs.push("Printed form, envelope, postal proof and photocopies as instructed");docs.push("Fee receipt / transaction ID, if fee applies");$("docResult").innerHTML='<div class="toolResult"><h3>Your Document Checklist</h3><ul>'+docs.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul><p>Exact list and certificate format: check official notification.</p><button type="button" onclick="window.print()">Print / Save Checklist</button></div>'});
 
 // Typing test
 var passages={en:"Government job preparation needs daily practice and patience. Read the official notification carefully, check your age and education, keep your documents ready, and apply before the last date. Small daily effort in typing, reasoning and general knowledge can change your result.",
 hi:"सरकारी नौकरी की तैयारी में रोज अभ्यास और धैर्य जरूरी है। आधिकारिक सूचना ध्यान से पढ़ें, अपनी आयु और शिक्षा जांचें, दस्तावेज तैयार रखें और अंतिम तिथि से पहले आवेदन करें। रोज का छोटा अभ्यास आपका परिणाम बदल सकता है।"};
 var typingInt=null,typingLeft=60;
 function setPassage(){$("typingPassage").textContent=passages[$("typingLang").value];}
-$("typingLang").addEventListener("change",setPassage);setPassage();
+$("typingLang").addEventListener("change",function(){clearInterval(typingInt);typingLeft=60;$("typingTimer").value="60 seconds";$("typingInput").value="";$("typingInput").disabled=true;$("typingFinish").disabled=true;$("typingResult").hidden=true;setPassage();});setPassage();
 function typingScore(){
  var target=$("typingPassage").textContent,input=$("typingInput").value;
  var typedWords=input.trim()?input.trim().split(/\s+/).length:0;
@@ -98,12 +98,13 @@ function typingScore(){
  var gross=Math.round(typedWords/mins),net=Math.round(gross*acc/100);
  var r=$("typingResult");r.hidden=false;r.innerHTML="Gross speed: <b>"+gross+" WPM</b> · Net speed: <b>"+net+" WPM</b> · Accuracy: <b>"+acc+"%</b>. Exam target and layout: check official notification.";
 }
+$("typingFinish").addEventListener("click",function(){if($("typingInput").disabled)return;clearInterval(typingInt);$("typingInput").disabled=true;$("typingFinish").disabled=true;typingScore();});
 $("typingStart").addEventListener("click",function(){
- clearInterval(typingInt);typingLeft=60;$("typingInput").value="";$("typingInput").disabled=false;$("typingInput").focus();$("typingResult").hidden=true;
+ clearInterval(typingInt);typingLeft=60;$("typingInput").value="";$("typingInput").disabled=false;$("typingFinish").disabled=false;$("typingInput").focus();$("typingResult").hidden=true;
  $("typingTimer").value=typingLeft+" seconds";
- typingInt=setInterval(function(){typingLeft--;$("typingTimer").value=Math.max(0,typingLeft)+" seconds";if(typingLeft<=0){clearInterval(typingInt);$("typingInput").disabled=true;typingScore();}},1000);
+ typingInt=setInterval(function(){typingLeft--;$("typingTimer").value=Math.max(0,typingLeft)+" seconds";if(typingLeft<=0){clearInterval(typingInt);$("typingInput").disabled=true;$("typingFinish").disabled=true;typingScore();}},1000);
 });
-$("typingReset").addEventListener("click",function(){clearInterval(typingInt);typingLeft=60;$("typingTimer").value="60 seconds";$("typingInput").value="";$("typingInput").disabled=true;$("typingResult").hidden=true;setPassage();});
+$("typingReset").addEventListener("click",function(){clearInterval(typingInt);typingLeft=60;$("typingFinish").disabled=true;$("typingTimer").value="60 seconds";$("typingInput").value="";$("typingInput").disabled=true;$("typingResult").hidden=true;setPassage();});
 // Resume
 function resumeText(){
  return ($("resName").value||"Your Name")+"\n"+[$("resPhone").value,$("resEmail").value,$("resCity").value].filter(Boolean).join(" | ")
@@ -116,13 +117,14 @@ $("resumePrintBtn").addEventListener("click",function(){
  w.document.write("<html><head><title>Resume</title><style>body{font-family:Arial,sans-serif;padding:40px;line-height:1.6}pre{white-space:pre-wrap;font-family:Arial,sans-serif;font-size:16px}</style></head><body><pre>"+esc(resumeText())+"</pre><script>window.print()<\/script></body></html>");w.document.close();
 });
 // Image helpers
-function loadImg(input,cb){var f=input.files&&input.files[0];if(!f){alert("Please choose an image first.");return;}var img=new Image();img.onload=function(){cb(img);URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(f);}
+function loadImg(input,cb){var f=input.files&&input.files[0];if(!f){alert("Please choose an image first.");return;}if(f.type&&f.type.indexOf("image/")!==0){alert("Please choose an image file.");return;}var img=new Image();img.onload=function(){cb(img);URL.revokeObjectURL(img.src);};img.onerror=function(){URL.revokeObjectURL(img.src);alert("This image could not be opened. Please choose another JPG or PNG image.");};img.src=URL.createObjectURL(f);}
+function drawContain(ctx,img,x,y,w,h){var scale=Math.min(w/img.width,h/img.height),dw=img.width*scale,dh=img.height*scale;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);}
 function downloadCanvas(canvas,name){var a=document.createElement("a");a.href=canvas.toDataURL("image/jpeg",0.92);a.download=name;document.body.appendChild(a);a.click();a.remove();}
 $("joinBtn").addEventListener("click",function(){
  loadImg($("joinPhoto"),function(photo){loadImg($("joinSign"),function(sign){
   var c=$("joinCanvas"),ctx=c.getContext("2d");c.hidden=false;
   ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
-  ctx.drawImage(photo,0,0,c.width,600);ctx.drawImage(sign,0,600,c.width,200);
+  drawContain(ctx,photo,0,0,c.width,600);drawContain(ctx,sign,0,600,c.width,200);
   $("joinDownload").hidden=false;
  });});
 });
@@ -132,7 +134,7 @@ $("ndBtn").addEventListener("click",function(){
  loadImg($("ndPhoto"),function(photo){
   var c=$("ndCanvas"),ctx=c.getContext("2d");c.hidden=false;
   ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
-  ctx.drawImage(photo,0,0,c.width,640);
+  drawContain(ctx,photo,0,0,c.width,640);
   ctx.fillStyle="#111827";ctx.font="bold 34px Arial";ctx.textAlign="center";
   ctx.fillText(($("ndName").value||"Candidate Name").slice(0,32),c.width/2,692);
   ctx.font="28px Arial";ctx.fillText($("ndDate").value||"",c.width/2,735);

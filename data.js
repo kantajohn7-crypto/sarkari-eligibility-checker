@@ -12,7 +12,7 @@ function isVerifyOnlyReason(r){
 function hasRealGap(reasons){
   return reasons.some(function(r){
     if(/^check (the )?official/i.test(r)) return false;
-    return /\bgap\b|short|outside|below|enter your|not enough|less than|exceed|over the age|above the/i.test(r);
+    return /\bgap\b|short|outside|below|enter your|not enough|less than|exceed|over the age|\babove\b|\bover\b|not eligible|does not fit/i.test(r);
   });
 }
 var EXAMS=[
@@ -1087,12 +1087,21 @@ var OPENINGS=[
     if(a>35){r.push("Age is "+a.toFixed(1)+" years on 17 Jan 2027, above maximum 35 years; check OBC/serving-officer relaxation in official notification.");}
     else r.push("Age is within 35 years on 17 Jan 2027.");
     r.push("Check official notification: current Commercial Helicopter Pilot Licence, FRTOL, Instrument Rating and 200 hours flying experience are compulsory and are not collected in this form.");
+    return{status:hard?"no":"near",reasons:r};}},
+ {id:"grseapprentice",gov:"central",state:"WB",stateName:"West Bengal",name:"GRSE Apprentice and HR Trainee 2026 (211 Seats, West Bengal)",vacancy:"211 seats, Notification No. APP:01/26: Apprentices 205 approx. (Trade Ex-ITI 65, Trade Fresher 40, Graduate 40, Technician 60) plus HR Trainee 6. Apprenticeship/trainee engagement, not a permanent job",edu:10,eduText:"Post-wise: Trade Fresher Class 10/Madhyamik (ITI pass not eligible); Trade Ex-ITI AITT/NTC in feeder trade; Graduate Apprentice Engineering/Technology degree passed 2022-2026; Technician Apprentice Engineering diploma passed 2022-2026; HR Trainee Graduate plus 2-year full-time MBA/PG in HRM/HRD/Personnel/IR/Social Work/Labour Welfare with 60% marks (55% SC/ST/OBC/PH)",ageText:"As on 1 Dec 2026: Trade Ex-ITI 14-25 years, Trade Fresher 14-20 years, Graduate/Technician Apprentice 14-26 years, HR Trainee maximum 26 years; relaxation SC/ST 5 years, OBC (NCL) 3 years, PH 10 years",lastDate:"26 Dec 2026, 11:59 PM (online applications open 5 Dec 2026; no application fee mentioned in official advertisement)",expires:"2026-12-26T23:59:59+05:30",
+  link:"https://jobapply.in/grse2026app",linkText:"Apply on the official GRSE application portal",
+  physicalText:"Selection, document verification and medical fitness as per GRSE advertisement; check official notification for post-wise process",
+  check:function(p,age){var r=[],hard=false;var a=ageYears(p.dob,new Date("2026-12-01T00:00:00"));var relax=p.category==="OBC"?3:(p.category==="SC"||p.category==="ST")?5:0;
+    if(p.education<10){r.push("Education gap: at least Class 10 pass is required for Trade Fresher Apprentice.");hard=true;}
+    if(a<14){r.push("Age gap: "+a.toFixed(1)+" years on 1 Dec 2026; at least 14 years is required.");hard=true;}
+    else if(a>26+relax){r.push("Age is "+a.toFixed(1)+" years on 1 Dec 2026, above the 26-year maximum for your category.");hard=true;}
+    else r.push("Age is within the overall 14-26 year range on 1 Dec 2026 for your category; exact limit differs by post (Fresher up to 20, Ex-ITI up to 25).");
+    r.push("Check official notification: your exact ITI trade, diploma/degree branch and pass-out year 2022-2026 must match the post; HR Trainee needs HR post-graduation with prescribed marks.");
     return{status:hard?"no":"near",reasons:r};}}
-
-
 ];
 
 var APPLY_STAGES={
+ grseapprentice:"Apply online only at jobapply.in/grse2026app by 26 Dec 2026, 11:59 PM; selection, document verification and medical fitness as per GRSE Notification No. APP:01/26. Apprenticeship/trainee engagement only.",
  ioclmathura:"Apply on NAPS or NATS portal for your trade code, then submit the Microsoft Form on iocl.com, both by 23 Dec 2026, 5:00 PM; document verification and pre-engagement medical as per advertisement. Apprenticeship training only.",
  bsfpilot:"Document check and Physical Standards Test at Delhi, personal interview/personality test and medical examination as per BSF advertisement; apply online only at rectt.bsf.gov.in by 17 Jan 2027.",
  ucilpmintern:"Apply only on PM Internship portal pminternship.mca.gov.in between 23 Dec 2026 and 7 Jan 2027; selection and joining as per PMIS guidelines. Six-month internship only.",
@@ -1275,6 +1284,9 @@ function matchOpenings(p,today){
     try{m=o.check(p,age);}catch(e){m={status:"near",reasons:["Check official notification: eligibility could not be fully calculated from the details entered."]};}
     if(!m||["ok","near","no"].indexOf(m.status)<0)m={status:"near",reasons:["Check official notification."]};
     if(!Array.isArray(m.reasons))m.reasons=[String(m.reasons||"Check official notification.")];
+    if(p.education<10){m={status:"no",reasons:["Education gap: at least 10th pass or the post-wise qualification in the official notification is required. Below 10th does not fit this opening."]}; }
+    else if(age<18&&["nda","navybtech","erapprentice","grseapprentice"].indexOf(o.id)<0){m={status:"no",reasons:["Age gap: you are below 18 years. This opening needs at least 18 years unless the official notification states a lower age."]}; }
+    else if(age>65){m={status:"no",reasons:["Age gap: you are above 65 years, beyond the maximum age stated for current openings on this page. Check official notification for any exception."]}; }
     var verifyOnly=m.status==="near"&&!hasRealGap(m.reasons);
     var finalStatus=verifyOnly?"ok":m.status;
     var reasons=verifyOnly?m.reasons.concat(["Eligible on the details entered. Verify subject, marks, experience and documents in the official notification before applying."]):m.reasons;

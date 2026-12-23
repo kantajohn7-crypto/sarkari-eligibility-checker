@@ -330,7 +330,7 @@ footer{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);marg
 .faqItem{border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin:9px 0;background:#fbfdff}.faqItem summary{cursor:pointer;font-weight:850;color:var(--navy2)}
 .toolGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.toolCard{margin:0}.toolResult{background:#ecfdf5;border:1px solid #a7e8cd;border-radius:14px;padding:15px;margin-top:14px;font-weight:750}
 .checkList label{display:flex;gap:10px;align-items:flex-start;background:#f8fbff;border:1px solid #e6eef9;border-radius:12px;padding:11px;margin:8px 0}.checkList input{width:auto;min-height:auto;margin-top:4px}
-@media(max-width:760px){.bottomNav{grid-template-columns:repeat(8,1fr)}.bottomNav a{font-size:.54rem}.toolGrid,.linkGrid{grid-template-columns:1fr}}
+@media(max-width:760px){.toolGrid,.linkGrid{grid-template-columns:1fr}}
 
 /* Eligibility scope filter + form error */
 .scopeFilters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
@@ -375,7 +375,7 @@ input:disabled{background:#eef2f7;color:#7a8799}
 canvas.toolCanvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:12px}
 .typingPassage{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;line-height:1.7;font-size:1.05rem}
 .resumePreview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:14px;white-space:pre-wrap}
-@media(max-width:760px){.bottomNav{grid-template-columns:repeat(10,1fr)}.bottomNav a{font-size:.5rem}.compareBar{bottom:calc(82px + env(safe-area-inset-bottom))}}
+@media(max-width:760px){.bottomNav{grid-template-columns:repeat(6,1fr)}.bottomNav a{font-size:.62rem;padding:8px 1px}main{padding-bottom:118px}.compareBar{bottom:calc(92px + env(safe-area-inset-bottom))}.compareBar span{min-width:100%}}
 
 /* Central vs State eligible split */
 .govSplit{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 8px}
@@ -387,3 +387,5 @@ canvas.toolCanvas{max-width:100%;height:auto;border:1px solid var(--line);border
 .stateSplit{background:linear-gradient(135deg,#c2410c,#f59e0b)}
 .govSplitTotal{margin:8px 2px 2px;color:#fff;font-weight:750}
 @media(max-width:560px){.govSplit{grid-template-columns:1fr}.govSplitCard b{font-size:1.55rem}}
+
+.card,.dashboard,.guideHero{overflow-wrap:anywhere}.bottomNav a{min-height:52px;justify-content:center}

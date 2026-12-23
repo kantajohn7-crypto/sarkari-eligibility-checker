@@ -77,7 +77,7 @@ window.NEWSLETTER_CONFIG = {
     LA: "Ladakh", AS: "Assam", GA: "Goa", OD: "Odisha", GJ: "Gujarat",
     DNH: "Dadra and Nagar Haveli and Daman and Diu",
     JK: "Jammu and Kashmir", KA: "Karnataka", AP: "Andhra Pradesh",
-    KL: "Kerala", ML: "Meghalaya"
+    KL: "Kerala", ML: "Meghalaya", MZ: "Mizoram", SK: "Sikkim"
   };
 
   function esc(value) {
