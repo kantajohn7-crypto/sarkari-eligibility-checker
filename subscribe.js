@@ -124,7 +124,6 @@ window.NEWSLETTER_CONFIG = {
     var preferredStates = (saved.preferredStates || []).filter(function (value) {
       return STATES.indexOf(value) !== -1;
     });
-    if (!preferredStates.length) preferredStates = ["Jharkhand"];
 
     return {
       governmentType: gov,
@@ -160,9 +159,10 @@ window.NEWSLETTER_CONFIG = {
 
         '<fieldset class="prefGroup stateSelectGroup"><legend>Step 3: Select State for Job Alerts <span class="required">*</span></legend>' +
           '<label class="stateSelectLabel" for="' + prefix + '-states-select">Select your state</label>' +
-          '<select id="' + prefix + '-states-select" class="stateMainSelect" name="' + prefix + '-states-select" aria-label="Select your state for job alerts" required>' +
-            ["Jharkhand"].concat(STATES.filter(function (s) { return s !== "Jharkhand"; })).map(function (state) {
-              var primary = saved.preferredStates[0] || "Jharkhand";
+          '<select id="' + prefix + '-states-select" class="stateMainSelect" name="' + prefix + '-states-select" aria-label="Select your state for job alerts">' +
+            '<option value=""' + (!saved.preferredStates.length ? " selected" : "") + '>Select your state</option>' +
+            STATES.map(function (state) {
+              var primary = saved.preferredStates[0] || "";
               return '<option value="' + esc(state) + '"' + (state === primary ? " selected" : "") + '>' + esc(state) + '</option>';
             }).join("") +
           '</select>' +
@@ -216,7 +216,7 @@ window.NEWSLETTER_CONFIG = {
     }
   }
 
-  // Big normal dropdown (closed, Jharkhand shown) is the primary state.
+  // Big normal dropdown in alphabetical state order; no state is preselected.
   // Extra states are added with the buttons below. The checked buttons
   // remain the submitted source, so the Google Form mapping
   // (comma-separated Preferred State text) is unchanged.
@@ -248,7 +248,7 @@ window.NEWSLETTER_CONFIG = {
     var select = document.getElementById(prefix + "-states-select");
     var boxes = form.querySelectorAll('input[name="' + prefix + '-states"]');
     if (select) {
-      select.setAttribute("data-primary", select.value || "Jharkhand");
+      select.setAttribute("data-primary", select.value || "");
       // Guarantee the dropdown state is also a checked (submitted) state.
       boxes.forEach(function (input) {
         if (input.value === select.value) input.checked = true;

@@ -252,6 +252,8 @@ if(typeof document!=="undefined"){
     if(age<10||age>80)return formError("Please check your Date of Birth. The age calculated is "+age.toFixed(1)+" years.",$("dob"));
     if(p.height!==null&&(p.height<100||p.height>230))return formError("Please enter height in centimetres, for example 168.",$("height"));
     if(p.chest!==null&&(p.chest<50||p.chest>150))return formError("Please enter chest in centimetres, for example 79.",$("chest"));
+    var scope=$("govScope")?$("govScope").value:"central-state";
+    if(!p.state&&(scope==="central-state"||scope==="state"))return formError("Please select your state first, or choose Central Government only / All States.",$("state"));
     if(p.typingWpm<0||p.typingWpm>150)return formError("Please enter typing speed in words per minute, for example 30.",$("typingWpm"));
     formError("");
     lastCheck={profile:p,res:evaluate(p,new Date()),matched:matchOpenings(p,new Date())};
@@ -270,10 +272,10 @@ if(typeof document!=="undefined"){
     if(genderEl)genderEl.addEventListener("change",syncChest);syncChest();
     function syncScopeLabels(){
       var sel=$("govScope"),stEl=$("state");if(!sel||!stEl)return;
-      var st=selectedStateName({state:stEl.value}),cur=sel.value||"central-state";
+      var st=stEl.value?selectedStateName({state:stEl.value}):"Selected State",cur=sel.value||"central-state";
       sel.innerHTML='<option value="central-state">Central + '+escHtml(st)+' (Selected State) - Default</option><option value="central">Central Government only</option><option value="state">'+escHtml(st)+' only (Selected State)</option><option value="all">All States - Central + All State Government</option>';
       sel.value=["central-state","central","state","all"].indexOf(cur)>-1?cur:"central-state";
-      var hint=$("scopeHint");if(hint)hint.textContent="Default: Central Government + "+st+" openings only. Other states will not show unless you choose All States.";
+      var hint=$("scopeHint");if(hint)hint.textContent=stEl.value?("Default: Central Government + "+st+" openings only. Other states will not show unless you choose All States."):"Select your state above. Default: Central Government + your selected state only. Other states will not show unless you choose All States.";
     }
     syncScopeLabels();
     if($("state"))$("state").addEventListener("change",function(){syncScopeLabels();if(lastCheck){lastCheck.profile.state=$("state").value;lastCheck.res=evaluate(lastCheck.profile,new Date());lastCheck.matched=matchOpenings(lastCheck.profile,new Date());renderEligibilityResults($("govScope")?$("govScope").value:"central-state",false);}});
@@ -355,33 +357,28 @@ if(typeof document!=="undefined"){
     var live=liveOpenings();
     var central=live.filter(function(o){return o.gov==="central";});
     var state=live.filter(function(o){return o.gov==="state";});
-    var jh=live.filter(function(o){return o.state==="JH";});
     function setText(id,txt){var el=$(id);if(el)el.textContent=txt;}
     setText("openingsCount",live.length+" current openings");
     setText("centralChip",central.length+" Central Government openings");
     setText("stateChip",state.length+" State Government openings");
-    setText("jharkhandChip","Jharkhand focus: "+jh.length+" openings");
     setText("centralCount",central.length+" openings");
     setText("stateCount",state.length+" openings");
-    setText("jharkhandCount",jh.length+" openings");
     setText("centralCardCount",central.length+" open");
-    setText("jharkhandCardCount",jh.length+" open");
     setText("stateCardCount",state.length+" open");
     setText("totalCardCount",live.length+" open");
     var closingCount=live.filter(function(o){return (new Date(o.expires)-new Date())<=7*86400000;}).length;
     setText("closingTileCount",closingCount+" closing in 7 days");setText("latestTileCount",Math.min(8,live.length)+" new");
-    setText("centralTileCount",central.length+" open");setText("jharkhandTileCount",jh.length+" open");
+    setText("centralTileCount",central.length+" open");setText("stateTileCount",state.length+" open");
     setText("eligibilityTileCount",live.length+" matched checks");setText("subscribeTileCount","Free alerts");
     document.querySelectorAll(".lastVerifiedNote").forEach(function(el){el.textContent=SITE_META.verifiedNote;});
     // listing containers
     var cc=$("centralList"); if(cc)cc.innerHTML=sortByLastDate(central).map(openingCard).join("");
-    var jc=$("jharkhandList"); if(jc)jc.innerHTML=sortByLastDate(jh).map(openingCard).join("")||'<div class="card"><p>No verified Jharkhand opening is open right now. Check official JSSC/JPSC websites.</p></div>';
     var sc=$("stateList");
     if(sc){
       var groups={}; state.forEach(function(o){(groups[o.state]=groups[o.state]||[]).push(o);});
-      var order=Object.keys(groups).sort(function(a,b){return (a==="JH"?-1:b==="JH"?1:groups[a][0].stateName.localeCompare(groups[b][0].stateName));});
+      var order=Object.keys(groups).sort(function(a,b){return groups[a][0].stateName.localeCompare(groups[b][0].stateName);});
       sc.innerHTML=order.map(function(code){
-        return '<div class="stateGroup" data-state-group="'+code+'"'+(code==="JH"?' id="jharkhand-openings"':'')+'><div class="stateGroupHead"><h4>'+escHtml(groups[code][0].stateName)+(code==="JH"?" (Focus State)":"")+'</h4><span data-state-count="'+code+'">'+groups[code].length+' openings</span></div>'+sortByLastDate(groups[code]).map(openingCard).join("")+'</div>';
+        return '<div class="stateGroup" data-state-group="'+code+'" id="state-'+code+'"><div class="stateGroupHead"><h4>'+escHtml(groups[code][0].stateName)+'</h4><span data-state-count="'+code+'">'+groups[code].length+' openings</span></div>'+sortByLastDate(groups[code]).map(openingCard).join("")+'</div>';
       }).join("");
     }
     var closing=$("closingSoon");
@@ -420,7 +417,7 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
         if(!q&&!extraActive){homeResults.innerHTML="";return;}
         var domEl=$("domainFilter"),c7El=$("closing7Filter"),svEl=$("savedOnlyFilter");
         var hits=sortByLastDate(live.filter(function(o){return (!window.__qualFilter||window.__qualFilter==="all"||qualBucket(o)===window.__qualFilter)&&(!domEl||domEl.value==="All Domains"||domainOf(o)===domEl.value)&&(!c7El||!c7El.checked||(new Date(o.expires)-new Date())<=7*86400000)&&(!svEl||!svEl.checked||isSaved(o.id))&&(JSON.stringify(o)+" "+domainOf(o)).toLowerCase().indexOf(q)>-1;}));hits=hits.slice(0,12);
-        homeResults.innerHTML=hits.length?hits.map(openingCard).join(""):'<p class="noResults">No opening found. Try Police, SSC, Jharkhand or Graduate.</p>';
+        homeResults.innerHTML=hits.length?hits.map(openingCard).join(""):'<p class="noResults">No opening found. Try Police, SSC, Railway or Graduate.</p>';
       });
     }
     renderSavedPage();refreshJobButtons();
@@ -479,7 +476,7 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
       var nr=$("noResults");if(nr)nr.hidden=shown>0;
       var fc=$("filterCount");
       if(fc){var cardGovs={};document.querySelectorAll(".opening[data-expires]").forEach(function(c){cardGovs[c.getAttribute("data-gov")]=1;});
-        var scopeText=$("jharkhandList")?"Jharkhand openings":f!=="all"?(f==="central"?"Central Government openings":"State Government openings"):cardGovs.central&&!cardGovs.state?"Central Government openings":cardGovs.state&&!cardGovs.central?"State Government openings":"current openings";
+        var scopeText=f!=="all"?(f==="central"?"Central Government openings":"State Government openings"):cardGovs.central&&!cardGovs.state?"Central Government openings":cardGovs.state&&!cardGovs.central?"State Government openings":"current openings";
         fc.textContent="Showing "+shown+" "+scopeText+" ("+counts.central+" Central, "+counts.state+" State across "+Object.keys(stateCounts).length+" states).";}
     }
     document.querySelectorAll("[data-filter]").forEach(function(b){
@@ -492,6 +489,7 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
     });
     var searchInput=$("openingSearch");
     if(searchInput)searchInput.addEventListener("input",function(){applyFilter(current);});
+    try{var qs=new URLSearchParams(location.search).get("state");if(qs&&stateFilterEl&&Array.prototype.some.call(stateFilterEl.options,function(o){return o.value===qs;}))stateFilterEl.value=qs;}catch(e){}
     applyFilter("all");
   })();
   function toast(msg){$("shareToast").textContent=msg;}
@@ -572,17 +570,17 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
     var all=CATEGORY_UPDATES.filter(function(u){return u.cat===cat;});
     var host=$("categoryUpdates"),search=$("categorySearch"),countEl=$("categoryCount");
     var current="all";
-    function label(u){return u.gov==="central"?"Central Government":(u.gov==="jharkhand"?"Jharkhand":"State Government"+(u.stateName?" - "+u.stateName:""));}
+    function label(u){return u.gov==="central"?"Central Government":"State Government"+(u.stateName?" - "+u.stateName:"");}
     function render(){
       var q=search?search.value.trim().toLowerCase():"";
       var hits=all.filter(function(u){
-        var govOk=current==="all"||u.gov===current||(current==="state"&&u.gov==="jharkhand");
+        var govOk=current==="all"||u.gov===current;
         var text=JSON.stringify(u).toLowerCase();
         return govOk&&(!q||text.indexOf(q)>-1);
       });
       panel.querySelectorAll("[data-update-filter]").forEach(function(b){
         var f=b.getAttribute("data-update-filter");
-        var n=f==="all"?all.length:all.filter(function(u){return u.gov===f||(f==="state"&&u.gov==="jharkhand");}).length;
+        var n=f==="all"?all.length:all.filter(function(u){return u.gov===f;}).length;
         var span=b.querySelector("span");if(span)span.textContent=n;
         b.classList.toggle("active",f===current);b.setAttribute("aria-pressed",f===current?"true":"false");
       });
@@ -628,14 +626,14 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
   var search=$("homeSearch")||$("openingSearch");
   if(search&&typeof OPENINGS!=="undefined"){
     var terms={};OPENINGS.forEach(function(o){[o.org,o.stateName,o.eduText].forEach(function(x){if(x)terms[String(x).slice(0,60)]=1;});});
-    ["Police","SSC","Railway","Banking","Jharkhand","Graduate","12th Pass","Teaching","Court","Defence"].forEach(function(x){terms[x]=1;});
+    ["Police","SSC","Railway","Banking","Graduate","12th Pass","Teaching","Court","Defence"].forEach(function(x){terms[x]=1;});
     var dl=document.createElement("datalist");dl.id="searchSuggestions";
     dl.innerHTML=Object.keys(terms).slice(0,120).map(function(x){return '<option value="'+x.replace(/"/g,"&quot;")+'">';}).join("");
     document.body.appendChild(dl);search.setAttribute("list","searchSuggestions");search.setAttribute("aria-label","Search openings");
     var wrap=search.closest(".searchWrap")||search.parentElement;
     if(wrap&&!wrap.querySelector(".popularSearches")){
       var pop=document.createElement("div");pop.className="popularSearches";
-      pop.innerHTML="<span>Popular:</span>"+["Police","SSC","Railway","Jharkhand","Graduate","Banking"].map(function(x){return '<button type="button" data-pop="'+x+'">'+x+"</button>";}).join("")+'<button type="button" class="searchClear" id="clearSearchBtn">Clear search and filters</button>';
+      pop.innerHTML="<span>Popular:</span>"+["Police","SSC","Railway","Graduate","Banking","Teaching"].map(function(x){return '<button type="button" data-pop="'+x+'">'+x+"</button>";}).join("")+'<button type="button" class="searchClear" id="clearSearchBtn">Clear search and filters</button>';
       wrap.appendChild(pop);
       pop.addEventListener("click",function(ev){
         var b=ev.target.closest("[data-pop]");
@@ -672,7 +670,7 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
     function vacancyNum(card){var m=(card.textContent.match(/Vacancy:\s*([\d,]+)/)||[])[1];return m?parseInt(m.replace(/,/g,""),10):0;}
     function applySort(){
       var mode=$("advSort").value;
-      document.querySelectorAll("#centralList,#jharkhandList,#homeSearchResults,#closingSoon,#latestOpenings,.stateGroup").forEach(function(host){
+      document.querySelectorAll("#centralList,#homeSearchResults,#closingSoon,#latestOpenings,.stateGroup").forEach(function(host){
         var cards=Array.prototype.slice.call(host.querySelectorAll(":scope > .card.opening"));
         if(cards.length<2)return;
         cards.sort(function(a,b){
@@ -737,6 +735,7 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
     try{
       var saved=JSON.parse(localStorage.getItem("gj_profile")||"null");
       if(saved)fields.forEach(function(id){var el=$(id);if(el&&saved[id]!=null&&saved[id]!=="")el.value=saved[id];});
+      var stSaved=$("state");if(stSaved)stSaved.dispatchEvent(new Event("change",{bubbles:true}));
     }catch(e){}
     function refreshProfile(){
       var filled=0,total=0,data={};
@@ -749,7 +748,7 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
       try{localStorage.setItem("gj_profile",JSON.stringify(data));}catch(e){}
     }
     fields.forEach(function(id){var el=$(id);if(el){el.addEventListener("change",refreshProfile);el.addEventListener("input",refreshProfile);}});
-    $("clearProfileBtn").addEventListener("click",function(){try{localStorage.removeItem("gj_profile");}catch(e){}fields.forEach(function(id){var el=$(id);if(el&&el.tagName==="INPUT")el.value="";});refreshProfile();});
+    $("clearProfileBtn").addEventListener("click",function(){try{localStorage.removeItem("gj_profile");}catch(e){}fields.forEach(function(id){var el=$(id);if(el&&(el.tagName==="INPUT"||id==="state"))el.value="";if(el&&id==="govScope")el.value="central-state";});var stClear=$("state");if(stClear)stClear.dispatchEvent(new Event("change",{bubbles:true}));refreshProfile();});
     refreshProfile();
   }
 })();
