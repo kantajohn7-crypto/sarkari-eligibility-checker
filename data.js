@@ -15,12 +15,21 @@ function hasRealGap(reasons){
     return /\bgap\b|short|outside|below|enter your|not enough|less than|exceed|over the age|\babove\b|\bover\b|not eligible|does not fit/i.test(r);
   });
 }
+var STATE_NAMES={UP:"Uttar Pradesh",JH:"Jharkhand",BR:"Bihar",MP:"Madhya Pradesh",RJ:"Rajasthan",DL:"Delhi",UK:"Uttarakhand",WB:"West Bengal",TN:"Tamil Nadu",HP:"Himachal Pradesh",TG:"Telangana",LA:"Ladakh (UT)",AS:"Assam",GA:"Goa",OD:"Odisha",GJ:"Gujarat",DNH:"Dadra and Nagar Haveli and Daman and Diu (UT)",JK:"Jammu & Kashmir (UT)",KA:"Karnataka",AP:"Andhra Pradesh",KL:"Kerala",ML:"Meghalaya",MZ:"Mizoram",SK:"Sikkim",OTHER:"Other State"};
+function selectedStateName(p){return STATE_NAMES[p&&p.state]||"Selected State";}
+function inEligibilityScope(item,p,scope){
+  scope=scope||"central-state";
+  if(scope==="all")return true;
+  if(scope==="central")return item.gov==="central";
+  if(scope==="state")return item.gov==="state"&&item.state===p.state;
+  return item.gov==="central"||(item.gov==="state"&&item.state===p.state);
+}
 var EXAMS=[
  {id:"sscgd",name:"SSC GD Constable",gov:"central",post:"Constable (GD) in CAPFs, SSF and Rifleman in Assam Rifles",vacancyText:"Vacancies vary by notification",ageText:"18-23 years",physicalText:"Height/chest and running as shown in your result",link:"https://ssc.gov.in",edu:10,eduText:"10th pass",ageMin:18,ageMax:23,relax:{OBC:3,SC:5,ST:5},
   height:{M:170,F:157},heightST:{M:162.5,F:150},chest:80,chestST:76,
   run:{M:"5 km in 24 minutes",F:"1.6 km in 8.5 minutes"},typing:null,
   note:"Hill-region, North-East and some other groups get height relaxation; check the official notification."},
- {id:"uppolice",name:"UP Police Constable",gov:"state",post:"Constable Civil Police and Special Security Force",vacancyText:"2,954 vacancies in current opening",ageText:"Male 18-22, Female 18-25 as on 1 July 2026",physicalText:"Height/chest and running as shown in your result",link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",edu:12,eduText:"12th pass",ageMin:18,ageMaxByGender:{M:22,F:25},ageMaxExclusive:true,
+ {id:"uppolice",name:"UP Police Constable",gov:"state",state:"UP",stateName:"Uttar Pradesh",post:"Constable Civil Police and Special Security Force",vacancyText:"2,954 vacancies in current opening",ageText:"Male 18-22, Female 18-25 as on 1 July 2026",physicalText:"Height/chest and running as shown in your result",link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",edu:12,eduText:"12th pass",ageMin:18,ageMaxByGender:{M:22,F:25},ageMaxExclusive:true,
   relax:{OBC:5,SC:5,ST:5},relaxStateOnly:"UP",ageOn:"2026-07-01",
   height:{M:168,F:152},heightST:{M:160,F:147},chest:79,chestST:77,
   run:{M:"4.8 km in 25 minutes",F:"2.4 km in 14 minutes"},typing:null,
@@ -39,7 +48,7 @@ var EXAMS=[
  {id:"groupd",name:"Railway RRB Group D Level 1",gov:"central",post:"Track Maintainer, Pointsman and Assistant posts",vacancyText:"Vacancies vary by notification",ageText:"18-33 years",physicalText:"Physical Efficiency Test and medical standards as per CEN; typing not required",link:"https://www.rrbapply.gov.in/",edu:10,eduText:"10th pass, or ITI, or National Apprenticeship Certificate",ageMin:18,ageMax:33,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"PET and medical standard differ by post: check official notification.",note:"Standards from RRB Group D CEN 09/2025 summary."},
  {id:"alp",name:"Railway RRB Assistant Loco Pilot",gov:"central",post:"Assistant Loco Pilot",vacancyText:"Vacancies vary by notification",ageText:"18-30 years",physicalText:"A-1 medical standard including vision; aptitude test as per CEN",link:"https://www.rrbapply.gov.in/",edu:10,eduText:"10th plus ITI/Act Apprenticeship in notified trade, or Diploma/Degree in specified engineering branches",ageMin:18,ageMax:30,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"ITI trade or engineering diploma/degree branch is not collected in this form: check official notification. Only 10th pass is not enough.",note:"Standards from RRB ALP CEN 01/2026 summary."},
  {id:"gds",name:"India Post Gramin Dak Sevak",gov:"central",post:"Branch Postmaster, Assistant Branch Postmaster and Dak Sevak",vacancyText:"Vacancies vary by notification and postal circle",ageText:"18-40 years",physicalText:"Cycling ability and basic computer knowledge required; selection by Class 10 merit in recent notification",link:"https://www.indiapost.gov.in",edu:10,eduText:"10th pass with Mathematics and English, and local language studied up to Class 10",ageMin:18,ageMax:40,relax:{OBC:3,SC:5,ST:5},height:null,chest:null,run:null,typing:null,skill:"Local language, computer knowledge and cycling ability are not collected in this form: check official notification.",note:"Standards from India Post GDS Schedule-II July 2026 notification summary. GDS engagement terms differ from regular Central Government service; read the notification."},
- {id:"upsi2",name:"UP Police Sub-Inspector",gov:"state",post:"Sub-Inspector Civil Police and equivalent posts as per notification",vacancyText:"1,668 vacancies in current opening",ageText:"21-28 years as on 1 July 2026",physicalText:"Physical standards and running: check official notification",link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",edu:15,eduText:"Graduate",ageMin:21,ageMax:28,relax:{OBC:5,SC:5,ST:5},relaxStateOnly:"UP",ageOn:"2026-07-01",height:null,chest:null,run:null,typing:null,skill:"Physical standards for Sub-Inspector are not verified on this page: check official notification.",note:"Age and education from current UP Police Sub-Inspector opening on this page."}
+ {id:"upsi2",name:"UP Police Sub-Inspector",gov:"state",state:"UP",stateName:"Uttar Pradesh",post:"Sub-Inspector Civil Police and equivalent posts as per notification",vacancyText:"1,668 vacancies in current opening",ageText:"21-28 years as on 1 July 2026",physicalText:"Physical standards and running: check official notification",link:"https://uppbpb.gov.in/Home/DirectRecruitment?drId=6",edu:15,eduText:"Graduate",ageMin:21,ageMax:28,relax:{OBC:5,SC:5,ST:5},relaxStateOnly:"UP",ageOn:"2026-07-01",height:null,chest:null,run:null,typing:null,skill:"Physical standards for Sub-Inspector are not verified on this page: check official notification.",note:"Age and education from current UP Police Sub-Inspector opening on this page."}
 
 ];
 function evaluate(p, today){
@@ -91,7 +100,7 @@ function evaluate(p, today){
     var next=hardFail?"Do not spend a year on this exam; look at another exam where you have no shortfall."
       :near?"Next step: practice daily on the shortfall above, then check again."
       :"Next step: apply as soon as the official notification is out and start preparing for the written test and running.";
-    return {id:ex.id,name:ex.name,gov:ex.gov,post:ex.post,vacancyText:ex.vacancyText,eduText:ex.eduText,ageText:ex.ageText,physicalText:ex.physicalText,link:ex.link,status:status,gaps:gaps,next:next,note:ex.note,yearsLeft:yearsLeft};
+    return {id:ex.id,name:ex.name,gov:ex.gov,state:ex.state||"",stateName:ex.stateName||"",post:ex.post,vacancyText:ex.vacancyText,eduText:ex.eduText,ageText:ex.ageText,physicalText:ex.physicalText,link:ex.link,status:status,gaps:gaps,next:next,note:ex.note,yearsLeft:yearsLeft};
   });
 }
 
@@ -1293,7 +1302,7 @@ function matchOpenings(p,today){
     return {id:o.id,gov:o.gov,state:o.state||"",stateName:o.stateName||"",name:o.name,vacancy:o.vacancy,eduText:o.eduText,ageText:o.ageText,physicalText:o.physicalText,lastDate:o.lastDate,expires:o.expires,link:o.link,linkText:o.linkText,status:finalStatus,verifyOnly:verifyOnly,reasons:reasons};
   }).sort(function(a,b){var govOrder={central:0,state:1};return govOrder[a.gov]-govOrder[b.gov]||order[a.status]-order[b.status]||((a.state==="JH"?0:1)-(b.state==="JH"?0:1))||new Date(a.expires)-new Date(b.expires);});
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,ageYears:ageYears,EXAMS:EXAMS,OPENINGS:OPENINGS,matchOpenings:matchOpenings,resultSummary:resultSummary,profileLabels:profileLabels,applyGuideData:applyGuideData,applyGuideHtml:applyGuideHtml,openingDetailHtml:openingDetailHtml,SITE_META:SITE_META,APPLY_STAGES:APPLY_STAGES};}
+if(typeof module!=="undefined"&&module.exports){module.exports={evaluate:evaluate,STATE_NAMES:STATE_NAMES,selectedStateName:selectedStateName,inEligibilityScope:inEligibilityScope,ageYears:ageYears,EXAMS:EXAMS,OPENINGS:OPENINGS,matchOpenings:matchOpenings,resultSummary:resultSummary,profileLabels:profileLabels,applyGuideData:applyGuideData,applyGuideHtml:applyGuideHtml,openingDetailHtml:openingDetailHtml,SITE_META:SITE_META,APPLY_STAGES:APPLY_STAGES};}
 
 function resultSummary(p,res,matched){
   var counts={ok:0,near:0,no:0,verifyOnly:0,closeGap:0,matched:0};
@@ -1317,7 +1326,7 @@ function resultSummary(p,res,matched){
 }
 function profileLabels(p){
   var edu={"9":"Below 10th","10":"10th Pass","12":"12th Pass","13:iti":"ITI","14:diploma":"Diploma","15":"Graduate","16:btech":"B.Tech / B.E.","16:mbbs":"MBBS / BDS","16:bed":"B.Ed","17:ca":"CA / CMA / CS","17":"Post Graduate / Master","18":"M.Phil","19":"PhD"};
-  var states={UP:"Uttar Pradesh",JH:"Jharkhand",BR:"Bihar",MP:"Madhya Pradesh",RJ:"Rajasthan",DL:"Delhi",UK:"Uttarakhand",WB:"West Bengal",TN:"Tamil Nadu",HP:"Himachal Pradesh",TG:"Telangana",LA:"Ladakh (UT)",AS:"Assam",GA:"Goa",OD:"Odisha",GJ:"Gujarat",DNH:"Dadra and Nagar Haveli and Daman and Diu (UT)",JK:"Jammu & Kashmir (UT)",KA:"Karnataka",AP:"Andhra Pradesh",KL:"Kerala",ML:"Meghalaya",MZ:"Mizoram",SK:"Sikkim",OTHER:"Other State"};
+  var states=STATE_NAMES;
   var layouts={none:"Typing: learning",mangal:"Hindi Mangal",krutidev:"Hindi KrutiDev",remington:"Hindi Remington",english:"English typing"};
   var ageNow=ageYears(p.dob,new Date());var out=[p.gender==="M"?"Male":"Female",ageNow===null?"Age not entered":"Age "+ageNow.toFixed(1)+" years",p.category,edu[p.eduKey||String(p.education)]||"Graduate",states[p.state]||"Other State"];
   if(p.height)out.push("Height "+p.height+" cm");
