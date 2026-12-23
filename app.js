@@ -35,8 +35,33 @@ if(typeof document!=="undefined"){
     if(/bhel|nhpc|sjvn|wapcos|psu|coal|steel|oil|power|nlc|itpo|nsc|seeds/.test(n))return "PSU";
     return "Other";
   }
-  function loadSet(key){try{return JSON.parse(localStorage.getItem(key)||"[]");}catch(e){return[];}}
-  function saveSet(key,v){try{localStorage.setItem(key,JSON.stringify(v));}catch(e){}}
+  var memoryStore={};
+  function cleanIds(v){var out=[];if(Array.isArray(v))v.forEach(function(id){id=String(id);if(out.indexOf(id)<0)out.push(id);});return out;}
+  function loadSet(key){
+    if(Object.prototype.hasOwnProperty.call(memoryStore,key))return memoryStore[key].slice();
+    try{return cleanIds(JSON.parse(localStorage.getItem(key)||"[]"));}catch(e){return[];}
+  }
+  function saveSet(key,v){
+    var ids=cleanIds(v),raw=JSON.stringify(ids);
+    try{
+      localStorage.setItem(key,raw);
+      if(localStorage.getItem(key)===raw){delete memoryStore[key];return true;}
+    }catch(e){}
+    memoryStore[key]=ids;
+    return false;
+  }
+  var saveToastTimer=null;
+  function showSaveToast(msg){
+    var toast=$("saveToast");
+    if(!toast){
+      toast=document.createElement("div");toast.id="saveToast";toast.className="saveToast";
+      toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");
+      document.body.appendChild(toast);
+    }
+    toast.textContent=msg;toast.hidden=false;toast.classList.add("show");
+    if(saveToastTimer)clearTimeout(saveToastTimer);
+    saveToastTimer=setTimeout(function(){toast.classList.remove("show");toast.hidden=true;},3000);
+  }
   function savedJobs(){var ids=loadSet("gj_saved_jobs").filter(function(id){return OPENINGS.some(function(o){return o.id===id;});});return ids;}
   function compareJobs(){return loadSet("gj_compare_jobs").filter(function(id){return OPENINGS.some(function(o){return o.id===id;});}).slice(0,2);}
   function isSaved(id){return savedJobs().indexOf(id)>-1;}
@@ -44,28 +69,21 @@ if(typeof document!=="undefined"){
   function jobActionButtons(o){
     return '<div class="jobActions"><button type="button" class="miniBtn saveBtn'+(isSaved(o.id)?" active":"")+'" data-save="'+o.id+'" aria-pressed="'+isSaved(o.id)+'">'+(isSaved(o.id)?"♥ Saved":"♡ Save")+'</button>'
       +'<button type="button" class="miniBtn compareBtn'+(isCompared(o.id)?" active":"")+'" data-compare="'+o.id+'" aria-pressed="'+isCompared(o.id)+'">'+(isCompared(o.id)?"✓ Comparing":"Compare")+'</button>'
-      +'<button type="button" class="miniBtn" data-ics="'+o.id+'">📅 Deadline .ics</button></div>';
-  }
-  function icsEscape(x){return String(x||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");}
-  function icsDate(d){return d.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";}
-  function downloadIcs(list,filename){
-    if(!list.length)return;
-    var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Government Job Eligibility Checker//Deadlines//EN"];
-    list.forEach(function(o){
-      var end=new Date(o.expires),start=new Date(end.getTime()-3600000);
-      lines.push("BEGIN:VEVENT","UID:"+o.id+"@kantajohn7-crypto.github.io","DTSTAMP:"+icsDate(new Date()),"DTSTART:"+icsDate(start),"DTEND:"+icsDate(end),
-        "SUMMARY:"+icsEscape("Last date: "+o.name),"DESCRIPTION:"+icsEscape("Apply only through the official website: "+o.link+" . Last date shown: "+o.lastDate),
-        "URL:"+o.link,"BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:"+icsEscape("Tomorrow is the last date for "+o.name),"END:VALARM","END:VEVENT");
-    });
-    lines.push("END:VCALENDAR");
-    var blob=new Blob([lines.join("\r\n")],{type:"text/calendar"}),a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+      +'</div>';
   }
   function refreshJobButtons(){
-    document.querySelectorAll("[data-save]").forEach(function(b){var on=isSaved(b.getAttribute("data-save"));b.classList.toggle("active",on);b.setAttribute("aria-pressed",on);b.textContent=on?"♥ Saved":"♡ Save";});
+    document.querySelectorAll("[data-save]").forEach(function(b){
+      var id=b.getAttribute("data-save"),on=isSaved(id);
+      var opening=OPENINGS.filter(function(o){return o.id===id;})[0];
+      b.classList.toggle("active",on);b.setAttribute("aria-pressed",on);
+      b.textContent=on?"♥ Saved":"♡ Save";
+      b.title=on?"Tap to remove from Saved Jobs":"Tap to save this job on this device";
+      b.setAttribute("aria-label",(on?"Remove from Saved Jobs: ":"Save job: ")+(opening?opening.name:id));
+    });
     document.querySelectorAll("[data-compare]").forEach(function(b){var on=isCompared(b.getAttribute("data-compare"));b.classList.toggle("active",on);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ Comparing":"Compare";});
-    var sc=$("savedTileCount");if(sc)sc.textContent=savedJobs().length+" saved";
+    var savedCount=savedJobs().length;
+    var sc=$("savedTileCount");if(sc)sc.textContent=savedCount+" saved";
+    var bn=$("bottomSavedLabel");if(bn)bn.textContent=savedCount?"Saved ("+savedCount+")":"Saved";
     renderCompareBar();
   }
   function renderCompareBar(){
@@ -101,21 +119,38 @@ if(typeof document!=="undefined"){
   }
   document.addEventListener("click",function(ev){
     var sv=ev.target.closest?ev.target.closest("[data-save]"):null;
-    if(sv){var id=sv.getAttribute("data-save"),arr=savedJobs(),i=arr.indexOf(id);if(i>-1)arr.splice(i,1);else arr.push(id);saveSet("gj_saved_jobs",arr);refreshJobButtons();
-      var sEl=$("openingSearch");if(sEl)sEl.dispatchEvent(new Event("input"));renderSavedPage();return;}
+    if(sv){
+      var id=sv.getAttribute("data-save"),arr=savedJobs(),i=arr.indexOf(id),nowSaved=i<0;
+      if(nowSaved)arr.push(id);else arr.splice(i,1);
+      var persisted=saveSet("gj_saved_jobs",arr);
+      refreshJobButtons();renderSavedPage();
+      ["openingSearch","homeSearch"].forEach(function(searchId){
+        var searchEl=$(searchId);if(searchEl)searchEl.dispatchEvent(new Event("input"));
+      });
+      refreshJobButtons();
+      var opening=OPENINGS.filter(function(o){return o.id===id;})[0];
+      var label=opening?opening.name:"Job";
+      showSaveToast(persisted
+        ?(nowSaved?"♥ Saved: "+label+" — see Saved Jobs":"Removed from Saved Jobs: "+label)
+        :(nowSaved?"♥ Saved for this visit: "+label+". Browser storage is blocked, so it may not stay after reload.":"Removed for this visit: "+label+". Browser storage is blocked."));
+      return;
+    }
     var cp=ev.target.closest?ev.target.closest("[data-compare]"):null;
     if(cp){var cid=cp.getAttribute("data-compare"),carr=compareJobs(),ci=carr.indexOf(cid);
       if(ci>-1)carr.splice(ci,1);else{if(carr.length>=2)carr.shift();carr.push(cid);}
       saveSet("gj_compare_jobs",carr);refreshJobButtons();return;}
-    var ic=ev.target.closest?ev.target.closest("[data-ics]"):null;
-    if(ic){var o=OPENINGS.filter(function(x){return x.id===ic.getAttribute("data-ics");})[0];if(o)downloadIcs([o],"deadline-"+o.id+".ics");}
   });
   function renderSavedPage(){
     var host=$("savedList");if(!host)return;
     var ids=savedJobs();
     var jobs=ids.map(function(id){return OPENINGS.filter(function(x){return x.id===id;})[0];}).filter(Boolean);
-    var cnt=$("savedCount");if(cnt)cnt.textContent=jobs.length+" saved job"+(jobs.length===1?"":"s");
-    host.innerHTML=jobs.length?sortByLastDate(jobs).map(function(o){
+    var closedCount=jobs.filter(function(o){return new Date(o.expires)<=new Date();}).length;
+    var cnt=$("savedCount");if(cnt)cnt.textContent=jobs.length+" saved job"+(jobs.length===1?"":"s")+(closedCount?" · "+closedCount+" closed":"");
+    var ordered=jobs.slice().sort(function(a,b){
+      var aClosed=new Date(a.expires)<=new Date(),bClosed=new Date(b.expires)<=new Date();
+      return aClosed===bClosed?new Date(a.expires)-new Date(b.expires):aClosed?1:-1;
+    });
+    host.innerHTML=jobs.length?ordered.map(function(o){
       var closed=new Date(o.expires)<=new Date();
       return (closed?'<p class="small"><b>Closed:</b> last date has passed for the next opening below.</p>':"")+openingCard(o);
     }).join(""):'<div class="card"><h3>No saved jobs yet</h3><p>Tap <b>♡ Save</b> on any opening and it will appear here on this device.</p><p><a href="central.html">See Central Openings</a> · <a href="state-wise.html">See State-wise Openings</a></p></div>';
@@ -161,7 +196,7 @@ if(typeof document!=="undefined"){
       html+='<span class="lastdate">Last date: '+escHtml(o.lastDate)+"</span><ul>";
       o.reasons.forEach(function(k){html+="<li>"+escHtml(k)+"</li>";});
       if(o.status!=="no")html+='</ul><div class="applyRow"><a class="apply" href="'+escHtml(o.link)+'" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="'+o.id+'">How to Apply A-Z</button><button type="button" class="howBtn detailBtn" data-detail="'+o.id+'">View Details</button></div>'+jobActionButtons(o)+'</div>';
-      else html+='</ul><p class="small">You do not appear eligible for this opening from the details entered. <a href="'+escHtml(o.link)+'" rel="noopener" target="_blank">Check the official notification</a> before deciding.</p></div>';
+      else html+='</ul><p class="small">You do not appear eligible for this opening from the details entered. <a href="'+escHtml(o.link)+'" rel="noopener" target="_blank">Check the official notification</a> before deciding.</p>'+jobActionButtons(o)+'</div>';
     }
     ["central","state"].forEach(function(gov){
       if((scope==="central"||scope==="state")&&scope!==gov)return;
@@ -263,6 +298,13 @@ if(typeof document!=="undefined"){
   }
 
   var lastGuideTrigger=null;
+  function addGuideJobButtons(id){
+    var opening=OPENINGS.filter(function(o){return o.id===id;})[0];
+    var hero=document.querySelector("#applyGuideContent .guideHero");
+    if(!opening||!hero||hero.querySelector("[data-save]"))return;
+    var wrap=document.createElement("div");wrap.innerHTML=jobActionButtons(opening);
+    hero.appendChild(wrap.firstChild);refreshJobButtons();
+  }
   function openApplyGuide(id,trigger){
     var html=applyGuideHtml(id);if(!html)return;
     if(!$("applyGuide")){
@@ -273,7 +315,7 @@ if(typeof document!=="undefined"){
       $("guideBackBtn2").addEventListener("click",closeApplyGuide);
     }
     lastGuideTrigger=trigger||null;
-    $("applyGuideContent").innerHTML=html;
+    $("applyGuideContent").innerHTML=html;addGuideJobButtons(id);
     $("applyGuide").hidden=false;
     document.body.style.overflow="hidden";
     $("applyGuide").scrollTop=0;
@@ -288,7 +330,7 @@ if(typeof document!=="undefined"){
   function openOpeningDetail(id,trigger){
     var html=openingDetailHtml(id);if(!html)return;
     if(!$("applyGuide"))openApplyGuide(id,trigger);
-    lastGuideTrigger=trigger||null;$("applyGuideContent").innerHTML=html;$("applyGuide").hidden=false;document.body.style.overflow="hidden";$("applyGuide").scrollTop=0;$("guideBackBtn").focus();
+    lastGuideTrigger=trigger||null;$("applyGuideContent").innerHTML=html;addGuideJobButtons(id);$("applyGuide").hidden=false;document.body.style.overflow="hidden";$("applyGuide").scrollTop=0;$("guideBackBtn").focus();
   }
   document.addEventListener("click",function(ev){
     var detail=ev.target.closest?ev.target.closest("[data-detail]"):null;
@@ -364,7 +406,7 @@ if(typeof document!=="undefined"){
     if(filterHost&&!$("qualFilters")){
       var qwrap=document.createElement("div");qwrap.className="qualWrap";
       var domains=["All Domains","Police / Defence","SSC","Railway","Banking","Teaching","Health","Engineering","Court","PSU","Other"];
-      qwrap.innerHTML='<p class="qualTitle">Quick filter by qualification</p><div class="qualFilters" id="qualFilters" role="group" aria-label="Qualification quick filters">'+qualDefs.map(function(q){var n=q[0]==="all"?live.length:live.filter(function(o){return qualBucket(o)===q[0];}).length;return '<button type="button" data-qual-filter="'+q[0]+'" class="'+(q[0]==="all"?"active":"")+'">'+q[1]+' <span>'+n+'</span></button>';}).join("")+'</div><div class="extraFilters"><label>Department / Domain <select id="domainFilter">'+domains.map(function(d){return '<option value="'+d+'">'+d+(d==="All Domains"?"":" ("+live.filter(function(o){return domainOf(o)===d;}).length+")")+'</option>';}).join("")+'</select></label><label class="checkPill"><input type="checkbox" id="closing7Filter"> Closing in 7 days</label><label class="checkPill"><input type="checkbox" id="savedOnlyFilter"> ♥ Saved only</label><button type="button" class="miniBtn" id="exportSavedIcs">📅 Export saved deadlines</button></div><p class="small sortNote">Openings are sorted by last date, earliest first. Save and compare choices stay only in this browser.</p>';
+      qwrap.innerHTML='<p class="qualTitle">Quick filter by qualification</p><div class="qualFilters" id="qualFilters" role="group" aria-label="Qualification quick filters">'+qualDefs.map(function(q){var n=q[0]==="all"?live.length:live.filter(function(o){return qualBucket(o)===q[0];}).length;return '<button type="button" data-qual-filter="'+q[0]+'" class="'+(q[0]==="all"?"active":"")+'">'+q[1]+' <span>'+n+'</span></button>';}).join("")+'</div><div class="extraFilters"><label>Department / Domain <select id="domainFilter">'+domains.map(function(d){return '<option value="'+d+'">'+d+(d==="All Domains"?"":" ("+live.filter(function(o){return domainOf(o)===d;}).length+")")+'</option>';}).join("")+'</select></label><label class="checkPill"><input type="checkbox" id="closing7Filter"> Closing in 7 days</label><label class="checkPill"><input type="checkbox" id="savedOnlyFilter"> ♥ Saved only</label></div><p class="small sortNote">Openings are sorted by last date, earliest first. Save and compare choices stay only in this browser.</p>';
       var homeRes=filterHost.querySelector(".searchResults");if(homeRes)filterHost.insertBefore(qwrap,homeRes);else filterHost.appendChild(qwrap);
       qwrap.addEventListener("click",function(ev){
         var b=ev.target.closest("[data-qual-filter]");if(!b)return;
@@ -375,7 +417,6 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
       });
     }
     ["domainFilter","closing7Filter","savedOnlyFilter"].forEach(function(id){var el=$(id);if(el)el.addEventListener("change",function(){var se=$("openingSearch");if(se)se.dispatchEvent(new Event("input"));var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));});});
-    var exBtn=$("exportSavedIcs");if(exBtn)exBtn.addEventListener("click",function(){var jobs=savedJobs().map(function(id){return OPENINGS.filter(function(x){return x.id===id;})[0];}).filter(function(o){return o&&new Date(o.expires)>new Date();});if(jobs.length)downloadIcs(jobs,"saved-job-deadlines.ics");else alert("No saved upcoming job yet. Tap Save on an opening first.");});
     var homeSearch=$("homeSearch"), homeResults=$("homeSearchResults");
     if(homeSearch&&homeResults){
       homeSearch.addEventListener("input",function(){
@@ -397,7 +438,8 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
     var now=new Date(),counts={all:0,central:0,state:0},current="all";
     OPENINGS.forEach(function(o){if(new Date(o.expires)>now){counts.all++;counts[o.gov]++;}});
     document.querySelectorAll(".opening[data-expires]").forEach(function(card){
-      if(new Date(card.getAttribute("data-expires"))<=now){card.hidden=true;card.setAttribute("data-expired","1");}
+      var inSavedList=card.closest&&card.closest("#savedList");
+      if(!inSavedList&&new Date(card.getAttribute("data-expires"))<=now){card.hidden=true;card.setAttribute("data-expired","1");}
     });
     var chip=$("openingsCount");
     if(chip)chip.textContent=counts.all+" current openings";
@@ -420,6 +462,7 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
       var sel=$("stateFilter");var stateSel=sel?sel.value:"all";
       var searchEl=$("openingSearch");var q=searchEl?searchEl.value.trim().toLowerCase():"";
       document.querySelectorAll(".opening[data-expires]").forEach(function(card){
+        if(card.closest&&card.closest("#savedList")){card.hidden=false;return;}
         var live=!card.getAttribute("data-expired");
         var domEl=$("domainFilter"),c7El=$("closing7Filter"),svEl=$("savedOnlyFilter");
         var show=live&&(!window.__qualFilter||window.__qualFilter==="all"||card.getAttribute("data-qual")===window.__qualFilter)&&(!domEl||domEl.value==="All Domains"||card.getAttribute("data-domain")===domEl.value)&&(!c7El||!c7El.checked||(new Date(card.getAttribute("data-expires"))-new Date())<=7*86400000)&&(!svEl||!svEl.checked||isSaved(card.getAttribute("data-id")))&&(f==="all"||card.getAttribute("data-gov")===f)&&(card.getAttribute("data-gov")!=="state"||stateSel==="all"||card.getAttribute("data-state")===stateSel)&&(!q||card.textContent.toLowerCase().indexOf(q)>-1);
@@ -512,8 +555,52 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
     var nav=document.createElement("nav");
     nav.className="bottomNav";nav.setAttribute("aria-label","Main pages");
     nav.innerHTML=items.map(function(it){
-      return '<a href="'+it[0]+'"'+(page===it[0]?' class="active" aria-current="page"':"")+'><span class="bnIcon">'+it[2]+'</span>'+it[1]+"</a>";
+      var label=it[0]==="saved.html"?'<span id="bottomSavedLabel">'+it[1]+"</span>":it[1];
+      return '<a href="'+it[0]+'"'+(page===it[0]?' class="active" aria-current="page"':"")+'><span class="bnIcon">'+it[2]+'</span>'+label+"</a>";
     }).join("");
-    document.body.appendChild(nav);
+    document.body.appendChild(nav);refreshJobButtons();
   })();
+
+  window.addEventListener("storage",function(ev){
+    if(ev.key!=="gj_saved_jobs"&&ev.key!=="gj_compare_jobs")return;
+    delete memoryStore[ev.key];
+    refreshJobButtons();renderSavedPage();
+    ["openingSearch","homeSearch"].forEach(function(searchId){
+      var searchEl=$(searchId);if(searchEl)searchEl.dispatchEvent(new Event("input"));
+    });
+    refreshJobButtons();
+  });
+  (function(){
+    if(typeof CATEGORY_UPDATES!=="undefined"){document.querySelectorAll('a[href="admit-card.html"] small,a[href="result.html"] small').forEach(function(el){var cat=el.closest("a").getAttribute("href").replace(".html","");el.textContent=CATEGORY_UPDATES.filter(function(u){return u.cat===cat;}).length+" verified updates";});}
+    var panel=document.querySelector(".updatesPanel[data-category]");
+    if(!panel||typeof CATEGORY_UPDATES==="undefined")return;
+    var cat=panel.getAttribute("data-category");
+    var all=CATEGORY_UPDATES.filter(function(u){return u.cat===cat;});
+    var host=$("categoryUpdates"),search=$("categorySearch"),countEl=$("categoryCount");
+    var current="all";
+    function label(u){return u.gov==="central"?"Central Government":(u.gov==="jharkhand"?"Jharkhand":"State Government"+(u.stateName?" - "+u.stateName:""));}
+    function render(){
+      var q=search?search.value.trim().toLowerCase():"";
+      var hits=all.filter(function(u){
+        var govOk=current==="all"||u.gov===current||(current==="state"&&u.gov==="jharkhand");
+        var text=(u.title+" "+u.org+" "+u.date+" "+u.action+" "+(u.stateName||"")).toLowerCase();
+        return govOk&&(!q||text.indexOf(q)>-1);
+      });
+      panel.querySelectorAll("[data-update-filter]").forEach(function(b){
+        var f=b.getAttribute("data-update-filter");
+        var n=f==="all"?all.length:all.filter(function(u){return u.gov===f||(f==="state"&&u.gov==="jharkhand");}).length;
+        var span=b.querySelector("span");if(span)span.textContent=n;
+        b.classList.toggle("active",f===current);b.setAttribute("aria-pressed",f===current?"true":"false");
+      });
+      if(countEl)countEl.textContent="Showing "+hits.length+" of "+all.length+" verified updates";
+      if(!host)return;
+      host.innerHTML=hits.length?hits.map(function(u){
+        return '<article class="updateCard"><div class="updateTop"><span class="govBadge '+u.gov+'">'+escHtml(label(u))+'</span><span class="statusBadge">'+escHtml(u.status)+'</span></div><h3>'+escHtml(u.title)+'</h3><p class="updateMeta"><b>'+escHtml(u.org)+'</b><br>'+escHtml(u.date)+'</p><p>'+escHtml(u.action)+'</p><a class="updateLink" href="'+escHtml(u.link)+'" rel="noopener" target="_blank">Open Official Website</a></article>';
+      }).join(""):'<div class="noUpdates">No update found for this search/filter. Try SSC, UPSC, IBPS, Railway or JSSC, or use Official Sources below.</div>';
+    }
+    panel.querySelectorAll("[data-update-filter]").forEach(function(b){b.addEventListener("click",function(){current=b.getAttribute("data-update-filter");render();});});
+    if(search)search.addEventListener("input",render);
+    render();
+  })();
+
 }
