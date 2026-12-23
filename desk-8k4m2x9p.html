@@ -26,6 +26,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#14532d;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:9}
 .switch{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #22314d}
 .switch input{width:auto;transform:scale(1.4)}
+.sectionTitle{margin:22px 0 6px;padding-top:16px;border-top:1px solid #22314d;color:#93c5fd}
+.preview{background:#f8fafc;color:#16202e;border-radius:16px;padding:18px}.preview a{color:#075985}.preview .badge{color:#fff}
+.errBox{background:#450a0a;border:1px solid #b91c1c;color:#fecaca;border-radius:12px;padding:12px}.warnBox{background:#3b2f0b;border:1px solid #92600e;color:#fde68a;border-radius:12px;padding:12px}
+.checkCell{width:34px}.checkCell input{width:auto;transform:scale(1.25)}details{margin:10px 0}summary{cursor:pointer;font-weight:800;color:#93c5fd;padding:8px 0}
 @media(max-width:640px){table{font-size:12px}th:nth-child(4),td:nth-child(4){display:none}}
 </style>
 </head>
@@ -66,6 +70,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
   <nav class="tabs" id="tabs">
     <button data-tab="openings" class="on">Openings</button>
     <button data-tab="add">Add / Edit Opening</button>
+    <button data-tab="updates">Category Updates</button>
     <button data-tab="categories">Categories</button>
     <button data-tab="subscribers">Subscribers &amp; Alerts</button>
     <button data-tab="checklist">Update Checklist</button>
@@ -80,37 +85,150 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
   <section class="card tabpane" id="pane-openings">
     <h2>All Openings Management</h2>
     <div class="row">
-      <input id="q" placeholder="Search name / id / state...">
+      <input id="q" placeholder="Search title / organisation / ID / state / tag...">
       <select id="fGov"><option value="">All (Central + State)</option><option value="central">Central only</option><option value="state">State only</option></select>
-      <select id="fStatus"><option value="">All status</option><option value="live">Live</option><option value="soon">Closing in 7 days</option><option value="exp">Expired</option></select>
+      <select id="fStatus"><option value="">All status</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option><option value="live">Live</option><option value="soon">Closing in 7 days</option><option value="exp">Expired</option><option value="featured">Featured</option></select>
+    </div>
+    <div class="row">
+      <select id="fCategory"><option value="">All categories / domains</option></select>
+      <select id="fState"><option value="">All states</option></select>
+      <select id="fEdu"><option value="">All education levels</option><option value="9">Below 10th</option><option value="10">10th Pass</option><option value="12">12th Pass</option><option value="13">ITI</option><option value="14">Diploma</option><option value="15">Graduate</option><option value="16">B.Tech / Professional</option><option value="17">Post Graduate / Master</option><option value="18">M.Phil</option><option value="19">PhD</option></select>
+      <select id="fSort"><option value="lastDate">Sort: Last date first</option><option value="name">Sort: Title A-Z</option><option value="newest">Sort: Recently updated</option><option value="vacancy">Sort: Vacancy high first</option></select>
+    </div>
+    <div class="row">
+      <button class="ghost shrink" id="newOpeningBtn">+ New opening</button>
+      <select id="bulkAction"><option value="">Bulk action for selected...</option><option value="published">Mark published</option><option value="draft">Move to draft</option><option value="archived">Archive</option><option value="featured">Mark featured</option><option value="unfeatured">Remove featured</option><option value="category">Change category to text on right</option><option value="delete">Delete selected</option></select>
+      <input id="bulkCategory" placeholder="Bulk category name">
+      <button class="shrink" id="bulkApplyBtn">Apply bulk</button>
     </div>
     <p class="small" id="listCount"></p>
-    <div style="overflow:auto;max-height:560px"><table><thead><tr><th>Opening</th><th>Gov / State</th><th>Category</th><th>Last date</th><th>Actions</th></tr></thead><tbody id="tbody"></tbody></table></div>
+    <div style="overflow:auto;max-height:620px"><table><thead><tr><th class="checkCell"><input type="checkbox" id="selectAllOpenings" title="Select all shown"></th><th>Opening</th><th>Gov / State</th><th>Category</th><th>Last date / Status</th><th>Actions</th></tr></thead><tbody id="tbody"></tbody></table></div>
   </section>
 
   <!-- ADD/EDIT -->
   <section class="card tabpane hide" id="pane-add">
     <h2 id="formTitle">Add New Opening</h2>
-    <div class="row"><div><label>ID (unique, small letters)</label><input id="f_id" placeholder="e.g. sscgd2027"></div>
-    <div><label>Name</label><input id="f_name" placeholder="Organisation + Post + Year"></div></div>
-    <div class="row"><div><label>Government</label><select id="f_gov"><option value="central">Central Government</option><option value="state">State Government</option></select></div>
-    <div><label>State code (state jobs)</label><input id="f_state" placeholder="JH, UP, BR..."></div>
-    <div><label>State name</label><input id="f_stateName" placeholder="Jharkhand"></div>
+    <p class="small">Advanced post editor. Draft can be incomplete. Published post needs complete official details. Form autosaves on this device while typing.</p>
+    <div id="formValidation"></div>
+    <h3 class="sectionTitle">1. Basic Post Details</h3>
+    <div class="row"><div><label>Post ID / Slug (unique)</label><input id="f_id" placeholder="e.g. ssc-gd-2027"></div>
+    <div><label>Full Post Title *</label><input id="f_name" placeholder="Organisation + Post + Year"></div></div>
+    <div class="row"><button type="button" class="ghost shrink" id="slugBtn">Generate ID from title</button><button type="button" class="ghost shrink" id="duplicateOpeningBtn">Duplicate current post</button><span class="small" id="autosaveMsg"></span></div>
+    <div class="row"><div><label>Organisation</label><input id="f_org" placeholder="Staff Selection Commission"></div>
+    <div><label>Post Name</label><input id="f_postTitle" placeholder="Constable (GD)"></div>
+    <div><label>Advertisement / Notification No.</label><input id="f_advertisementNo" placeholder="Advt. No. ..."></div></div>
+    <div class="row"><div><label>Government *</label><select id="f_gov"><option value="central">Central Government</option><option value="state">State Government</option></select></div>
+    <div><label>State Code</label><input id="f_state" list="stateCodeList" placeholder="JH, UP, BR..."><datalist id="stateCodeList"></datalist></div>
+    <div><label>State / Location Name</label><input id="f_stateName" placeholder="Jharkhand"></div>
     <div><label>Category / Domain</label><input id="f_category" list="catList" placeholder="SSC, Railway, Police..."><datalist id="catList"></datalist></div></div>
-    <div class="row"><div><label>Vacancy text</label><input id="f_vacancy" placeholder="500 vacancies"></div>
-    <div><label>Education level number</label><select id="f_edu"><option value="9">Below 10th</option><option value="10">10th Pass</option><option value="12">12th Pass</option><option value="13">ITI</option><option value="14">Diploma</option><option value="15" selected>Graduate</option><option value="16">B.Tech / Professional</option><option value="17">Post Graduate / Master</option><option value="18">M.Phil</option><option value="19">PhD</option></select></div>
-    <div><label>Education text</label><input id="f_eduText" placeholder="Graduate in any discipline"></div></div>
-    <div class="row"><div><label>Age text</label><input id="f_ageText" placeholder="18-27 years"></div>
-    <div><label>Age min (for auto check)</label><input id="f_ageMin" type="number" value="18"></div>
-    <div><label>Age max (for auto check)</label><input id="f_ageMax" type="number" value="40"></div></div>
-    <div class="row"><div><label>Last date text</label><input id="f_lastDate" placeholder="31 Jan 2027"></div>
-    <div><label>Expiry (date-time, IST)</label><input id="f_expires" type="datetime-local"></div></div>
-    <div class="row"><div><label>Official apply / notification link</label><input id="f_link" placeholder="https://official-website.gov.in"></div>
-    <div><label>Link button text</label><input id="f_linkText" value="Apply on the official website"></div></div>
-    <label>Physical / typing text</label><input id="f_physicalText" placeholder="No physical/typing test stated">
-    <label><input type="checkbox" id="f_regen" style="width:auto"> Regenerate eligibility check from education + age above (untick this when editing an existing opening to keep its exact eligibility check)</label>
-    <div class="row"><button id="saveOpeningBtn" class="ok">Save opening</button><button id="clearFormBtn" class="ghost">Clear form</button></div>
-    <p class="small">Saving updates the opening in this dashboard list. To make it live on the website, download the new data.js from the Export / Publish tab and publish it.</p>
+    <div class="row"><div><label>Job Location</label><input id="f_location" placeholder="All India / Ranchi, Jharkhand"></div>
+    <div><label>Vacancy Text *</label><input id="f_vacancy" placeholder="500 vacancies"></div>
+    <div><label>Vacancy Count (number)</label><input id="f_vacancyCount" type="number" min="0" placeholder="500"></div>
+    <div><label>Pay / Salary / Stipend</label><input id="f_salary" placeholder="Pay Level-1 / Rs ... per month"></div></div>
+
+    <h3 class="sectionTitle">2. Eligibility</h3>
+    <div class="row"><div><label>Minimum Education Level</label><select id="f_edu"><option value="9">Below 10th</option><option value="10">10th Pass</option><option value="12">12th Pass</option><option value="13">ITI</option><option value="14">Diploma</option><option value="15" selected>Graduate</option><option value="16">B.Tech / Professional</option><option value="17">Post Graduate / Master</option><option value="18">M.Phil</option><option value="19">PhD</option></select></div>
+    <div><label>Education Details *</label><input id="f_eduText" placeholder="Graduate in any discipline"></div>
+    <div><label>Subject / Branch</label><input id="f_subject" placeholder="Any subject / Physics / Civil Engineering"></div></div>
+    <div class="row"><div><label>Minimum Marks</label><input id="f_marks" placeholder="50% marks, relaxation as per notification"></div>
+    <div><label>Experience</label><input id="f_experience" placeholder="Fresher / 2 years experience"></div>
+    <div><label>Gender Eligibility</label><select id="f_genderEligibility"><option value="all">Male and Female</option><option value="male">Male only</option><option value="female">Female only</option></select></div></div>
+    <div class="row"><div><label>Age Limit Text *</label><input id="f_ageText" placeholder="18-27 years"></div>
+    <div><label>Age Minimum</label><input id="f_ageMin" type="number" min="0" max="100" value="18"></div>
+    <div><label>Age Maximum</label><input id="f_ageMax" type="number" min="0" max="100" value="40"></div>
+    <div><label>Age Counted On</label><input id="f_ageOn" type="date"></div></div>
+    <div class="row"><div><label>Category Relaxation</label><input id="f_relaxation" placeholder="OBC 3 years, SC/ST 5 years as per notification"></div>
+    <div><label>Domicile Requirement</label><input id="f_domicile" placeholder="All India / Jharkhand domicile required"></div>
+    <div><label>Other Eligibility</label><input id="f_otherEligibility" placeholder="Computer knowledge, local language, licence..."></div></div>
+
+    <h3 class="sectionTitle">3. Physical, Typing and Skill Test</h3>
+    <label>Physical / Typing Summary</label><input id="f_physicalText" placeholder="No physical/typing test stated">
+    <div class="row"><div><label>Height Male (cm)</label><input id="f_heightMale" type="number" step="0.1" min="0"></div>
+    <div><label>Height Female (cm)</label><input id="f_heightFemale" type="number" step="0.1" min="0"></div>
+    <div><label>Chest Male (cm)</label><input id="f_chestMale" type="number" step="0.1" min="0"></div>
+    <div><label>Running / PET</label><input id="f_running" placeholder="5 km in 24 minutes"></div></div>
+    <div class="row"><div><label>Typing Hindi (wpm)</label><input id="f_typingHindi" type="number" min="0"></div>
+    <div><label>Typing English (wpm)</label><input id="f_typingEnglish" type="number" min="0"></div>
+    <div><label>Typing Layout</label><select id="f_typingLayout"><option value="">Check official notification</option><option value="mangal">Mangal</option><option value="krutidev">KrutiDev</option><option value="remington">Remington</option><option value="english">English</option><option value="both">Hindi and English options</option></select></div>
+    <div><label>Skill Test</label><input id="f_skill" placeholder="Shorthand, computer, trade test..."></div></div>
+
+    <h3 class="sectionTitle">4. Important Dates and Publish Status</h3>
+    <div class="row"><div><label>Notification Date</label><input id="f_notificationDate" type="date"></div>
+    <div><label>Application Start Date</label><input id="f_applyStart" type="date"></div>
+    <div><label>Last Date Text *</label><input id="f_lastDate" placeholder="31 Jan 2027, 11:59 PM"></div>
+    <div><label>Expiry Date-Time (IST) *</label><input id="f_expires" type="datetime-local"></div></div>
+    <div class="row"><div><label>Exam Date</label><input id="f_examDate" placeholder="March 2027 / To be announced"></div>
+    <div><label>Admit Card Date</label><input id="f_admitDate" placeholder="About 4 days before exam"></div>
+    <div><label>Result Date</label><input id="f_resultDate" placeholder="To be announced"></div>
+    <div><label>Correction Window</label><input id="f_correctionDate" placeholder="Check official notification"></div></div>
+    <div class="row"><div><label>Post Status</label><select id="f_postStatus"><option value="published">Published</option><option value="draft">Draft (not exported to live site)</option><option value="archived">Archived (not exported)</option></select></div>
+    <div><label>Status Label</label><select id="f_statusLabel"><option value="">Automatic</option><option>New</option><option>Extended</option><option>Closing soon</option><option>Closing today</option><option>Upcoming</option><option>Live now</option></select></div>
+    <label><input type="checkbox" id="f_featured" style="width:auto"> Featured post</label>
+    <label><input type="checkbox" id="f_closingSoon" style="width:auto"> Force Closing Soon label</label></div>
+
+    <h3 class="sectionTitle">5. Fee, Documents and Selection</h3>
+    <div class="row"><div><label>Application Fee Summary</label><input id="f_feeText" placeholder="General/OBC Rs 100, SC/ST/Female Nil"></div>
+    <div><label>Fee Payment Mode</label><input id="f_feeMode" placeholder="Online / Offline / No fee"></div></div>
+    <label>Fee Details (one category per line)</label><textarea id="f_feeDetails" rows="3" placeholder="General / OBC / EWS: Rs ...&#10;SC / ST: Rs ...&#10;Female: Rs ..."></textarea>
+    <label>Required Documents (one per line)</label><textarea id="f_documents" rows="4" placeholder="10th certificate&#10;Education certificate&#10;Category certificate, if applicable&#10;Photo and signature"></textarea>
+    <label>Selection Process</label><textarea id="f_selectionProcess" rows="3" placeholder="Written exam, physical test, document verification and medical examination"></textarea>
+    <label>How to Apply Custom Steps (Heading | Details, one step per line)</label><textarea id="f_customStepsText" rows="5" placeholder="Read official notification | Download and read the complete advertisement.&#10;Apply online | Register and fill the form on the official website."></textarea>
+
+    <h3 class="sectionTitle">6. Official Links</h3>
+    <div class="row"><div><label>Direct Apply / Official Link *</label><input id="f_link" placeholder="https://official-website.gov.in"></div>
+    <div><label>Apply Button Text</label><input id="f_linkText" value="Apply on the official website"></div></div>
+    <div class="row"><div><label>Official Notification Link</label><input id="f_notificationLink" placeholder="https://...pdf"></div>
+    <div><label>Official Website Link</label><input id="f_officialWebsite" placeholder="https://..."></div></div>
+    <div class="row"><div><label>Syllabus Link</label><input id="f_syllabusLink" placeholder="https://..."></div>
+    <div><label>Admit Card Link</label><input id="f_admitLink" placeholder="https://..."></div>
+    <div><label>Result Link</label><input id="f_resultLink" placeholder="https://..."></div></div>
+
+    <h3 class="sectionTitle">7. Description, Tags and Verification</h3>
+    <label>Short Description</label><textarea id="f_description" rows="3" placeholder="Short clear summary of the post"></textarea>
+    <label>Important Notes</label><textarea id="f_importantNotes" rows="3" placeholder="Only official information. Confirm every detail in the notification."></textarea>
+    <div class="row"><div><label>Tags (comma separated)</label><input id="f_tags" placeholder="SSC, Graduate, Central Government"></div>
+    <div><label>Official Source Name</label><input id="f_sourceName" placeholder="SSC official website"></div>
+    <div><label>Verified On</label><input id="f_verifiedDate" type="date"></div></div>
+    <label>Internal Notes (dashboard only, never exported to live site)</label><textarea id="f_internalNotes" rows="2"></textarea>
+    <label><input type="checkbox" id="f_regen" style="width:auto"> Regenerate eligibility check from education, age, gender, height, chest and typing above. Keep unticked while editing an existing post to preserve its exact check.</label>
+
+    <h3 class="sectionTitle">8. Live Card Preview</h3>
+    <div id="openingPreview" class="preview"></div>
+    <div class="row" style="margin-top:14px"><button id="saveDraftBtn" class="ghost">Save as Draft</button><button id="saveOpeningBtn" class="ok">Save and Mark Published</button><button id="clearFormBtn" class="ghost">Clear form</button></div>
+    <p class="small">Draft and archived posts stay in this dashboard and JSON backup, but are not included in the live data.js export.</p>
+  </section>
+
+  <!-- CATEGORY UPDATES -->
+  <section class="card tabpane hide" id="pane-updates">
+    <h2>Category Updates Management</h2>
+    <p class="small">Admit Card, Result, Answer Key, Syllabus, Admission and Documents updates.</p>
+    <div class="row"><input id="uq" placeholder="Search update / organisation / state...">
+    <select id="uCatFilter"><option value="">All categories</option><option value="admit-card">Admit Card</option><option value="result">Result</option><option value="answer-key">Answer Key</option><option value="syllabus">Syllabus</option><option value="admission">Admission</option><option value="documents">Documents</option></select>
+    <select id="uGovFilter"><option value="">All government</option><option value="central">Central</option><option value="state">State</option><option value="jharkhand">Jharkhand</option></select>
+    <select id="uPostFilter"><option value="">All publish status</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option><option value="featured">Featured</option></select></div>
+    <div class="row"><button class="ghost shrink" id="newUpdateBtn">+ New update</button>
+    <select id="uBulkAction"><option value="">Bulk action for selected...</option><option value="published">Mark published</option><option value="draft">Move to draft</option><option value="archived">Archive</option><option value="featured">Mark featured</option><option value="unfeatured">Remove featured</option><option value="delete">Delete selected</option></select>
+    <button class="shrink" id="uBulkApplyBtn">Apply bulk</button></div>
+    <p class="small" id="updateCount"></p>
+    <div style="overflow:auto;max-height:480px"><table><thead><tr><th class="checkCell"><input type="checkbox" id="selectAllUpdates"></th><th>Update</th><th>Category</th><th>Government</th><th>Date / Status</th><th>Actions</th></tr></thead><tbody id="updateTbody"></tbody></table></div>
+
+    <h3 class="sectionTitle" id="updateFormTitle">Add Category Update</h3>
+    <div id="updateValidation"></div>
+    <div class="row"><div><label>Category *</label><select id="u_cat"><option value="admit-card">Admit Card</option><option value="result">Result</option><option value="answer-key">Answer Key</option><option value="syllabus">Syllabus</option><option value="admission">Admission</option><option value="documents">Documents</option></select></div>
+    <div><label>Government *</label><select id="u_gov"><option value="central">Central Government</option><option value="state">State Government</option><option value="jharkhand">Jharkhand</option></select></div>
+    <div><label>State Name</label><input id="u_stateName" placeholder="Jharkhand / Uttar Pradesh"></div></div>
+    <div class="row"><div><label>Update Title *</label><input id="u_title" placeholder="SSC CGL Tier-I Result 2026"></div>
+    <div><label>Organisation *</label><input id="u_org" placeholder="Staff Selection Commission"></div></div>
+    <div class="row"><div><label>Date / Important Date *</label><input id="u_date" placeholder="23 Dec 2026 / Exam 10 Jan 2027"></div>
+    <div><label>Display Status</label><select id="u_status"><option>New</option><option>Live now</option><option>Recent</option><option>Closing soon</option><option>Closing today</option><option>Open</option><option>Upcoming</option><option>Official</option><option>Official page</option><option>Official service</option><option>Check official</option><option>Important</option><option>Checklist</option></select></div>
+    <div><label>Publish Status</label><select id="u_postStatus"><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></select></div></div>
+    <label>Official Link *</label><input id="u_link" placeholder="https://official-website.gov.in">
+    <label>What Should the Candidate Do? *</label><textarea id="u_action" rows="3" placeholder="Login with registration number and date of birth, download and print."></textarea>
+    <div class="row"><div><label>Tags (comma separated)</label><input id="u_tags" placeholder="SSC, Result, Central"></div>
+    <div><label>Verified On</label><input id="u_verifiedDate" type="date"></div>
+    <label><input type="checkbox" id="u_featured" style="width:auto"> Featured update</label></div>
+    <h3 class="sectionTitle">Update Card Preview</h3><div id="updatePreview" class="preview"></div>
+    <div class="row" style="margin-top:14px"><button id="saveUpdateDraftBtn" class="ghost">Save Update as Draft</button><button id="saveUpdateBtn" class="ok">Save and Publish Update</button><button id="duplicateUpdateBtn" class="ghost">Duplicate update</button><button id="clearUpdateBtn" class="ghost">Clear update form</button></div>
   </section>
 
   <!-- CATEGORIES -->
@@ -145,9 +263,16 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
     <h2>Export / Publish</h2>
     <div class="row"><button id="dlDataBtn" class="ok">⬇ Download updated data.js</button>
     <button id="copyDataBtn" class="ghost">Copy data.js</button>
-    <button id="dlJsonBtn" class="ghost">⬇ Export openings JSON</button></div>
+    <button id="dlJsonBtn" class="ghost">⬇ Export openings JSON</button>
+    <button id="dlUpdatesJsonBtn" class="ghost">⬇ Export category updates JSON</button>
+    <button id="validateAllBtn" class="ghost">Validate all posts</button></div>
+    <p class="small">Live data.js includes Published openings and Published category updates only. Draft and archived records remain in JSON export and backup.</p>
     <label style="margin-top:14px">Import openings JSON</label>
-    <input type="file" id="importFile" accept=".json,application/json">
+    <div class="row"><select id="importMode"><option value="merge">Merge and update matching IDs</option><option value="replace">Replace all openings</option></select>
+    <input type="file" id="importFile" accept=".json,application/json"></div>
+    <label>Import category updates JSON</label>
+    <div class="row"><select id="importUpdateMode"><option value="merge">Merge updates</option><option value="replace">Replace all updates</option></select>
+    <input type="file" id="importUpdatesFile" accept=".json,application/json"></div>
     <div class="oknote">Publish steps: 1) Download the updated data.js. 2) Replace data.js in both repositories (main site + mirror) using the signed-in GitHub account. 3) Check the count and eligibility on the live site. The website cannot go live without GitHub login, this dashboard only prepares the file.</div>
     <p class="small" id="exportMsg"></p>
   </section>
@@ -236,19 +361,30 @@ var session=null, openings=[], categories=[], settings={}, toggles={}, checklist
 var CHECK_ITEMS=["Checked official sources (Central + Jharkhand + states)","Added new openings, hid/removed expired ones","Checked corrigendum / last date extensions","Direct Apply link is official, no fee/date invented","Tested eligibility counts (Central + selected state)","Published data.js to both repositories","Verified the count on the live site","Checked the subscribers sheet, respected UNSUBSCRIBE"];
 var TOGGLE_ITEMS=[["savedJobs","Saved Jobs"],["compare","Compare Jobs"],["jobAlerts","Job Alerts / Subscribe"],["tools","Tools page"],["admitCard","Admit Card page"],["result","Result page"],["answerKey","Answer Key page"],["admission","Admission page"],["documents","Documents page"],["guides","Guides page"]];
 function defaultSettings(){return{title:"Government Job Eligibility Checker",hero:"Which Government Job Are You Eligible For?",heroSub:"Central, Jharkhand and state openings with automatic eligibility matching.",lastVerified:(window.SITE_META||{}).lastVerified||"",verifiedNote:(window.SITE_META||{}).verifiedNote||"",footer:"Not a government website. Apply only on the official website.",subHead:"Get Matching Job Alerts",eligHead:"Check My Eligibility"}}
-function persist(){localStorage.setItem(LS.data,JSON.stringify({openings:openings.map(serOpening),categories:categories,settings:settings,toggles:toggles,checklist:checklist}))}
+function persist(){localStorage.setItem(LS.data,JSON.stringify({openings:openings.map(serOpening),updates:updates,categories:categories,settings:settings,toggles:toggles,checklist:checklist}))}
 function serOpening(o){var c={};Object.keys(o).forEach(function(k){if(k!=="check")c[k]=o[k]});c.checkSource=o.check?o.check.toString():"";return c}
 function deserOpening(c){var o={};Object.keys(c).forEach(function(k){if(k!=="checkSource")o[k]=c[k]});try{o.check=c.checkSource?Function("return ("+c.checkSource+")")():genericCheck(o)}catch(e){o.check=genericCheck(o)}return o}
-function genericCheck(o){var edu=+o.edu||15,mn=+o.ageMin||18,mx=+o.ageMax||40;return function(p,age){var r=[],hard=false;
+function genericCheck(o){var edu=+o.edu||15,mn=+o.ageMin||18,mx=+o.ageMax||40;return function(p,age){var r=[],hard=false,near=false;
  if(p.education<edu){r.push("Education gap: "+(o.eduText||"required qualification")+" is required.");hard=true}
- if(age!=null&&age<mn){r.push("Age gap: minimum "+mn+" years is required.");hard=true}
+ if(age!=null&&age<mn){r.push("Age gap: minimum "+mn+" years is required.");near=true}
  if(age!=null&&age>mx){r.push("Age is above "+mx+" years. Check official notification for relaxation.");hard=true}
- r.push("Check official notification: subject, marks, experience and documents are not collected in this form.");
- return{status:hard?"no":"near",reasons:r}}}
+ if(o.genderEligibility==="male"&&p.gender!=="M"){r.push("This post is for Male candidates only as entered in the official details.");hard=true}
+ if(o.genderEligibility==="female"&&p.gender!=="F"){r.push("This post is for Female candidates only as entered in the official details.");hard=true}
+ var hReq=p.gender==="F"?+o.heightFemale:+o.heightMale;
+ if(hReq){if(!p.height){r.push("Enter your height; at least "+hReq+" cm is required.");near=true}else if(p.height<hReq){r.push("Height gap: "+(hReq-p.height).toFixed(1)+" cm short ("+hReq+" cm is required).");hard=true}}
+ if(p.gender==="M"&&+o.chestMale){if(!p.chest){r.push("Enter your chest measurement; at least "+o.chestMale+" cm is required.");near=true}else if(p.chest<+o.chestMale){r.push("Chest gap: "+(+o.chestMale-p.chest).toFixed(1)+" cm short ("+o.chestMale+" cm is required).");near=true}}
+ var tReq=p.typingLayout==="english"?+o.typingEnglish:+o.typingHindi;
+ if(tReq&&(!p.typingWpm||p.typingWpm<tReq)){r.push("Typing gap: target "+tReq+" wpm in the selected language/layout. Check official notification.");near=true}
+ if(o.running)r.push("Running / PET target: "+o.running+". Confirm in official notification.");
+ if(o.subject)r.push("Check official notification: subject/branch required is "+o.subject+".");
+ if(o.marks)r.push("Check official notification: minimum marks condition is "+o.marks+".");
+ if(o.experience)r.push("Check official notification: experience condition is "+o.experience+".");
+ r.push("Check official notification: subject, marks, experience and documents are not fully collected in this form.");
+ return{status:hard?"no":near?"near":"ok",reasons:r}}}
 function initData(){
  var saved=null;try{saved=JSON.parse(localStorage.getItem(LS.data))}catch(e){}
- if(saved&&saved.openings&&saved.openings.length){openings=saved.openings.map(deserOpening);categories=saved.categories||[];settings=Object.assign(defaultSettings(),saved.settings||{});toggles=saved.toggles||{};checklist=saved.checklist||{}}
- else{openings=(window.OPENINGS||[]).slice();settings=defaultSettings()}
+ if(saved&&saved.openings&&saved.openings.length){openings=saved.openings.map(deserOpening);updates=Array.isArray(saved.updates)?saved.updates:(window.CATEGORY_UPDATES||[]).slice();categories=saved.categories||[];settings=Object.assign(defaultSettings(),saved.settings||{});toggles=saved.toggles||{};checklist=saved.checklist||{}}
+ else{openings=(window.OPENINGS||[]).slice();updates=(window.CATEGORY_UPDATES||[]).slice();settings=defaultSettings()}
  TOGGLE_ITEMS.forEach(function(t){if(toggles[t[0]]===undefined)toggles[t[0]]=true});
  var cats={};openings.forEach(function(o){if(o.category)cats[o.category]=1});categories.forEach(function(c){cats[c]=1});
  categories=Object.keys(cats).sort();
@@ -401,9 +537,347 @@ $("u_setBtn").onclick=async function(){var r=$("u_role").value,p=$("u_new").valu
  var u=loadUsers();u[r]={hash:await sha(r+":"+p),changed:true};saveUsers(u);$("u_new").value="";renderUsers();toast(r+" password set ✓")};
 $("u_resetBtn").onclick=function(){if(!confirm("Reset both passwords to default?"))return;localStorage.removeItem(LS.users);
  session.mustChange=true;saveSession();renderUsers();toast("Reset to default done. Set a new password on next refresh/login.")};
-$("dlBackupBtn").onclick=function(){download("desk-backup.json",JSON.stringify({version:1,exportedAt:new Date().toISOString(),openings:openings.map(serOpening),categories:categories,settings:settings,toggles:toggles,checklist:checklist},null,1),"application/json")};
-$("restoreFile").onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var b=JSON.parse(t);openings=(b.openings||[]).map(deserOpening);categories=b.categories||categories;settings=Object.assign(defaultSettings(),b.settings||{});toggles=b.toggles||toggles;checklist=b.checklist||{};persist();renderAll();toast("Backup restored ✓")}).catch(function(e){alert("Restore failed: "+e.message)})};
+$("dlBackupBtn").onclick=function(){download("desk-backup.json",JSON.stringify({version:1,exportedAt:new Date().toISOString(),openings:openings.map(serOpening),updates:updates,categories:categories,settings:settings,toggles:toggles,checklist:checklist},null,1),"application/json")};
+$("restoreFile").onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var b=JSON.parse(t);openings=(b.openings||[]).map(deserOpening);updates=Array.isArray(b.updates)?b.updates:updates;categories=b.categories||categories;settings=Object.assign(defaultSettings(),b.settings||{});toggles=b.toggles||toggles;checklist=b.checklist||{};persist();renderAll();toast("Backup restored ✓")}).catch(function(e){alert("Restore failed: "+e.message)})};
 $("wipeBtn").onclick=function(){if(!confirm("Clear local dashboard data? Website data will stay safe."))return;localStorage.removeItem(LS.data);location.reload()};
+/* ADVANCED POST EDITOR */
+var updates=[], editingOpeningId="", editingUpdateIndex=-1;
+var OPENING_FIELDS=["id","name","org","postTitle","advertisementNo","gov","state","stateName","category","location","vacancy","vacancyCount","salary","edu","eduText","subject","marks","experience","genderEligibility","ageText","ageMin","ageMax","ageOn","relaxation","domicile","otherEligibility","physicalText","heightMale","heightFemale","chestMale","running","typingHindi","typingEnglish","typingLayout","skill","notificationDate","applyStart","lastDate","examDate","admitDate","resultDate","correctionDate","postStatus","statusLabel","feeText","feeMode","feeDetails","documents","selectionProcess","link","linkText","notificationLink","officialWebsite","syllabusLink","admitLink","resultLink","description","importantNotes","tags","sourceName","verifiedDate","internalNotes"];
+var UPDATE_FIELDS=["cat","gov","stateName","title","org","date","status","postStatus","link","action","tags","verifiedDate"];
+function postStatusOf(o){return o.postStatus||"published"}
+function isPublished(o){return postStatusOf(o)==="published"}
+function slugify(t){return String(t||"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70)}
+function validUrl(u){try{var x=new URL(u);return x.protocol==="https:"||x.protocol==="http:"}catch(e){return false}}
+function linesToSteps(t){return String(t||"").split(/\n+/).map(function(x){return x.trim()}).filter(Boolean).map(function(x){var p=x.split("|");return [p[0].trim(),(p.slice(1).join("|").trim()||p[0].trim())]})}
+function stepsToLines(a){return Array.isArray(a)?a.map(function(x){return Array.isArray(x)?x.join(" | "):String(x)}).join("\n"):""}
+function readOpeningForm(){
+ var o={};
+ OPENING_FIELDS.forEach(function(k){var el=$("f_"+k);if(el)o[k]=String(el.value||"").trim()});
+ o.edu=+$("f_edu").value||15;o.ageMin=+$("f_ageMin").value||18;o.ageMax=+$("f_ageMax").value||40;
+ ["vacancyCount","heightMale","heightFemale","chestMale","typingHindi","typingEnglish"].forEach(function(k){if(o[k]==="")delete o[k];else o[k]=+o[k]});
+ var ex=$("f_expires").value;o.expires=ex?ex+":00+05:30":"";
+ o.featured=$("f_featured").checked;o.closingSoon=$("f_closingSoon").checked;
+ var steps=linesToSteps($("f_customStepsText").value);if(steps.length)o.customSteps=steps;
+ if(o.gov==="central"&&!o.stateName){delete o.state}
+ Object.keys(o).forEach(function(k){if(o[k]===""||o[k]===false)delete o[k]});
+ if(!o.postStatus)o.postStatus="published";
+ o.updatedAt=new Date().toISOString();
+ return o;
+}
+function validateOpening(o,publish){
+ var errors=[],warnings=[];
+ if(!o.id)errors.push("Post ID is required.");else if(!/^[a-z0-9][a-z0-9-]{2,69}$/.test(o.id))errors.push("Post ID must use small letters, numbers and hyphens only.");
+ if(!o.name)errors.push("Full post title is required.");
+ if(!o.gov)errors.push("Government is required.");
+ if(o.gov==="state"&&!o.state)errors.push("State code is required for a state post.");
+ if(o.gov==="state"&&!o.stateName)warnings.push("State name is empty.");
+ if(!o.vacancy)errors.push("Vacancy text is required.");
+ if(o.vacancyCount!==undefined&&o.vacancyCount<0)errors.push("Vacancy count cannot be negative.");
+ if(!o.eduText)errors.push("Education details are required.");
+ if(!o.ageText)errors.push("Age limit text is required.");
+ if(o.ageMin>o.ageMax)errors.push("Age minimum cannot be greater than age maximum.");
+ if(!o.lastDate)errors.push("Last date text is required.");
+ if(!o.expires||isNaN(new Date(o.expires)))errors.push("Expiry date-time is required and must be valid.");
+ if(o.applyStart&&o.expires&&new Date(o.applyStart)>new Date(o.expires))errors.push("Application start date cannot be after the last date.");
+ if(o.notificationDate&&o.applyStart&&new Date(o.notificationDate)>new Date(o.applyStart))warnings.push("Notification date is after application start date. Please verify.");
+ if(!o.link)errors.push("Official apply link is required.");else if(!validUrl(o.link))errors.push("Official apply link is not a valid URL.");
+ ["notificationLink","officialWebsite","syllabusLink","admitLink","resultLink"].forEach(function(k){if(o[k]&&!validUrl(o[k]))errors.push(k+" is not a valid URL.")});
+ var dupId=openings.find(function(x){return x.id===o.id&&x.id!==editingOpeningId});
+ if(dupId)errors.push("Duplicate Post ID already exists: "+dupId.name);
+ var dupTitle=openings.find(function(x){return x.id!==editingOpeningId&&String(x.name||"").toLowerCase()===String(o.name||"").toLowerCase()&&String(x.lastDate||"")===String(o.lastDate||"")});
+ if(dupTitle)warnings.push("Possible duplicate post with same title and last date: "+dupTitle.id);
+ if(publish){
+  if(!o.org)warnings.push("Organisation is empty.");
+  if(!o.category)warnings.push("Category / domain is empty.");
+  if(!o.feeText)warnings.push("Application fee summary is empty. Do not invent fee; write Check official notification if unknown.");
+  if(!o.documents)warnings.push("Required documents are empty.");
+  if(!o.selectionProcess)warnings.push("Selection process is empty.");
+  if(!o.description)warnings.push("Short description is empty.");
+  if(!o.sourceName)warnings.push("Official source name is empty.");
+  if(!o.verifiedDate)warnings.push("Verified date is empty.");
+ }
+ return{errors:errors,warnings:warnings};
+}
+function showValidation(boxId,v){
+ var h="";
+ if(v.errors.length)h+='<div class="errBox"><b>Fix these errors:</b><ul>'+v.errors.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul></div>";
+ if(v.warnings.length)h+='<div class="warnBox" style="margin-top:10px"><b>Warnings:</b><ul>'+v.warnings.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul></div>";
+ if(!h)h='<div class="oknote">Validation passed. No error found.</div>';
+ $(boxId).innerHTML=h;
+}
+function openingPreviewHtml(o){
+ var gov=o.gov==="central"?"Central Government"+(o.stateName?" · "+esc(o.stateName):""):"State Government"+(o.stateName?" · "+esc(o.stateName):"");
+ return '<span class="badge '+(o.gov==="state"?"state":"")+'">'+gov+'</span> '+(o.featured?'<span class="badge soon">Featured</span> ':"")+'<span class="badge">'+esc(postStatusOf(o))+'</span>'+
+ '<h2 style="margin-top:12px">'+esc(o.name||"Post title preview")+'</h2>'+
+ (o.description?'<p>'+esc(o.description)+'</p>':"")+
+ '<p><b>Organisation:</b> '+esc(o.org||"Check official notification")+'<br><b>Vacancy:</b> '+esc(o.vacancy||"")+(o.salary?'<br><b>Pay:</b> '+esc(o.salary):"")+
+ '<br><b>Education:</b> '+esc(o.eduText||"")+(o.subject?' ('+esc(o.subject)+')':"")+
+ '<br><b>Age:</b> '+esc(o.ageText||"")+'<br><b>Physical / Typing:</b> '+esc(o.physicalText||"Check official notification")+
+ (o.feeText?'<br><b>Fee:</b> '+esc(o.feeText):"")+(o.selectionProcess?'<br><b>Selection:</b> '+esc(o.selectionProcess):"")+
+ '<br><b>Last date:</b> '+esc(o.lastDate||"")+'</p>'+
+ (o.link?'<p><a target="_blank" rel="noopener" href="'+esc(o.link)+'">'+esc(o.linkText||"Apply on the official website")+' ↗</a></p>':"")+
+ (o.tags?'<p class="small" style="color:#475569">Tags: '+esc(o.tags)+'</p>':"");
+}
+function refreshOpeningPreview(){
+ var o=readOpeningForm();$("openingPreview").innerHTML=openingPreviewHtml(o);
+ showValidation("formValidation",validateOpening(o,o.postStatus==="published"));
+ try{localStorage.setItem("gj_desk_opening_autosave",JSON.stringify({o:o,editingOpeningId:editingOpeningId,customStepsText:$("f_customStepsText").value,expires:$("f_expires").value,featured:$("f_featured").checked,closingSoon:$("f_closingSoon").checked,regen:$("f_regen").checked}))}catch(e){}
+ $("autosaveMsg").textContent="Autosaved "+new Date().toLocaleTimeString("en-IN");
+}
+function fillOpeningForm(o){
+ editingOpeningId=o.id||"";
+ OPENING_FIELDS.forEach(function(k){var el=$("f_"+k);if(el)el.value=o[k]==null?"":o[k]});
+ $("f_expires").value=o.expires?String(o.expires).slice(0,16):"";
+ $("f_customStepsText").value=stepsToLines(o.customSteps);
+ $("f_featured").checked=!!o.featured;$("f_closingSoon").checked=!!o.closingSoon;$("f_regen").checked=false;
+ if(!$("f_linkText").value)$("f_linkText").value="Apply on the official website";
+ if(!$("f_postStatus").value)$("f_postStatus").value="published";
+ $("formTitle").textContent=o.id?("Edit Opening: "+o.name):"Add New Opening";
+ refreshOpeningPreview();
+}
+function clearOpeningForm(){
+ editingOpeningId="";
+ document.querySelectorAll("#pane-add input,#pane-add textarea").forEach(function(el){if(el.type==="checkbox")el.checked=false;else el.value=""});
+ $("f_gov").value="central";$("f_edu").value="15";$("f_ageMin").value="18";$("f_ageMax").value="40";$("f_genderEligibility").value="all";$("f_postStatus").value="published";$("f_linkText").value="Apply on the official website";
+ $("formTitle").textContent="Add New Opening";
+ try{localStorage.removeItem("gj_desk_opening_autosave")}catch(e){}
+ refreshOpeningPreview();
+}
+function saveOpeningWithStatus(status){
+ var o=readOpeningForm();o.postStatus=status;$("f_postStatus").value=status;
+ var v=validateOpening(o,status==="published");showValidation("formValidation",v);
+ if(v.errors.length){alert("Please fix validation errors first.");window.scrollTo(0,0);return}
+ if(v.warnings.length&&status==="published"&&!confirm("Warnings found:\n\n"+v.warnings.join("\n")+"\n\nPublish anyway?"))return;
+ var i=openings.findIndex(function(x){return x.id===editingOpeningId||x.id===o.id});
+ if(i>=0){o.check=$("f_regen").checked?genericCheck(o):openings[i].check;openings[i]=Object.assign({},openings[i],o)}
+ else{o.check=genericCheck(o);o.createdAt=new Date().toISOString();openings.unshift(o)}
+ if(o.category&&categories.indexOf(o.category)<0)categories.push(o.category);
+ editingOpeningId=o.id;try{localStorage.removeItem("gj_desk_opening_autosave")}catch(e){}persist();renderAll();toast(status==="draft"?"Draft saved ✓":status==="archived"?"Post archived ✓":"Post published in dashboard ✓ Export data.js to go live");
+ switchTab("openings");
+}
+window.editOpening=function(i){fillOpeningForm(openings[i]);switchTab("add");window.scrollTo(0,0)};
+window.delOpening=function(i){if(!confirm("Delete this opening? "+openings[i].name))return;openings.splice(i,1);persist();renderAll();toast("Opening deleted")};
+window.cloneOpening=function(i){var o=JSON.parse(JSON.stringify(openings[i]));delete o.checkSource;o.id=slugify(o.id+"-copy");o.name=o.name+" (Copy)";o.postStatus="draft";fillOpeningForm(o);editingOpeningId="";switchTab("add");toast("Copy ready as draft. Change ID/title and save.")};
+function filteredOpenings(){
+ var q=$("q").value.toLowerCase(),g=$("fGov").value,st=$("fStatus").value,cat=$("fCategory").value,state=$("fState").value,edu=$("fEdu").value;
+ var rows=openings.filter(function(o){
+  if(g&&o.gov!==g)return false;
+  if(st==="published"||st==="draft"||st==="archived"){if(postStatusOf(o)!==st)return false}
+  else if(st==="featured"){if(!o.featured)return false}
+  else if(st&&statusOf(o)!==st)return false;
+  if(cat&&(o.category||"")!==cat)return false;
+  if(state&&o.state!==state)return false;
+  if(edu&&String(o.edu)!==edu)return false;
+  if(q&&JSON.stringify(o).toLowerCase().indexOf(q)<0)return false;
+  return true});
+ var sort=$("fSort").value;
+ rows.sort(function(a,b){
+  if(sort==="name")return String(a.name).localeCompare(String(b.name));
+  if(sort==="newest")return new Date(b.updatedAt||b.createdAt||0)-new Date(a.updatedAt||a.createdAt||0);
+  if(sort==="vacancy")return (+b.vacancyCount||0)-(+a.vacancyCount||0);
+  return new Date(a.expires||"2999-01-01")-new Date(b.expires||"2999-01-01")});
+ return rows;
+}
+function renderList(){
+ var fc=$("fCategory"),oldCat=fc.value;
+ fc.innerHTML='<option value="">All categories / domains</option>'+categories.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join("");fc.value=oldCat;
+ var states={};openings.forEach(function(o){if(o.state)states[o.state]=o.stateName||o.state});
+ var fs=$("fState"),oldState=fs.value;
+ fs.innerHTML='<option value="">All states</option>'+Object.keys(states).sort().map(function(k){return'<option value="'+esc(k)+'">'+esc(states[k])+'</option>'}).join("");fs.value=oldState;
+ $("stateCodeList").innerHTML=Object.keys(window.STATE_NAMES||{}).map(function(k){return'<option value="'+k+'">'+esc(window.STATE_NAMES[k])+'</option>'}).join("");
+ var rows=filteredOpenings();
+ $("listCount").textContent=rows.length+" openings shown · "+openings.filter(isPublished).length+" published · "+openings.filter(function(o){return postStatusOf(o)==="draft"}).length+" draft · "+openings.filter(function(o){return postStatusOf(o)==="archived"}).length+" archived";
+ $("tbody").innerHTML=rows.map(function(o){var i=openings.indexOf(o),s=statusOf(o),ps=postStatusOf(o);
+  return"<tr><td class='checkCell'><input type='checkbox' class='openingSelect' value='"+esc(o.id)+"'></td><td><b>"+esc(o.name)+"</b><br><span class='small'>"+esc(o.id)+" · "+esc(o.vacancy||"")+(o.org?" · "+esc(o.org):"")+"</span></td>"+
+  "<td><span class='badge "+(o.gov==="state"?"state":"")+"'>"+(o.gov==="central"?"Central":esc(o.stateName||o.state||"State"))+"</span></td>"+
+  "<td>"+esc(o.category||"—")+"</td>"+
+  "<td>"+esc(o.lastDate||"")+"<br><span class='badge "+(ps==="draft"?"soon":ps==="archived"?"exp":"")+"'>"+esc(ps)+"</span>"+(o.featured?" <span class='badge soon'>Featured</span>":"")+(s==="exp"?" <span class='badge exp'>Expired</span>":s==="soon"||o.closingSoon?" <span class='badge soon'>Closing soon</span>":"")+"</td>"+
+  "<td><button class='ghost' onclick='editOpening("+i+")'>Edit</button> <button class='ghost' onclick='cloneOpening("+i+")'>Duplicate</button> <button class='danger' onclick='delOpening("+i+")'>Delete</button></td></tr>"}).join("");
+}
+["q","fGov","fStatus","fCategory","fState","fEdu","fSort"].forEach(function(id){$(id).oninput=renderList;$(id).onchange=renderList});
+$("selectAllOpenings").onchange=function(){var v=this.checked;document.querySelectorAll(".openingSelect").forEach(function(x){x.checked=v})};
+$("newOpeningBtn").onclick=function(){clearOpeningForm();switchTab("add")};
+$("bulkApplyBtn").onclick=function(){
+ var action=$("bulkAction").value,ids=Array.from(document.querySelectorAll(".openingSelect:checked")).map(function(x){return x.value});
+ if(!action||!ids.length){alert("Select posts and a bulk action first.");return}
+ if(action==="delete"&&!confirm("Delete "+ids.length+" selected posts?"))return;
+ if(action==="category"&&!$("bulkCategory").value.trim()){alert("Enter bulk category name.");return}
+ openings=openings.filter(function(o){return !(action==="delete"&&ids.indexOf(o.id)>-1)});
+ openings.forEach(function(o){if(ids.indexOf(o.id)<0)return;
+  if(action==="published"||action==="draft"||action==="archived")o.postStatus=action;
+  if(action==="featured")o.featured=true;
+  if(action==="unfeatured")delete o.featured;
+  if(action==="category"){o.category=$("bulkCategory").value.trim();if(categories.indexOf(o.category)<0)categories.push(o.category)}
+  o.updatedAt=new Date().toISOString()});
+ persist();renderAll();toast("Bulk action done: "+ids.length+" posts");
+};
+$("slugBtn").onclick=function(){$("f_id").value=slugify($("f_name").value);refreshOpeningPreview()};
+$("duplicateOpeningBtn").onclick=function(){var o=readOpeningForm();o.id=slugify((o.id||o.name)+"-copy");o.name=(o.name||"Opening")+" (Copy)";o.postStatus="draft";fillOpeningForm(o);editingOpeningId="";toast("Copy ready as draft")};
+$("clearFormBtn").onclick=clearOpeningForm;
+$("saveOpeningBtn").onclick=function(){saveOpeningWithStatus("published")};
+$("saveDraftBtn").onclick=function(){saveOpeningWithStatus("draft")};
+document.querySelectorAll("#pane-add input,#pane-add select,#pane-add textarea").forEach(function(el){el.addEventListener("input",refreshOpeningPreview);el.addEventListener("change",refreshOpeningPreview)});
+$("f_state").addEventListener("change",function(){var code=$("f_state").value.trim().toUpperCase();$("f_state").value=code;if(window.STATE_NAMES&&window.STATE_NAMES[code])$("f_stateName").value=window.STATE_NAMES[code];refreshOpeningPreview()});
+$("f_name").addEventListener("blur",function(){if(!$("f_id").value)$("f_id").value=slugify($("f_name").value);refreshOpeningPreview()});
+
+/* CATEGORY UPDATES EDITOR */
+function readUpdateForm(){
+ var u={};UPDATE_FIELDS.forEach(function(k){u[k]=String($("u_"+k).value||"").trim()});
+ u.featured=$("u_featured").checked;u.updatedAt=new Date().toISOString();
+ Object.keys(u).forEach(function(k){if(u[k]===""||u[k]===false)delete u[k]});
+ if(!u.postStatus)u.postStatus="published";
+ return u;
+}
+function validateUpdate(u,publish){
+ var errors=[],warnings=[];
+ if(!u.cat)errors.push("Category is required.");
+ if(!u.gov)errors.push("Government is required.");
+ if((u.gov==="state"||u.gov==="jharkhand")&&!u.stateName)warnings.push("State name is empty.");
+ if(!u.title)errors.push("Update title is required.");
+ if(!u.org)errors.push("Organisation is required.");
+ if(!u.date)errors.push("Date is required.");
+ if(!u.link)errors.push("Official link is required.");else if(!validUrl(u.link))errors.push("Official link is not a valid URL.");
+ if(!u.action)errors.push("Candidate action text is required.");
+ var dup=updates.find(function(x,i){return i!==editingUpdateIndex&&String(x.title||"").toLowerCase()===String(u.title||"").toLowerCase()&&x.cat===u.cat});
+ if(dup)warnings.push("Possible duplicate update with same title in this category.");
+ if(publish&&!u.verifiedDate)warnings.push("Verified date is empty.");
+ return{errors:errors,warnings:warnings};
+}
+function updatePreviewHtml(u){
+ return '<span class="badge">'+esc(u.cat||"category")+'</span> <span class="badge state">'+esc(u.gov||"")+(u.stateName?" · "+esc(u.stateName):"")+'</span> <span class="badge">'+esc(u.status||"New")+'</span> <span class="badge">'+esc(postStatusOf(u))+'</span>'+
+ '<h2 style="margin-top:12px">'+esc(u.title||"Update title preview")+'</h2><p><b>Organisation:</b> '+esc(u.org||"")+'<br><b>Date:</b> '+esc(u.date||"")+'</p><p>'+esc(u.action||"")+'</p>'+
+ (u.link?'<p><a target="_blank" rel="noopener" href="'+esc(u.link)+'">Open Official Website ↗</a></p>':"");
+}
+function refreshUpdatePreview(){var u=readUpdateForm();$("updatePreview").innerHTML=updatePreviewHtml(u);showValidation("updateValidation",validateUpdate(u,u.postStatus==="published"))}
+function fillUpdateForm(u,index){
+ editingUpdateIndex=typeof index==="number"?index:-1;
+ UPDATE_FIELDS.forEach(function(k){$("u_"+k).value=u[k]==null?"":u[k]});
+ $("u_featured").checked=!!u.featured;
+ if(!$("u_postStatus").value)$("u_postStatus").value="published";
+ $("updateFormTitle").textContent=index>=0?("Edit Category Update: "+u.title):"Add Category Update";
+ refreshUpdatePreview();
+}
+function clearUpdateForm(){
+ editingUpdateIndex=-1;
+ document.querySelectorAll("#pane-updates input,#pane-updates textarea").forEach(function(el){if(el.type==="checkbox")el.checked=false;else if(el.id!=="uq")el.value=""});
+ $("u_cat").value="admit-card";$("u_gov").value="central";$("u_status").value="New";$("u_postStatus").value="published";
+ $("updateFormTitle").textContent="Add Category Update";refreshUpdatePreview();
+}
+function saveUpdateWithStatus(status){
+ var u=readUpdateForm();u.postStatus=status;$("u_postStatus").value=status;
+ var v=validateUpdate(u,status==="published");showValidation("updateValidation",v);
+ if(v.errors.length){alert("Please fix validation errors first.");return}
+ if(v.warnings.length&&status==="published"&&!confirm("Warnings found:\n\n"+v.warnings.join("\n")+"\n\nPublish anyway?"))return;
+ if(editingUpdateIndex>=0)updates[editingUpdateIndex]=Object.assign({},updates[editingUpdateIndex],u);
+ else{updates.unshift(u);editingUpdateIndex=0}
+ persist();renderAll();toast(status==="draft"?"Update draft saved ✓":"Category update published in dashboard ✓ Export data.js to go live");
+}
+function filteredUpdates(){
+ var q=$("uq").value.toLowerCase(),cat=$("uCatFilter").value,gov=$("uGovFilter").value,ps=$("uPostFilter").value;
+ return updates.filter(function(u){
+  if(cat&&u.cat!==cat)return false;if(gov&&u.gov!==gov)return false;
+  if(ps==="featured"){if(!u.featured)return false}else if(ps&&postStatusOf(u)!==ps)return false;
+  if(q&&JSON.stringify(u).toLowerCase().indexOf(q)<0)return false;
+  return true});
+}
+function renderUpdates(){
+ var rows=filteredUpdates();
+ $("updateCount").textContent=rows.length+" updates shown · "+updates.filter(isPublished).length+" published · "+updates.filter(function(u){return postStatusOf(u)==="draft"}).length+" draft · "+updates.filter(function(u){return postStatusOf(u)==="archived"}).length+" archived";
+ $("updateTbody").innerHTML=rows.map(function(u){var i=updates.indexOf(u);
+  return"<tr><td class='checkCell'><input type='checkbox' class='updateSelect' value='"+i+"'></td><td><b>"+esc(u.title)+"</b><br><span class='small'>"+esc(u.org||"")+"</span></td><td>"+esc(u.cat)+"</td><td>"+esc(u.gov)+(u.stateName?" · "+esc(u.stateName):"")+"</td><td>"+esc(u.date||"")+"<br><span class='badge'>"+esc(u.status||"")+"</span> <span class='badge "+(postStatusOf(u)==="draft"?"soon":postStatusOf(u)==="archived"?"exp":"")+"'>"+esc(postStatusOf(u))+"</span>"+(u.featured?" <span class='badge soon'>Featured</span>":"")+"</td><td><button class='ghost' onclick='editUpdate("+i+")'>Edit</button> <button class='ghost' onclick='cloneUpdate("+i+")'>Duplicate</button> <button class='danger' onclick='delUpdate("+i+")'>Delete</button></td></tr>"}).join("");
+}
+window.editUpdate=function(i){fillUpdateForm(updates[i],i);window.scrollTo(0,document.body.scrollHeight)};
+window.cloneUpdate=function(i){var u=JSON.parse(JSON.stringify(updates[i]));u.title=u.title+" (Copy)";u.postStatus="draft";fillUpdateForm(u,-1);toast("Update copy ready as draft")};
+window.delUpdate=function(i){if(!confirm("Delete this update? "+updates[i].title))return;updates.splice(i,1);editingUpdateIndex=-1;persist();renderAll();toast("Update deleted")};
+["uq","uCatFilter","uGovFilter","uPostFilter"].forEach(function(id){$(id).oninput=renderUpdates;$(id).onchange=renderUpdates});
+$("selectAllUpdates").onchange=function(){var v=this.checked;document.querySelectorAll(".updateSelect").forEach(function(x){x.checked=v})};
+$("newUpdateBtn").onclick=clearUpdateForm;
+$("clearUpdateBtn").onclick=clearUpdateForm;
+$("saveUpdateBtn").onclick=function(){saveUpdateWithStatus("published")};
+$("saveUpdateDraftBtn").onclick=function(){saveUpdateWithStatus("draft")};
+$("duplicateUpdateBtn").onclick=function(){var u=readUpdateForm();u.title=(u.title||"Update")+" (Copy)";u.postStatus="draft";fillUpdateForm(u,-1)};
+$("uBulkApplyBtn").onclick=function(){
+ var action=$("uBulkAction").value,idx=Array.from(document.querySelectorAll(".updateSelect:checked")).map(function(x){return +x.value});
+ if(!action||!idx.length){alert("Select updates and a bulk action first.");return}
+ if(action==="delete"&&!confirm("Delete "+idx.length+" selected updates?"))return;
+ updates=updates.filter(function(u,i){return !(action==="delete"&&idx.indexOf(i)>-1)});
+ updates.forEach(function(u,i){if(idx.indexOf(i)<0)return;
+  if(action==="published"||action==="draft"||action==="archived")u.postStatus=action;
+  if(action==="featured")u.featured=true;if(action==="unfeatured")delete u.featured;u.updatedAt=new Date().toISOString()});
+ persist();renderAll();toast("Bulk update action done: "+idx.length);
+};
+document.querySelectorAll("#pane-updates input,#pane-updates select,#pane-updates textarea").forEach(function(el){if(["uq","uCatFilter","uGovFilter","uPostFilter","uBulkAction"].indexOf(el.id)>-1)return;el.addEventListener("input",refreshUpdatePreview);el.addEventListener("change",refreshUpdatePreview)});
+
+/* STATS / RENDER / EXPORT OVERRIDES */
+function renderStats(){
+ var published=openings.filter(isPublished),live=published.filter(function(o){return statusOf(o)!=="exp"});
+ var c=live.filter(function(o){return o.gov==="central"}).length,s=live.length-c;
+ var jh=live.filter(function(o){return o.state==="JH"||o.stateName==="Jharkhand"}).length;
+ var soon=live.filter(function(o){return statusOf(o)==="soon"||o.closingSoon}).length;
+ var exp=published.length-live.length;
+ $("stats").innerHTML=[[live.length,"Live published openings"],[c,"Central Government"],[s,"State Government"],[jh,"Jharkhand"],[soon,"Closing soon"],[exp,"Expired published"],[openings.filter(function(o){return postStatusOf(o)==="draft"}).length,"Opening drafts"],[updates.filter(isPublished).length,"Published category updates"],[updates.filter(function(u){return postStatusOf(u)==="draft"}).length,"Update drafts"],[categories.length,"Categories"],[openings.length,"Total opening records"],[updates.length,"Total update records"]]
+ .map(function(x){return'<div class="stat"><b>'+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("");
+}
+var autosaveRestored=false;
+function renderAll(){renderStats();renderList();renderUpdates();renderCats();renderCheck();renderSettings();renderToggles();renderUsers();
+ if(!autosaveRestored){autosaveRestored=true;try{var a=JSON.parse(localStorage.getItem("gj_desk_opening_autosave"));if(a&&a.o&&(a.o.name||a.o.id)){fillOpeningForm(a.o);editingOpeningId=a.editingOpeningId||"";$("f_customStepsText").value=a.customStepsText||"";$("f_expires").value=a.expires||"";$("f_featured").checked=!!a.featured;$("f_closingSoon").checked=!!a.closingSoon;$("f_regen").checked=!!a.regen;refreshOpeningPreview();$("autosaveMsg").textContent="Unsaved autosave restored. Open Add / Edit Opening to continue."}}catch(e){}}
+ if(!$("openingPreview").innerHTML)refreshOpeningPreview();
+ if(!$("updatePreview").innerHTML)refreshUpdatePreview();}
+function openingCode(o){
+ var parts=[];
+ Object.keys(o).forEach(function(k){
+  if(["check","checkSource","internalNotes"].indexOf(k)>-1)return;
+  if(o[k]===undefined||o[k]===""||o[k]===null||o[k]===false)return;
+  parts.push(k+":"+JSON.stringify(o[k]))});
+ parts.push("check:"+(o.check?o.check.toString():genericCheck(o).toString()));
+ return " {"+parts.join(",")+"}";
+}
+async function buildDataJs(){
+ var txt=await (await fetch("data.js?ts="+Date.now())).text();
+ var start=txt.indexOf("var OPENINGS=[");if(start<0)throw new Error("data.js OPENINGS format not found");
+ var end=txt.indexOf("\n];",start);if(end<0)throw new Error("OPENINGS end not found");
+ var published=openings.filter(isPublished);
+ var body="var OPENINGS=[\n"+published.map(openingCode).join(",\n")+"\n]";
+ var out=txt.slice(0,start)+body+txt.slice(end+3);
+ var publishedUpdates=updates.filter(isPublished).map(function(u){var c={};Object.keys(u).forEach(function(k){if(k!=="internalNotes")c[k]=u[k]});return c});
+ if(/var CATEGORY_UPDATES=\[.*\];/.test(out))out=out.replace(/var CATEGORY_UPDATES=\[.*\];/,"var CATEGORY_UPDATES="+JSON.stringify(publishedUpdates)+";");
+ else out+="\nvar CATEGORY_UPDATES="+JSON.stringify(publishedUpdates)+";\n";
+ if(settings.lastVerified)out=out.replace(/lastVerified:"[^"]*"/,"lastVerified:"+JSON.stringify(settings.lastVerified));
+ if(settings.verifiedNote)out=out.replace(/verifiedNote:"[^"]*"/,"verifiedNote:"+JSON.stringify(settings.verifiedNote));
+ return out;
+}
+$("dlUpdatesJsonBtn").onclick=function(){download("category-updates.json",JSON.stringify(updates,null,1),"application/json")};
+$("validateAllBtn").onclick=function(){
+ var bad=[],warn=0;
+ openings.forEach(function(o){var old=editingOpeningId;editingOpeningId=o.id;var v=validateOpening(o,isPublished(o));editingOpeningId=old;if(v.errors.length)bad.push(o.id+": "+v.errors.join(" "));warn+=v.warnings.length});
+ updates.forEach(function(u,i){var old=editingUpdateIndex;editingUpdateIndex=i;var v=validateUpdate(u,isPublished(u));editingUpdateIndex=old;if(v.errors.length)bad.push("Update "+u.title+": "+v.errors.join(" "));warn+=v.warnings.length});
+ $("exportMsg").textContent=bad.length?("Validation errors: "+bad.join(" | ")):("Validation passed for "+openings.length+" openings and "+updates.length+" updates. Warnings: "+warn);
+ alert($("exportMsg").textContent);
+};
+$("importFile").onchange=function(){var f=this.files[0];if(!f)return;var mode=$("importMode").value;
+ f.text().then(function(t){var arr=JSON.parse(t);if(!Array.isArray(arr))throw new Error("Not a JSON list");
+  var incoming=arr.map(deserOpening),added=0,updated=0,skipped=0;
+  if(mode==="replace"){openings=incoming;added=incoming.length}
+  else incoming.forEach(function(o){if(!o.id||!o.name){skipped++;return}var i=openings.findIndex(function(x){return x.id===o.id});if(i>=0){openings[i]=o;updated++}else{openings.unshift(o);added++}});
+  openings.forEach(function(o){if(o.category&&categories.indexOf(o.category)<0)categories.push(o.category)});
+  persist();renderAll();toast("Openings import done. Added "+added+", updated "+updated+", skipped "+skipped)}).catch(function(e){alert("Import failed: "+e.message)})};
+$("importUpdatesFile").onchange=function(){var f=this.files[0];if(!f)return;var mode=$("importUpdateMode").value;
+ f.text().then(function(t){var arr=JSON.parse(t);if(!Array.isArray(arr))throw new Error("Not a JSON list");
+  if(mode==="replace")updates=arr;
+  else arr.forEach(function(u){var i=updates.findIndex(function(x){return x.cat===u.cat&&String(x.title||"").toLowerCase()===String(u.title||"").toLowerCase()});if(i>=0)updates[i]=u;else updates.unshift(u)});
+  persist();renderAll();toast("Category updates imported: "+arr.length)}).catch(function(e){alert("Import failed: "+e.message)})};
+
+/* CATEGORY RENAME / DELETE */
+function renderCats(){
+ $("catList").innerHTML=categories.map(function(c){return'<option value="'+esc(c)+'">'}).join("");
+ $("catStats").innerHTML="<table><thead><tr><th>Category</th><th>Openings</th><th>Actions</th></tr></thead><tbody>"+
+ categories.map(function(c,i){return"<tr><td>"+esc(c)+"</td><td>"+openings.filter(function(o){return o.category===c}).length+"</td><td><button class='ghost' onclick='renameCategory("+i+")'>Rename</button> <button class='danger' onclick='deleteCategory("+i+")'>Delete</button></td></tr>"}).join("")+"</tbody></table>";
+}
+window.renameCategory=function(i){var old=categories[i],next=prompt("Rename category",old);if(!next||!next.trim())return;next=next.trim();
+ openings.forEach(function(o){if(o.category===old)o.category=next});categories[i]=next;categories=Array.from(new Set(categories)).sort();persist();renderAll();toast("Category renamed")};
+window.deleteCategory=function(i){var old=categories[i],n=openings.filter(function(o){return o.category===old}).length;
+ if(!confirm("Delete category "+old+"? "+n+" openings will become uncategorised."))return;
+ openings.forEach(function(o){if(o.category===old)delete o.category});categories.splice(i,1);persist();renderAll();toast("Category deleted")};
 /* TABS */
 function switchTab(name){
  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name)});

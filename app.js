@@ -15,14 +15,17 @@ if(typeof document!=="undefined"){
   function statusChips(o){
     var live=liveOpenings();var newest=live.slice(-8).map(function(x){return x.id;});
     var dl=daysLeft(o);var out="";
-    if(newest.indexOf(o.id)>-1)out+='<span class="statusChip newChip">New</span>';
-    if(/extended/i.test(o.lastDate||""))out+='<span class="statusChip extendedChip">Extended</span>';
-    if(dl&&(dl.text==="Last day today"||parseInt(dl.text,10)<=7))out+='<span class="statusChip closingChip">Closing: '+dl.text+'</span>';
+    if(o.featured)out+='<span class="statusChip newChip">Featured</span>';
+    if(o.statusLabel)out+='<span class="statusChip extendedChip">'+escHtml(o.statusLabel)+'</span>';
+    else if(newest.indexOf(o.id)>-1)out+='<span class="statusChip newChip">New</span>';
+    if(!o.statusLabel&&/extended/i.test(o.lastDate||""))out+='<span class="statusChip extendedChip">Extended</span>';
+    if(o.closingSoon||(dl&&(dl.text==="Last day today"||parseInt(dl.text,10)<=7)))out+='<span class="statusChip closingChip">Closing'+(dl?": "+dl.text:" soon")+'</span>';
     return out?'<div class="statusChips">'+out+'</div>':"";
   }
   function sortByLastDate(list){return list.slice().sort(function(a,b){return new Date(a.expires)-new Date(b.expires);});}
 
   function domainOf(o){
+    if(o.category)return o.category;
     var n=(o.name+" "+(o.eduText||"")+" "+(o.physicalText||"")).toLowerCase();
     if(/court|judicial|nclt|legal|law|advocate/.test(n))return "Court";
     if(/nurse|nursing|medical|doctor|health|ayush|pharmacist|veterinary|hospital|aiims|mbbs|bhms|bams/.test(n))return "Health";
@@ -352,8 +355,12 @@ if(typeof document!=="undefined"){
       +'<div class="cardTop"><span class="gov '+o.gov+'">'+(o.gov==="central"?"Central Government"+(o.stateName?" · "+escHtml(o.stateName):""):"State Government"+(o.stateName?" · "+escHtml(o.stateName):""))+'</span>'
       +(dl?'<span class="daysPill '+dl.cls+'">'+dl.text+'</span>':"")+'</div>'+statusChips(o)
       +'<h3>'+escHtml(o.name)+'</h3>'
-      +'<div class="metaChips"><span><b>Vacancy:</b> '+escHtml(o.vacancy)+'</span><span><b>Education:</b> '+escHtml(o.eduText)+'</span><span><b>Age:</b> '+escHtml(o.ageText)+'</span></div>'
+      +(o.org?'<p class="small"><b>Organisation:</b> '+escHtml(o.org)+(o.location?" · "+escHtml(o.location):"")+'</p>':"")
+      +(o.description?'<p>'+escHtml(o.description)+'</p>':"")
+      +'<div class="metaChips"><span><b>Vacancy:</b> '+escHtml(o.vacancy)+'</span><span><b>Education:</b> '+escHtml(o.eduText)+'</span><span><b>Age:</b> '+escHtml(o.ageText)+'</span>'+(o.salary?'<span><b>Pay:</b> '+escHtml(o.salary)+'</span>':"")+(o.feeText?'<span><b>Fee:</b> '+escHtml(o.feeText)+'</span>':"")+'</div>'
       +'<p class="small"><b>Physical / Typing:</b> '+escHtml(o.physicalText||"Check official notification")+'</p>'
+      +(o.selectionProcess?'<p class="small"><b>Selection:</b> '+escHtml(o.selectionProcess)+'</p>':"")
+      +(o.tags?'<p class="small">'+escHtml(o.tags)+'</p>':"")
       +'<span class="lastdate">Last date: '+escHtml(o.lastDate)+'</span>'
       +'<div class="applyRow"><a class="apply" href="'+escHtml(o.link)+'" rel="noopener" target="_blank">Direct Apply - Official Website</a><button type="button" class="howBtn" data-how="'+o.id+'">How to Apply A-Z</button><button type="button" class="howBtn detailBtn" data-detail="'+o.id+'">View Details</button></div>'+jobActionButtons(o)+'</div>';
   }
@@ -425,7 +432,7 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
         var extraActive=(dom0&&dom0.value!=="All Domains")||(c70&&c70.checked)||(sv0&&sv0.checked)||(window.__qualFilter&&window.__qualFilter!=="all");
         if(!q&&!extraActive){homeResults.innerHTML="";return;}
         var domEl=$("domainFilter"),c7El=$("closing7Filter"),svEl=$("savedOnlyFilter");
-        var hits=sortByLastDate(live.filter(function(o){return (!window.__qualFilter||window.__qualFilter==="all"||qualBucket(o)===window.__qualFilter)&&(!domEl||domEl.value==="All Domains"||domainOf(o)===domEl.value)&&(!c7El||!c7El.checked||(new Date(o.expires)-new Date())<=7*86400000)&&(!svEl||!svEl.checked||isSaved(o.id))&&(o.name+" "+(o.stateName||"")+" "+o.vacancy+" "+o.eduText+" "+domainOf(o)).toLowerCase().indexOf(q)>-1;}));hits=hits.slice(0,12);
+        var hits=sortByLastDate(live.filter(function(o){return (!window.__qualFilter||window.__qualFilter==="all"||qualBucket(o)===window.__qualFilter)&&(!domEl||domEl.value==="All Domains"||domainOf(o)===domEl.value)&&(!c7El||!c7El.checked||(new Date(o.expires)-new Date())<=7*86400000)&&(!svEl||!svEl.checked||isSaved(o.id))&&JSON.stringify(o)+" "+domainOf(o).toLowerCase().indexOf(q)>-1;}));hits=hits.slice(0,12);
         homeResults.innerHTML=hits.length?hits.map(openingCard).join(""):'<p class="noResults">No opening found. Try Police, SSC, Jharkhand or Graduate.</p>';
       });
     }
@@ -583,7 +590,7 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
       var q=search?search.value.trim().toLowerCase():"";
       var hits=all.filter(function(u){
         var govOk=current==="all"||u.gov===current||(current==="state"&&u.gov==="jharkhand");
-        var text=(u.title+" "+u.org+" "+u.date+" "+u.action+" "+(u.stateName||"")).toLowerCase();
+        var text=JSON.stringify(u).toLowerCase();
         return govOk&&(!q||text.indexOf(q)>-1);
       });
       panel.querySelectorAll("[data-update-filter]").forEach(function(b){
@@ -594,8 +601,8 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
       });
       if(countEl)countEl.textContent="Showing "+hits.length+" of "+all.length+" verified updates";
       if(!host)return;
-      host.innerHTML=hits.length?hits.map(function(u){
-        return '<article class="updateCard"><div class="updateTop"><span class="govBadge '+u.gov+'">'+escHtml(label(u))+'</span><span class="statusBadge">'+escHtml(u.status)+'</span></div><h3>'+escHtml(u.title)+'</h3><p class="updateMeta"><b>'+escHtml(u.org)+'</b><br>'+escHtml(u.date)+'</p><p>'+escHtml(u.action)+'</p><a class="updateLink" href="'+escHtml(u.link)+'" rel="noopener" target="_blank">Open Official Website</a></article>';
+      host.innerHTML=hits.length?hits.slice().sort(function(a,b){return (b.featured?1:0)-(a.featured?1:0);}).map(function(u){
+        return '<article class="updateCard"><div class="updateTop"><span class="govBadge '+u.gov+'">'+escHtml(label(u))+'</span><span class="statusBadge">'+escHtml(u.status)+'</span>'+(u.featured?'<span class="statusBadge">Featured</span>':"")+'</div><h3>'+escHtml(u.title)+'</h3><p class="updateMeta"><b>'+escHtml(u.org)+'</b><br>'+escHtml(u.date)+'</p><p>'+escHtml(u.action)+'</p><a class="updateLink" href="'+escHtml(u.link)+'" rel="noopener" target="_blank">Open Official Website</a></article>';
       }).join(""):'<div class="noUpdates">No update found for this search/filter. Try SSC, UPSC, IBPS, Railway or JSSC, or use Official Sources below.</div>';
     }
     panel.querySelectorAll("[data-update-filter]").forEach(function(b){b.addEventListener("click",function(){current=b.getAttribute("data-update-filter");render();});});
