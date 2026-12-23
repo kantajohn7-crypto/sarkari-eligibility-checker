@@ -563,3 +563,5 @@ html[data-theme="dark"] .formStatus.info{background:#0c2a4d;border-color:#35507e
 html[data-theme="dark"] .toast{color:#5eead4}
 html[data-theme="dark"] footer{background:#050f26;border-top-color:var(--line)}
 @media print{.topNav,.bottomNav,.utilityBar,.readProgress,.filterPanel,.advToolbar,.jobActions,.applyRow{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+
+.updateActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.updateActions .downloadLink{background:#c2185b;color:#fff;border-color:#c2185b;font-weight:800}.updateActions .officialLink{background:transparent}
