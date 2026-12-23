@@ -651,13 +651,24 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
     }
   }
   // Advanced toolbar: sort + view + visible count, works on rendered cards
+  function savedView(){try{return localStorage.getItem("gj_view")==="list"?"list":"card";}catch(e){return "card";}}
+  function applyView(mode){
+    document.body.classList.toggle("listView",mode==="list");
+    document.body.setAttribute("data-view",mode);
+    var g=$("viewGrid"),l=$("viewList");
+    if(g){g.classList.toggle("active",mode==="card");g.setAttribute("aria-pressed",mode==="card"?"true":"false");}
+    if(l){l.classList.toggle("active",mode==="list");l.setAttribute("aria-pressed",mode==="list"?"true":"false");}
+    try{localStorage.setItem("gj_view",mode);}catch(e){}
+  }
+  applyView(savedView());
   var filterPanel=document.querySelector(".filterPanel");
-  if(filterPanel&&!$("advToolbar")){
+  var viewHost=filterPanel||document.querySelector("#categoryUpdates,#savedList,#results");
+  if(viewHost&&!$("advToolbar")){
     var tb=document.createElement("div");tb.className="advToolbar";tb.id="advToolbar";
     tb.innerHTML='<label>Sort <select id="advSort" aria-label="Sort openings"><option value="date">Last date first</option><option value="vacancy">Most vacancies</option><option value="name">Name A-Z</option></select></label>'
       +'<button type="button" id="viewGrid" class="active" aria-pressed="true">Card view</button><button type="button" id="viewList" aria-pressed="false">List view</button>'
       +'<span class="advCount" id="advCount" aria-live="polite"></span>';
-    filterPanel.appendChild(tb);
+    if(filterPanel)filterPanel.appendChild(tb);else viewHost.parentNode.insertBefore(tb,viewHost);
     function vacancyNum(card){var m=(card.textContent.match(/Vacancy:\s*([\d,]+)/)||[])[1];return m?parseInt(m.replace(/,/g,""),10):0;}
     function applySort(){
       var mode=$("advSort").value;
@@ -674,12 +685,13 @@ var hs=$("homeSearch");if(hs)hs.dispatchEvent(new Event("input"));
       updateCount();
     }
     function updateCount(){
-      var visible=Array.prototype.slice.call(document.querySelectorAll(".card.opening")).filter(function(c){return !c.hidden&&c.offsetParent!==null;}).length;
-      var txt=visible+" opening cards visible";if($("advCount").textContent!==txt)$("advCount").textContent=txt;
+      var visible=Array.prototype.slice.call(document.querySelectorAll(".card.opening,.updateCard")).filter(function(c){return !c.hidden&&c.offsetParent!==null;}).length;
+      var txt=visible+" cards visible";if($("advCount").textContent!==txt)$("advCount").textContent=txt;
     }
     $("advSort").addEventListener("change",applySort);
-    $("viewGrid").addEventListener("click",function(){document.body.classList.remove("listView");this.classList.add("active");$("viewList").classList.remove("active");});
-    $("viewList").addEventListener("click",function(){document.body.classList.add("listView");this.classList.add("active");$("viewGrid").classList.remove("active");});
+    applyView(savedView());
+    $("viewGrid").addEventListener("click",function(){applyView("card");});
+    $("viewList").addEventListener("click",function(){applyView("list");});
     new MutationObserver(function(){updateCount();decorateCards();}).observe(document.body,{childList:true,subtree:true});
     updateCount();
   }

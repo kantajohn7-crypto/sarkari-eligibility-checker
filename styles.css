@@ -455,7 +455,20 @@ canvas.toolCanvas{max-width:100%;height:auto;border:1px solid var(--line);border
 .popularSearches button:hover{border-color:var(--blue);color:var(--blue)}
 .searchClear{margin-top:10px;border:0;background:transparent;color:var(--blue);font-weight:850;cursor:pointer;padding:6px 2px}
 body.listView .card.opening{max-width:none}
-body.listView #centralList,body.listView #jharkhandList,body.listView .searchResults{display:block}
+body.listView #centralList,body.listView #jharkhandList,body.listView #closingSoon,body.listView #latestOpenings,body.listView .searchResults,body.listView .stateGroup,body.listView .updatesGrid,body.listView #savedList{display:block}
+body.listView .card.opening,body.listView .updateCard{margin:0 0 10px;padding:14px 16px;border-radius:14px;box-shadow:none}
+body.listView .card.opening h3,body.listView .updateCard h3{font-size:1.02rem;margin:4px 0}
+body.listView .details{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0}
+body.listView .deadlineMeter,body.listView .deadlineMeterLabel{display:none}
+body.listView .jobActions,body.listView .applyRow,body.listView .updateActions{display:flex;flex-wrap:wrap;gap:8px}
+body.listView .jobActions>*{flex:1 1 140px}
+@media(max-width:640px){
+  body.listView .card.opening,body.listView .updateCard{padding:12px 13px;margin-bottom:8px}
+  body.listView .details{font-size:.86rem;gap:3px 12px}
+  body.listView .jobActions{display:grid;grid-template-columns:1fr 1fr}
+  body.listView .jobActions>*{min-height:44px}
+  .advToolbar button{flex:1 1 40%}
+}
 .reveal{opacity:0;transform:translateY(14px)}
 .reveal.shown{opacity:1;transform:none;transition:opacity .45s ease,transform .45s ease}
 .profileProgress{height:10px;background:#e8eef7;border-radius:99px;overflow:hidden;margin:8px 0}
