@@ -458,10 +458,96 @@ input,select,textarea{font:inherit}
 input:focus,select:focus,textarea:focus{border-color:var(--blue)!important;box-shadow:0 0 0 4px rgba(29,95,214,.16);outline:none}
 @media(max-width:640px){.utilityBar{right:10px;bottom:86px}.utilityBar button{width:44px;height:44px}.advToolbar{position:sticky;top:66px;z-index:30}.advCount{margin-left:0;width:100%}.applyRow a,.applyRow button{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
-html[data-theme="dark"]{--bg:#071224;--card:#0e1e3a;--ink:#eef4ff;--muted:#a9bcd9;--line:#243a63;--glass:rgba(14,30,58,.88);--shadow:0 10px 30px rgba(0,0,0,.35);--shadow-lg:0 18px 44px rgba(0,0,0,.5)}
+/* Dark mode contrast fix 23 Dec 2026: headings, labels and disclaimer were
+   navy/dark-green on dark cards (about 1.2-1.7:1). Every text surface below
+   now uses light text on a dark surface, targeting WCAG AA contrast. */
+html[data-theme="dark"]{color-scheme:dark;--bg:#071224;--card:#0e1e3a;--ink:#f2f6ff;--muted:#c2d2ec;--line:#35507e;--glass:rgba(14,30,58,.92);--shadow:0 10px 30px rgba(0,0,0,.35);--shadow-lg:0 18px 44px rgba(0,0,0,.5)}
 html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
-html[data-theme="dark"] .card,html[data-theme="dark"] .pageCard,html[data-theme="dark"] .filterPanel,html[data-theme="dark"] .dashboard,html[data-theme="dark"] .dashPanel,html[data-theme="dark"] .updateCard,html[data-theme="dark"] .subscribeCard,html[data-theme="dark"] .trust{background:var(--card);color:var(--ink);border-color:var(--line)}
-html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0a1830;color:var(--ink);border-color:var(--line)}
-html[data-theme="dark"] .metaChips span,html[data-theme="dark"] .profileChips span{background:#13294f;color:#dbe7ff}
-html[data-theme="dark"] footer{background:#050f26}
+html[data-theme="dark"] a{color:#93c0ff}
+html[data-theme="dark"] .card,html[data-theme="dark"] .pageCard,html[data-theme="dark"] .filterPanel,html[data-theme="dark"] .dashPanel,html[data-theme="dark"] .updateCard,html[data-theme="dark"] .subscribeCard,html[data-theme="dark"] .miniCard,html[data-theme="dark"] .alertsBox,html[data-theme="dark"] .prefGroup{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .dashboard{background:linear-gradient(140deg,#081a3d,#0d2a5e 52%,#174a9e 118%);color:#fff;border:1px solid var(--line)}
+html[data-theme="dark"] .dashboard h2,html[data-theme="dark"] .dashboard .sub,html[data-theme="dark"] .govSplitTotal{color:#fff}
+html[data-theme="dark"] .dashPanel h3{color:#eaf1ff}
+/* Headings on every page */
+html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4,
+html[data-theme="dark"] .sectionTitle,html[data-theme="dark"] .pageCard h3,
+html[data-theme="dark"] .opening h3,html[data-theme="dark"] .match h3,html[data-theme="dark"] .exam h3,
+html[data-theme="dark"] .stepHead h3,html[data-theme="dark"] .updateCard h3,html[data-theme="dark"] .miniCard h3,
+html[data-theme="dark"] .qualTitle,html[data-theme="dark"] .stateGroupHead h4,
+html[data-theme="dark"] .steps b,html[data-theme="dark"] .timeline b,
+html[data-theme="dark"] .details b,html[data-theme="dark"] .metaChips b{color:#eaf1ff}
+html[data-theme="dark"] header h1,html[data-theme="dark"] .sectionHead h3,html[data-theme="dark"] .guideHero h2,html[data-theme="dark"] .subscribeStrip h2{color:#fff}
+html[data-theme="dark"] .pageCard p,html[data-theme="dark"] .small,html[data-theme="dark"] .stepHead p,
+html[data-theme="dark"] .updateMeta,html[data-theme="dark"] .timeline span,html[data-theme="dark"] .deadlineMeterLabel,
+html[data-theme="dark"] .optional,html[data-theme="dark"] .howAlerts span,html[data-theme="dark"] .advCount,
+html[data-theme="dark"] .popularSearches span,html[data-theme="dark"] footer{color:var(--muted)}
+html[data-theme="dark"] .pageCard b,html[data-theme="dark"] summary,html[data-theme="dark"] .faqItem summary{color:#93c0ff}
+/* Form labels on every page (checker, filters, subscribe, tools) */
+html[data-theme="dark"] label,html[data-theme="dark"] legend,html[data-theme="dark"] .prefGroup legend,
+html[data-theme="dark"] .updateSearchLabel,html[data-theme="dark"] .extraFilters label,
+html[data-theme="dark"] .advToolbar label,html[data-theme="dark"] .searchWrap label,
+html[data-theme="dark"] .stateFilterWrap label,html[data-theme="dark"] .consentBox{color:#eaf1ff}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0a1830;color:var(--ink);border-color:#46669c}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#9db4d8;opacity:1}
+html[data-theme="dark"] input:disabled{background:#16294a;color:#a9bcd9}
+html[data-theme="dark"] .searchWrap input{background-color:#0a1830}
+html[data-theme="dark"] .required{color:#fda4af}
+html[data-theme="dark"] .ageLive{color:#5eead4}
+/* Eligibility disclaimer / trust strip on every page */
+html[data-theme="dark"] .trust{background:linear-gradient(90deg,#0b2e2a,#0c2a4d);border-color:#2f7a63;color:#eafff3}
+html[data-theme="dark"] .trust b{color:#8ff0c2}
+html[data-theme="dark"] .ad{background:linear-gradient(90deg,#0c2a4d,#0b2e2a);border-color:#46669c;color:#dbe7ff}
+html[data-theme="dark"] .formError{background:#3d1220;border-color:#9f1239;color:#fecdd3}
+/* Light chips, panels and inset boxes become dark surfaces */
+html[data-theme="dark"] .metaChips span,html[data-theme="dark"] .profileChips span{background:#13294f;color:#dbe7ff;border-color:#35507e}
+html[data-theme="dark"] .details div,html[data-theme="dark"] .faqItem,html[data-theme="dark"] .checkList label,
+html[data-theme="dark"] .typingPassage,html[data-theme="dark"] .resumePreview,html[data-theme="dark"] .verifiedEmpty{background:#0a1830;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .howAlerts div{background:#241233;border-color:#6d3a63;color:var(--ink)}
+html[data-theme="dark"] .howAlerts b{color:#f9a8d4}
+html[data-theme="dark"] .consentBox{background:#0b2e2a;border-color:#2f7a63}
+html[data-theme="dark"] .toolResult{background:#0b2e2a;border-color:#2f7a63;color:#eafff3}
+html[data-theme="dark"] .stateGroupHead{background:linear-gradient(90deg,#33200c,#0e1e3a);border-color:#8a5a1e}
+html[data-theme="dark"] .stateGroupHead h4{color:#fde68a}
+html[data-theme="dark"] .noResults,html[data-theme="dark"] .noUpdates{background:#33200c;border-color:#8a5a1e;color:#fde68a}
+html[data-theme="dark"] .lastdate{background:linear-gradient(90deg,#3d1220,#33200c);border-color:#9f1239;color:#fecdd3}
+html[data-theme="dark"] .gov.central{background:#13294f;color:#bcd4fb;border-color:#35507e}
+html[data-theme="dark"] .gov.state{background:#33200c;color:#fcd9a8;border-color:#8a5a1e}
+html[data-theme="dark"] .daysPill{background:#0b2e2a;color:#8ff0c2;border-color:#2f7a63}
+html[data-theme="dark"] .daysPill.soon{background:#33200c;color:#fde68a;border-color:#8a5a1e}
+html[data-theme="dark"] .daysPill.urgent{background:#3d1220;color:#fecdd3;border-color:#9f1239}
+html[data-theme="dark"] .statusBadge{background:#33200c;color:#fde68a;border-color:#8a5a1e}
+html[data-theme="dark"] .pageCard .catCount{background:#13294f;color:#dbe7ff}
+html[data-theme="dark"] #filterCount{color:#cfe0ff}
+html[data-theme="dark"] .deadlineMeter,html[data-theme="dark"] .profileProgress{background:#243a63}
+html[data-theme="dark"] .timeline li{border-left-color:#35507e}
+html[data-theme="dark"] .timeline li:before{background:#0e1e3a;border-color:#7d97bd}
+html[data-theme="dark"] .steps li{border-bottom-color:var(--line)}
+html[data-theme="dark"] .guideView{background:var(--bg);color:var(--ink)}
+/* Buttons, filters and pills that were white with navy text */
+html[data-theme="dark"] .filters button,html[data-theme="dark"] .qualFilters button,html[data-theme="dark"] .howBtn,
+html[data-theme="dark"] .miniBtn,html[data-theme="dark"] .footerNav a,html[data-theme="dark"] .linkGrid a,
+html[data-theme="dark"] .prefChip span,html[data-theme="dark"] .checkPill,html[data-theme="dark"] .backBtn,
+html[data-theme="dark"] .shareJobBtn,html[data-theme="dark"] .popularSearches button,
+html[data-theme="dark"] .advToolbar select,html[data-theme="dark"] .advToolbar button,
+html[data-theme="dark"] button.ghost{background:#13294f;color:#eaf1ff;border-color:#46669c}
+html[data-theme="dark"] .filters button.active,html[data-theme="dark"] .advToolbar button.active{background:linear-gradient(90deg,#1d5fd6,#2f7df6);color:#fff;border-color:transparent}
+html[data-theme="dark"] .qualFilters button span{background:#0a1830;color:#eaf1ff}
+html[data-theme="dark"] .qualFilters button.active,html[data-theme="dark"] .miniBtn.active{background:linear-gradient(90deg,#be185d,#c2410c);color:#fff;border-color:transparent}
+html[data-theme="dark"] .prefChip input:checked+span{background:linear-gradient(90deg,#be185d,#c2410c);color:#fff;border-color:transparent}
+html[data-theme="dark"] .footerNav a.active,html[data-theme="dark"] .topNav a.active,html[data-theme="dark"] .bottomNav a.active{background:linear-gradient(90deg,#f59e0b,#f97316);color:#231300;border-color:transparent}
+html[data-theme="dark"] .detailBtn{color:#f9a8d4;border-color:#9d4a72}
+html[data-theme="dark"] .apply{background:linear-gradient(90deg,#047857,#059669);color:#fff}
+html[data-theme="dark"] .updateLink{background:linear-gradient(90deg,#c2410c,#be185d);color:#fff!important}
+html[data-theme="dark"] .subscribeBtn{background:linear-gradient(90deg,#be185d,#c2410c);color:#fff}
+html[data-theme="dark"] .near{background:#92400e}
+html[data-theme="dark"] .ok{background:#047857}
+html[data-theme="dark"] .chips span:first-child{color:#231300}
+html[data-theme="dark"] .compareTable th,html[data-theme="dark"] .compareTable td{border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .compareTable thead th,html[data-theme="dark"] .compareTable tbody th{background:#13294f;color:#eaf1ff}
+html[data-theme="dark"] .formStatus.success{background:#0b2e2a;border-color:#2f7a63;color:#8ff0c2}
+html[data-theme="dark"] .formStatus.error{background:#3d1220;border-color:#9f1239;color:#fecdd3}
+html[data-theme="dark"] .formStatus.warning{background:#33200c;border-color:#8a5a1e;color:#fde68a}
+html[data-theme="dark"] .formStatus.info{background:#0c2a4d;border-color:#35507e;color:#bcd4fb}
+html[data-theme="dark"] .toast{color:#5eead4}
+html[data-theme="dark"] footer{background:#050f26;border-top-color:var(--line)}
 @media print{.topNav,.bottomNav,.utilityBar,.readProgress,.filterPanel,.advToolbar,.jobActions,.applyRow{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
